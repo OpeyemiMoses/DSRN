@@ -1,0 +1,497 @@
+{
+  "generatedAt": "2026-12-03T22:21:20.105Z",
+  "gate": "Gate 1 — TapeOut proof of integration on X Layer",
+  "deployment": {
+    "chainId": 196,
+    "blockNumber": "77567431",
+    "processorFactory": "0x1f09DAeFA827f02CBb40967cc91b259763760761",
+    "factoryOwner": "0xB3D85b42A045c1A88D800CAD0F55d2566a4D3138",
+    "factoryIsSealed": false,
+    "factoryImplementation": "0x336e9F0F4c3fEe7C8c803377e4DEA00293f4ae2a",
+    "circuitBeacon": "0xf70d1ed4f62CF3780157B0b421b7E2F45bD0991C",
+    "circuitImplementation": "0x977f217887E085D298Cb3819cDAD5A0ee35F29B2",
+    "transistorsContract": "0xa38E1D0F3d8E824b565d97171F3A767D934Fd820",
+    "transistorMintPriceWei": "660000000000000",
+    "transistorProtocolFeeWei": "660000000000000",
+    "cpuCount": 481
+  },
+  "sampledProcessors": [
+    {
+      "index": 0,
+      "address": "0x839bdD6fa7A66416A609A735e11DE5411B98574e",
+      "name": "OnlyTestXLayer",
+      "symbol": "OnlyTestXLayer",
+      "nextId": "106",
+      "circuitCount": 105,
+      "tapeoutFeeWei": "1300000000000000",
+      "transistorsToken": "0xbe0eeE424C49d44592e4D498740F5B031Ef8e26D"
+    },
+    {
+      "index": 1,
+      "address": "0x0565EA48CA41Ae559d8d491dbb0a9ec945DB551b",
+      "name": "My4004",
+      "symbol": "CPU",
+      "nextId": "100",
+      "circuitCount": 99,
+      "tapeoutFeeWei": "1300000000000000",
+      "transistorsToken": "0x3246190603A426aD4f3Ca91Da28C4Ba4681E26be"
+    },
+    {
+      "index": 2,
+      "address": "0xE0EF4FffD869cBD24b2F83E6d2d83109937E05ff",
+      "name": "Xehemoth",
+      "symbol": "Xehemoth",
+      "nextId": "27",
+      "circuitCount": 26,
+      "tapeoutFeeWei": "1300000000000000",
+      "transistorsToken": "0xe9a171b6CB5bCE21A9E433A255533d33d82e977f"
+    },
+    {
+      "index": 3,
+      "address": "0x006B107B889347dEDd52019Fae9daa60fCe47947",
+      "name": "TapeOut",
+      "symbol": "TapeOut",
+      "nextId": "9",
+      "circuitCount": 8,
+      "tapeoutFeeWei": "1300000000000000",
+      "transistorsToken": "0x738C74047A59b2981A46C4F054271A13070F009f"
+    },
+    {
+      "index": 39,
+      "address": "0xCa6Fa40e0b548aBa9132F3f5050eE4C4c5eB7340",
+      "name": "SHA-256 IP Core",
+      "symbol": "SHA256",
+      "nextId": "13",
+      "circuitCount": 12,
+      "tapeoutFeeWei": "1300000000000000",
+      "transistorsToken": "0x2Ec4299dAB05ff450EE8e16Ba0B0e5003B2ecdcd"
+    },
+    {
+      "index": 40,
+      "address": "0xd5bc8e63950AA26f0A633D1d9851a20Feacac5Bb",
+      "name": "Keccak-256 IP Core",
+      "symbol": "KECCAK",
+      "nextId": "11",
+      "circuitCount": 10,
+      "tapeoutFeeWei": "1300000000000000",
+      "transistorsToken": "0x3be13B827ED797dEf73FdAC9980B00ce451005f8"
+    },
+    {
+      "index": 41,
+      "address": "0xEAB9f1FBa310DBFD80Cd2090679C80f155257f88",
+      "name": "secp256k1",
+      "symbol": "SECP",
+      "nextId": "15",
+      "circuitCount": 14,
+      "tapeoutFeeWei": "1300000000000000",
+      "transistorsToken": "0xa38E1D0F3d8E824b565d97171F3A767D934Fd820"
+    },
+    {
+      "index": 44,
+      "address": "0xE24983BCF577D826D439AF89e389588bCe141e3c",
+      "name": "Star Xu",
+      "symbol": "STAR",
+      "nextId": "27",
+      "circuitCount": 26,
+      "tapeoutFeeWei": "1300000000000000",
+      "transistorsToken": "0x33dEa94085d49970193E31D25A3F61e80CA11899"
+    }
+  ],
+  "circuits": {
+    "adder8": {
+      "processor": "0xEAB9f1FBa310DBFD80Cd2090679C80f155257f88",
+      "circuitId": "6",
+      "info": {
+        "nIn": 17,
+        "nOut": 9,
+        "nState": 0,
+        "gateCount": 72
+      },
+      "netlistByteLength": 504,
+      "reencodedMatches": true,
+      "transitionProofs": [
+        {
+          "eventId": "evt-1-spawn-pickup",
+          "previousValue": 0,
+          "delta": 10,
+          "encodedInput": {
+            "a": 0,
+            "b": 10,
+            "cin": 0,
+            "isSubtraction": false,
+            "inputsHex": "0x000a00"
+          },
+          "onChainOutputHex": "0x0a00",
+          "localOutputHex": "0x0a00",
+          "onChainTransition": {
+            "rawSum8": 10,
+            "carryOut": 0,
+            "overflow": false,
+            "underflow": false,
+            "clamped": false,
+            "nextValue": 10
+          },
+          "localTransition": {
+            "rawSum8": 10,
+            "carryOut": 0,
+            "overflow": false,
+            "underflow": false,
+            "clamped": false,
+            "nextValue": 10
+          },
+          "outputsMatchBitForBit": true,
+          "referenceModel": {
+            "kind": "tapeout-circuit",
+            "chainId": 196,
+            "processor": "0xEAB9f1FBa310DBFD80Cd2090679C80f155257f88",
+            "circuitId": "6",
+            "blockNumber": "77567431",
+            "circuitImplementation": "0x977f217887E085D298Cb3819cDAD5A0ee35F29B2"
+          }
+        },
+        {
+          "eventId": "evt-2-collect-bundle",
+          "previousValue": 10,
+          "delta": 25,
+          "encodedInput": {
+            "a": 10,
+            "b": 25,
+            "cin": 0,
+            "isSubtraction": false,
+            "inputsHex": "0x0a1900"
+          },
+          "onChainOutputHex": "0x2300",
+          "localOutputHex": "0x2300",
+          "onChainTransition": {
+            "rawSum8": 35,
+            "carryOut": 0,
+            "overflow": false,
+            "underflow": false,
+            "clamped": false,
+            "nextValue": 35
+          },
+          "localTransition": {
+            "rawSum8": 35,
+            "carryOut": 0,
+            "overflow": false,
+            "underflow": false,
+            "clamped": false,
+            "nextValue": 35
+          },
+          "outputsMatchBitForBit": true,
+          "referenceModel": {
+            "kind": "tapeout-circuit",
+            "chainId": 196,
+            "processor": "0xEAB9f1FBa310DBFD80Cd2090679C80f155257f88",
+            "circuitId": "6",
+            "blockNumber": "77567431",
+            "circuitImplementation": "0x977f217887E085D298Cb3819cDAD5A0ee35F29B2"
+          }
+        },
+        {
+          "eventId": "evt-3-consume-items",
+          "previousValue": 35,
+          "delta": -12,
+          "encodedInput": {
+            "a": 35,
+            "b": 243,
+            "cin": 1,
+            "isSubtraction": true,
+            "inputsHex": "0x23f301"
+          },
+          "onChainOutputHex": "0x1701",
+          "localOutputHex": "0x1701",
+          "onChainTransition": {
+            "rawSum8": 23,
+            "carryOut": 1,
+            "overflow": false,
+            "underflow": false,
+            "clamped": false,
+            "nextValue": 23
+          },
+          "localTransition": {
+            "rawSum8": 23,
+            "carryOut": 1,
+            "overflow": false,
+            "underflow": false,
+            "clamped": false,
+            "nextValue": 23
+          },
+          "outputsMatchBitForBit": true,
+          "referenceModel": {
+            "kind": "tapeout-circuit",
+            "chainId": 196,
+            "processor": "0xEAB9f1FBa310DBFD80Cd2090679C80f155257f88",
+            "circuitId": "6",
+            "blockNumber": "77567431",
+            "circuitImplementation": "0x977f217887E085D298Cb3819cDAD5A0ee35F29B2"
+          }
+        },
+        {
+          "eventId": "evt-4-large-grant-clamp",
+          "previousValue": 23,
+          "delta": 240,
+          "encodedInput": {
+            "a": 23,
+            "b": 240,
+            "cin": 0,
+            "isSubtraction": false,
+            "inputsHex": "0x17f000"
+          },
+          "onChainOutputHex": "0x0701",
+          "localOutputHex": "0x0701",
+          "onChainTransition": {
+            "rawSum8": 7,
+            "carryOut": 1,
+            "overflow": true,
+            "underflow": false,
+            "clamped": true,
+            "nextValue": 255
+          },
+          "localTransition": {
+            "rawSum8": 7,
+            "carryOut": 1,
+            "overflow": true,
+            "underflow": false,
+            "clamped": true,
+            "nextValue": 255
+          },
+          "outputsMatchBitForBit": true,
+          "referenceModel": {
+            "kind": "tapeout-circuit",
+            "chainId": 196,
+            "processor": "0xEAB9f1FBa310DBFD80Cd2090679C80f155257f88",
+            "circuitId": "6",
+            "blockNumber": "77567431",
+            "circuitImplementation": "0x977f217887E085D298Cb3819cDAD5A0ee35F29B2"
+          }
+        },
+        {
+          "eventId": "evt-5-drop-underflow-clamp",
+          "previousValue": 255,
+          "delta": -255,
+          "encodedInput": {
+            "a": 255,
+            "b": 0,
+            "cin": 1,
+            "isSubtraction": true,
+            "inputsHex": "0xff0001"
+          },
+          "onChainOutputHex": "0x0001",
+          "localOutputHex": "0x0001",
+          "onChainTransition": {
+            "rawSum8": 0,
+            "carryOut": 1,
+            "overflow": false,
+            "underflow": false,
+            "clamped": false,
+            "nextValue": 0
+          },
+          "localTransition": {
+            "rawSum8": 0,
+            "carryOut": 1,
+            "overflow": false,
+            "underflow": false,
+            "clamped": false,
+            "nextValue": 0
+          },
+          "outputsMatchBitForBit": true,
+          "referenceModel": {
+            "kind": "tapeout-circuit",
+            "chainId": 196,
+            "processor": "0xEAB9f1FBa310DBFD80Cd2090679C80f155257f88",
+            "circuitId": "6",
+            "blockNumber": "77567431",
+            "circuitImplementation": "0x977f217887E085D298Cb3819cDAD5A0ee35F29B2"
+          }
+        },
+        {
+          "eventId": "evt-6-underflow-below-zero",
+          "previousValue": 0,
+          "delta": -5,
+          "encodedInput": {
+            "a": 0,
+            "b": 250,
+            "cin": 1,
+            "isSubtraction": true,
+            "inputsHex": "0x00fa01"
+          },
+          "onChainOutputHex": "0xfb00",
+          "localOutputHex": "0xfb00",
+          "onChainTransition": {
+            "rawSum8": 251,
+            "carryOut": 0,
+            "overflow": false,
+            "underflow": true,
+            "clamped": true,
+            "nextValue": 0
+          },
+          "localTransition": {
+            "rawSum8": 251,
+            "carryOut": 0,
+            "overflow": false,
+            "underflow": true,
+            "clamped": true,
+            "nextValue": 0
+          },
+          "outputsMatchBitForBit": true,
+          "referenceModel": {
+            "kind": "tapeout-circuit",
+            "chainId": 196,
+            "processor": "0xEAB9f1FBa310DBFD80Cd2090679C80f155257f88",
+            "circuitId": "6",
+            "blockNumber": "77567431",
+            "circuitImplementation": "0x977f217887E085D298Cb3819cDAD5A0ee35F29B2"
+          }
+        }
+      ]
+    },
+    "alu4": {
+      "processor": "0xEAB9f1FBa310DBFD80Cd2090679C80f155257f88",
+      "circuitId": "9",
+      "info": {
+        "nIn": 10,
+        "nOut": 5,
+        "nState": 0,
+        "gateCount": 137
+      },
+      "netlistByteLength": 959,
+      "reencodedMatches": true,
+      "vectors": [
+        {
+          "opName": "AND",
+          "a": 5,
+          "b": 3,
+          "result4": 1,
+          "carryBit": 0,
+          "inputsHex": "0x3500",
+          "stateHex": "0x",
+          "mode": "eval",
+          "onChainOutputsHex": "0x01",
+          "localOutputsHex": "0x01",
+          "matches": true
+        },
+        {
+          "opName": "OR",
+          "a": 5,
+          "b": 3,
+          "result4": 7,
+          "carryBit": 0,
+          "inputsHex": "0x3501",
+          "stateHex": "0x",
+          "mode": "eval",
+          "onChainOutputsHex": "0x07",
+          "localOutputsHex": "0x07",
+          "matches": true
+        },
+        {
+          "opName": "XOR",
+          "a": 5,
+          "b": 3,
+          "result4": 6,
+          "carryBit": 0,
+          "inputsHex": "0x3502",
+          "stateHex": "0x",
+          "mode": "eval",
+          "onChainOutputsHex": "0x06",
+          "localOutputsHex": "0x06",
+          "matches": true
+        },
+        {
+          "opName": "ADD",
+          "a": 5,
+          "b": 3,
+          "result4": 8,
+          "carryBit": 0,
+          "inputsHex": "0x3503",
+          "stateHex": "0x",
+          "mode": "eval",
+          "onChainOutputsHex": "0x08",
+          "localOutputsHex": "0x08",
+          "matches": true
+        }
+      ]
+    },
+    "statefulRefLatch": {
+      "processor": "0xE0EF4FffD869cBD24b2F83E6d2d83109937E05ff",
+      "circuitId": "10",
+      "info": {
+        "nIn": 0,
+        "nOut": 1,
+        "nState": 2,
+        "gateCount": 10
+      },
+      "netlistByteLength": 31,
+      "reencodedMatches": true,
+      "refClosure": [
+        {
+          "processor": "0xF044d395C91E77459E6b2155015e14F0DD9B349f",
+          "circuitId": "102",
+          "info": {
+            "nIn": 0,
+            "nOut": 1,
+            "nState": 2,
+            "gateCount": 10
+          }
+        }
+      ],
+      "beats": [
+        {
+          "beat": 0,
+          "inputsHex": "0x",
+          "stateHex": "0x00",
+          "mode": "step",
+          "onChainOutputsHex": "0x01",
+          "localOutputsHex": "0x01",
+          "onChainNewStateHex": "0x01",
+          "localNewStateHex": "0x01",
+          "matches": true
+        },
+        {
+          "beat": 1,
+          "inputsHex": "0x",
+          "stateHex": "0x01",
+          "mode": "step",
+          "onChainOutputsHex": "0x00",
+          "localOutputsHex": "0x00",
+          "onChainNewStateHex": "0x02",
+          "localNewStateHex": "0x02",
+          "matches": true
+        },
+        {
+          "beat": 2,
+          "inputsHex": "0x",
+          "stateHex": "0x02",
+          "mode": "step",
+          "onChainOutputsHex": "0x00",
+          "localOutputsHex": "0x00",
+          "onChainNewStateHex": "0x00",
+          "localNewStateHex": "0x00",
+          "matches": true
+        },
+        {
+          "beat": 3,
+          "inputsHex": "0x",
+          "stateHex": "0x00",
+          "mode": "step",
+          "onChainOutputsHex": "0x01",
+          "localOutputsHex": "0x01",
+          "onChainNewStateHex": "0x01",
+          "localNewStateHex": "0x01",
+          "matches": true
+        },
+        {
+          "beat": 4,
+          "inputsHex": "0x",
+          "stateHex": "0x01",
+          "mode": "step",
+          "onChainOutputsHex": "0x00",
+          "localOutputsHex": "0x00",
+          "onChainNewStateHex": "0x02",
+          "localNewStateHex": "0x02",
+          "matches": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "dsrn",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Deterministic State Replay Network (DSRN) — TapeOut x X Layer",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build:contracts": "cd contracts && ~/.foundry/bin/forge build",
+    "test:contracts": "cd contracts && ~/.foundry/bin/forge test -vv",
+    "test": "vitest run",
+    "test:gate1": "vitest run tests/gate1.xlayer.test.ts",
+    "test:gate2": "vitest run tests/gate2.replay.test.ts",
+    "test:gate3": "vitest run tests/gate3.capsule.test.ts",
+    "test:gate4": "vitest run tests/gate4.registry.e2e.test.ts",
+    "test:all": "npm run typecheck && npm run build:contracts && npm run test:contracts && npm run test",
+    "probe:xlayer": "tsx scripts/probe-xlayer.ts",
+    "deploy:xlayer": "tsx scripts/deploy-registry-xlayer.ts",
+    "e2e:xlayer": "tsx scripts/e2e-xlayer.ts"
+  },
+  "dependencies": {
+    "viem": "^2.21.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

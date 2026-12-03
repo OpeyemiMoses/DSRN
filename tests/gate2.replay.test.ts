@@ -1,0 +1,152 @@
+import { describe, expect, it } from "vitest";
+import {
+  classifyReproducibility,
+  diffStates,
+  runReplay,
+  validateEventSequence,
+} from "../src/core/index.js";
+import { createBuiltinMultiplayerDesyncScenario } from "../src/demos/multiplayerGame.js";
+import { TapeOutXLayerAdapter } from "../src/tapeout/adapter.js";
+import { loadPrimaryAdder8Circuit } from "../src/models/boundedCounterTransition.js";
+
+describe("Gate 2 — Replay core & deterministic multiplayer desynchronization", () => {
+  it("runs the built-in desync scenario LIVE against X Layer TapeOut CPU[41] #6 and pinpoints first divergence", async () => {
+    const { adapter, initialState, events } =
+      createBuiltinMultiplayerDesyncScenario();
+    const xlayer = new TapeOutXLayerAdapter();
+    const loadedAdder8 = await loadPrimaryAdder8Circuit(xlayer);
+
+    const result = await runReplay(adapter, initialState, events, {
+      mode: "xlayer-live",
+      adapter: xlayer,
+      loadedAdder8,
+    });
+
+    // Every single numeric state update ran on live X Layer AND matched local TAP-02 bit-for-bit
+    expect(result.executionMode).toBe("xlayer-live");
+    expect(result.tapeoutTraces.length).toBe(12);
+    for (const trace of result.tapeoutTraces) {
+      expect(trace.chainId).toBe(196);
+      expect(trace.onChainOutputHex).toBeDefined();
+      expect(trace.verifiedBitForBit).toBe(true);
+    }
+
+    // 6 ordered per-event snapshots
+    expect(result.snapshots).toHaveLength(6);
+    expect(result.snapshots[0]!.diverged).toBe(false);
+    expect(result.snapshots[1]!.diverged).toBe(false);
+    expect(result.snapshots[2]!.diverged).toBe(false);
+    expect(result.snapshots[3]!.diverged).toBe(true);
+
+    // First divergence pinpointed at sequence 4 (event-4: inventory.used)
+    expect(result.divergence.hasDivergence).toBe(true);
+    expect(result.divergence.firstDivergentSequence).toBe(4);
+    expect(result.divergence.firstDivergentEventId).toBe("event-4");
+    expect(result.divergence.firstDivergentEventType).toBe("inventory.used");
+    expect(result.divergence.differingFields).toEqual([
+      { path: "clients.clientB.potions", expected: 4, observed: 3 },
+      { path: "clients.clientB.score", expected: 55, observed: 65 },
+    ]);
+    expect(result.divergence.failedAssertions.map((a) => a.id)).toEqual([
+      "clientB-matches-reference",
+      "clients-in-sync",
+    ]);
+    expect(result.divergence.explanation).toContain("event #4 (event-4");
+    expect(result.divergence.explanation).toContain("duplicate delivery");
+
+    // Final expected vs observed state checks
+    expect(result.finalExpectedState.authoritative).toEqual({
+      x: 12,
+      y: 17,
+      coins: 30,
+      potions: 4,
+      score: 60,
+    });
+    expect(result.finalObservedState.clients.clientA).toEqual(
+      result.finalExpectedState.authoritative,
+    );
+    expect(result.finalObservedState.clients.clientB).toEqual({
+      x: 12,
+      y: 17,
+      coins: 30,
+      potions: 3,
+      score: 70,
+    });
+
+    // Strict reproducibility classification (never claims "exact")
+    expect(result.divergence.reproducibility.level).toBe("model-verified");
+    expect(
+      result.divergence.reproducibility.observed_fields.length,
+    ).toBeGreaterThan(0);
+    expect(
+      result.divergence.reproducibility.reconstructed_fields.length,
+    ).toBeGreaterThan(0);
+    expect(
+      result.divergence.reproducibility.assumptions.length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("reports zero divergence when the duplicate-delivery bug is removed and replays deterministically", async () => {
+    const { adapter, initialState, events } =
+      createBuiltinMultiplayerDesyncScenario();
+    const cleanEvents = events.map((e) => ({
+      ...e,
+      payload: { ...e.payload, duplicateDeliveryOnClientB: false },
+    }));
+
+    const xlayer = new TapeOutXLayerAdapter();
+    const loadedAdder8 = await loadPrimaryAdder8Circuit(xlayer);
+
+    const run1 = await runReplay(adapter, initialState, cleanEvents, {
+      mode: "local-tap02",
+      adapter: xlayer,
+      loadedAdder8,
+    });
+    const run2 = await runReplay(adapter, initialState, cleanEvents, {
+      mode: "local-tap02",
+      adapter: xlayer,
+      loadedAdder8,
+    });
+
+    expect(run1.divergence.hasDivergence).toBe(false);
+    expect(run1.divergence.firstDivergentSequence).toBeNull();
+    expect(run1.finalExpectedState).toEqual(run1.finalObservedState);
+    expect(run1.snapshots).toEqual(run2.snapshots);
+  });
+
+  it("enforces reproducibility guardrails, sorted diffs, and event sequence integrity", () => {
+    // Never claims "exact" when reconstructed fields or assumptions exist
+    const partial = classifyReproducibility({
+      observed_fields: ["events"],
+      reconstructed_fields: ["expected"],
+      assumptions: ["fixed clock"],
+      allConditionsCapturedForExactReplay: true,
+    });
+    expect(partial.level).toBe("model-verified");
+
+    const exact = classifyReproducibility({
+      observed_fields: ["initial_state", "events", "observed"],
+      reconstructed_fields: [],
+      assumptions: [],
+      allConditionsCapturedForExactReplay: true,
+    });
+    expect(exact.level).toBe("exact");
+
+    // Sorted deterministic diff paths
+    const diffs = diffStates({ b: 2, a: 1 }, { a: 9, b: 2 });
+    expect(diffs).toEqual([{ path: "a", expected: 1, observed: 9 }]);
+
+    // Reject non-monotonic sequence and duplicate event IDs
+    expect(() =>
+      validateEventSequence([
+        { sequence: 2, event_id: "e1", type: "x", payload: {} },
+      ]),
+    ).toThrow(/Non-monotonic/);
+    expect(() =>
+      validateEventSequence([
+        { sequence: 1, event_id: "dup", type: "x", payload: {} },
+        { sequence: 2, event_id: "dup", type: "x", payload: {} },
+      ]),
+    ).toThrow(/Duplicate event_id/);
+  });
+});
