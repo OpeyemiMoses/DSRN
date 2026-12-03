@@ -16,7 +16,10 @@
     "test:all": "npm run typecheck && npm run build:contracts && npm run test:contracts && npm run test",
     "probe:xlayer": "tsx scripts/probe-xlayer.ts",
     "deploy:xlayer": "tsx scripts/deploy-registry-xlayer.ts",
-    "e2e:xlayer": "tsx scripts/e2e-xlayer.ts"
+    "e2e:xlayer": "tsx scripts/e2e-xlayer.ts",
+    "studio:dev": "cd studio && npm run dev",
+    "studio:build": "cd studio && npm run build",
+    "studio:typecheck": "cd studio && npm run typecheck"
   },
   "dependencies": {
     "viem": "^2.21.0"

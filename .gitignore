@@ -6,3 +6,7 @@ dist/
 coverage/
 contracts/out/
 contracts/cache/
+studio/node_modules/
+studio/.next/
+studio/next-env.d.ts
+*.tsbuildinfo

@@ -1,0 +1,671 @@
+"use client";
+
+import React, { Suspense, useEffect, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import {
+  CheckCircle2,
+  ExternalLink,
+  RefreshCw,
+  Send,
+  ShieldAlert,
+  ShieldCheck,
+  Upload,
+  Wallet,
+} from "lucide-react";
+import {
+  Badge,
+  Breadcrumbs,
+  Button,
+  Card,
+  CopyButton,
+  ErrorBanner,
+  UnavailableState,
+  truncateHex,
+} from "@/components/ui";
+import { useStudio } from "@/lib/store";
+import { publishCapsuleWithBrowserWallet } from "@/lib/wallet";
+import type { OnChainRecordView } from "@/lib/studioTypes";
+import type { ReplayCapsuleV1 } from "@dsrn/capsule/schema";
+
+interface VerifyResponse {
+  ok: boolean;
+  error?: string;
+  verification?: {
+    valid: boolean;
+    schemaValid: boolean;
+    hashMatches: boolean;
+    expectedHash: string | null;
+    computedHash: string | null;
+    errors: string[];
+  };
+  capsule?: ReplayCapsuleV1 | null;
+  capsuleIdBytes32?: `0x${string}` | null;
+}
+
+interface RegistryVerifyResponse {
+  ok: boolean;
+  error?: string;
+  registryAddress?: `0x${string}`;
+  report?: {
+    verified: boolean;
+    existsOnChain: boolean;
+    onChainRecord: OnChainRecordView | null;
+    checks: {
+      manifestHashMatches: boolean;
+      processorMatches: boolean;
+      circuitIdMatches: boolean;
+      modelVersionMatches: boolean;
+      chainIdMatches: boolean;
+    };
+    errors: string[];
+  };
+}
+
+function VerifyPageInner() {
+  const searchParams = useSearchParams();
+  const capsuleParam = searchParams.get("capsule");
+
+  const {
+    capsules,
+    getCapsuleById,
+    effectiveRegistryAddress,
+    markCapsulePublished,
+    walletAddress,
+    walletChainId,
+    walletError,
+    connectWallet,
+    switchToXLayer,
+  } = useStudio();
+
+  const [jsonText, setJsonText] = useState("");
+  const [verifying, setVerifying] = useState(false);
+  const [verifyRes, setVerifyRes] = useState<VerifyResponse | null>(null);
+  const [verifyErr, setVerifyErr] = useState<string | null>(null);
+
+  const [reReplaying, setReReplaying] = useState(false);
+  const [reReplayResult, setReReplayResult] = useState<{
+    deterministicMatch: boolean;
+    expectedDiffs: number;
+    observedDiffs: number;
+    divergenceMatches: boolean;
+    blockNumber?: string;
+  } | null>(null);
+
+  const [publishing, setPublishing] = useState(false);
+  const [publishTx, setPublishTx] = useState<{
+    txHash: `0x${string}`;
+    blockNumber: string;
+  } | null>(null);
+  const [publishErr, setPublishErr] = useState<string | null>(null);
+
+  const [checkingChain, setCheckingChain] = useState(false);
+  const [chainReport, setChainReport] = useState<RegistryVerifyResponse | null>(
+    null,
+  );
+  const [chainErr, setChainErr] = useState<string | null>(null);
+
+  const runVerifyJson = async (text: string) => {
+    if (!text.trim()) return;
+    setVerifying(true);
+    setVerifyErr(null);
+    setReReplayResult(null);
+    setChainReport(null);
+    setChainErr(null);
+    try {
+      const res = await fetch("/api/capsule/verify", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ capsuleJson: text }),
+      });
+      const data = (await res.json()) as VerifyResponse;
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || "Verification request failed");
+      }
+      setVerifyRes(data);
+    } catch (err) {
+      setVerifyErr(err instanceof Error ? err.message : String(err));
+    } finally {
+      setVerifying(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!capsuleParam) return;
+    const entry = getCapsuleById(capsuleParam);
+    if (entry) {
+      const pretty = JSON.stringify(entry.capsule, null, 2);
+      setJsonText(pretty);
+      void runVerifyJson(pretty);
+    }
+  }, [capsuleParam, getCapsuleById]);
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const text = await file.text();
+    setJsonText(text);
+    void runVerifyJson(text);
+  };
+
+  const handleSimulateTamper = () => {
+    if (!verifyRes?.capsule) return;
+    const tampered = structuredClone(
+      verifyRes.capsule,
+    ) as unknown as Record<string, unknown>;
+    const observed = tampered.observed as {
+      clients?: { clientB?: { score?: number } };
+    };
+    if (observed?.clients?.clientB && typeof observed.clients.clientB.score === "number") {
+      observed.clients.clientB.score += 1;
+    } else {
+      tampered.created_at = new Date().toISOString();
+    }
+    const text = JSON.stringify(tampered, null, 2);
+    setJsonText(text);
+    void runVerifyJson(text);
+  };
+
+  const handleReReplay = async () => {
+    if (!verifyRes?.capsule) return;
+    setReReplaying(true);
+    setVerifyErr(null);
+    try {
+      const res = await fetch("/api/capsule/re-replay", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          capsule: verifyRes.capsule,
+          mode: "xlayer-live",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok || !data.report) {
+        throw new Error(data.error || "Re-replay failed");
+      }
+      setReReplayResult({
+        deterministicMatch: data.report.deterministicMatch,
+        expectedDiffs: data.report.expectedStateDiffs.length,
+        observedDiffs: data.report.observedStateDiffs.length,
+        divergenceMatches: data.report.divergenceMatches,
+        blockNumber: data.report.replayResult?.referenceModel?.block_number,
+      });
+    } catch (err) {
+      setVerifyErr(err instanceof Error ? err.message : String(err));
+    } finally {
+      setReReplaying(false);
+    }
+  };
+
+  const handlePublishToXLayer = async () => {
+    if (
+      !effectiveRegistryAddress ||
+      !verifyRes?.capsule ||
+      !verifyRes.capsuleIdBytes32 ||
+      !verifyRes.verification?.valid
+    ) {
+      return;
+    }
+    setPublishing(true);
+    setPublishErr(null);
+    try {
+      const res = await publishCapsuleWithBrowserWallet({
+        registryAddress: effectiveRegistryAddress,
+        capsule: verifyRes.capsule,
+        capsuleIdBytes32: verifyRes.capsuleIdBytes32,
+      });
+      setPublishTx(res);
+      markCapsulePublished(
+        verifyRes.capsule.capsule_id,
+        res.txHash,
+        effectiveRegistryAddress,
+      );
+    } catch (err) {
+      setPublishErr(err instanceof Error ? err.message : String(err));
+    } finally {
+      setPublishing(false);
+    }
+  };
+
+  const handleVerifyOnChain = async () => {
+    if (!effectiveRegistryAddress || !verifyRes?.capsule) return;
+    setCheckingChain(true);
+    setChainErr(null);
+    setChainReport(null);
+    try {
+      const res = await fetch("/api/registry/verify", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          capsule: verifyRes.capsule,
+          registryAddress: effectiveRegistryAddress,
+        }),
+      });
+      const data = (await res.json()) as RegistryVerifyResponse;
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || "Onchain verification failed");
+      }
+      setChainReport(data);
+    } catch (err) {
+      setChainErr(err instanceof Error ? err.message : String(err));
+    } finally {
+      setCheckingChain(false);
+    }
+  };
+
+  const activeCapsule = verifyRes?.capsule ?? null;
+  const v = verifyRes?.verification ?? null;
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+      <Breadcrumbs
+        items={[
+          { label: "Studio", href: "/studio" },
+          { label: "Verify & Publish" },
+        ]}
+      />
+
+      <div className="border-b border-[#1E1E2D] pb-6">
+        <h1 className="text-2xl font-bold text-[#F4F4F8] sm:text-3xl">
+          Verify Capsule & Publish to X Layer
+        </h1>
+        <p className="mt-1 text-sm text-[#A1A1B5]">
+          Independently check Replay Capsule v1 canonical SHA-256 integrity,
+          re-replay against live X Layer TapeOut `CPU[41] #6`, and publish or
+          verify commitments against `DsrnRegistry` on X Layer (Chain ID 196).
+        </p>
+      </div>
+
+      {/* Input Panel */}
+      <Card className="mt-6 p-5">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm font-semibold text-[#F4F4F8]">
+              Capsule Manifest Input
+            </span>
+            {capsules.length > 0 && (
+              <select
+                aria-label="Load session capsule"
+                defaultValue=""
+                onChange={(e) => {
+                  const found = getCapsuleById(e.target.value);
+                  if (found) {
+                    const pretty = JSON.stringify(found.capsule, null, 2);
+                    setJsonText(pretty);
+                    void runVerifyJson(pretty);
+                  }
+                }}
+                className="h-8 rounded-lg border border-[#232334] bg-[#0B0B0F] px-2.5 font-mono text-xs text-[#D4D4E2] focus:border-[#8B5CF6] focus:outline-none"
+              >
+                <option value="" disabled>
+                  Load from session ({capsules.length})
+                </option>
+                {capsules.map((c) => (
+                  <option
+                    key={c.capsule.capsule_id}
+                    value={c.capsule.capsule_id}
+                  >
+                    {c.capsule.capsule_id}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#2A2A3E] bg-[#161620] px-3 py-1.5 text-xs font-medium text-[#E2E2EE] hover:border-[#3E3E5C]">
+            <Upload className="h-3.5 w-3.5" />
+            Upload .capsule.json
+            <input
+              type="file"
+              accept=".json,application/json"
+              onChange={(e) => void handleFileChange(e)}
+              className="hidden"
+            />
+          </label>
+        </div>
+
+        <textarea
+          rows={9}
+          value={jsonText}
+          onChange={(e) => setJsonText(e.target.value)}
+          placeholder="Paste a Replay Capsule v1 JSON payload, upload a .capsule.json file, or select a session capsule above..."
+          className="mt-3 w-full rounded-lg border border-[#232334] bg-[#0B0B0F] p-3 font-mono text-xs text-[#E2E2EE] placeholder:text-[#5A5A70] focus:border-[#8B5CF6] focus:outline-none"
+        />
+
+        <div className="mt-4 flex flex-wrap items-center gap-2.5">
+          <Button
+            onClick={() => void runVerifyJson(jsonText)}
+            loading={verifying}
+            disabled={!jsonText.trim()}
+          >
+            <ShieldCheck className="h-4 w-4" />
+            Verify Canonical SHA-256 Hash
+          </Button>
+          {activeCapsule && v?.valid && (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={handleSimulateTamper}
+            >
+              Simulate Tampered Capsule
+            </Button>
+          )}
+          {capsules.length === 0 && (
+            <Link href="/replay">
+              <Button variant="ghost" size="sm">
+                Need a capsule? Capture one in Replay Studio
+              </Button>
+            </Link>
+          )}
+        </div>
+      </Card>
+
+      {verifyErr && (
+        <div className="mt-5">
+          <ErrorBanner title="Verification error" message={verifyErr} />
+        </div>
+      )}
+
+      {/* 3-Stage Verification Output */}
+      {v && (
+        <div className="mt-6 space-y-5">
+          {/* Stage 1: Offchain Schema + Canonical Hash */}
+          <Card
+            className={`p-5 ${
+              v.valid
+                ? "border-[#10B981]/40 bg-[#10B981]/[0.06]"
+                : "border-[#EF4444]/45 bg-[#EF4444]/[0.07]"
+            }`}
+          >
+            <div className="flex items-start gap-3">
+              {v.valid ? (
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#10B981]" />
+              ) : (
+                <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#EF4444]" />
+              )}
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-sm font-semibold text-[#F4F4F8]">
+                    1. Offchain Manifest Integrity (dsrn-canonical-json-v1 +
+                    SHA-256)
+                  </h2>
+                  <Badge tone={v.valid ? "success" : "error"}>
+                    {v.valid ? "Integrity Verified" : "Integrity Failed"}
+                  </Badge>
+                </div>
+
+                <div className="mt-3 grid gap-2 font-mono text-xs sm:grid-cols-2">
+                  <div className="rounded-lg border border-[#1E1E2D] bg-[#0B0B0F] p-2.5">
+                    <div className="text-[10px] text-[#6F6F85]">
+                      DECLARED MANIFEST HASH
+                    </div>
+                    <div className="mt-1 break-all text-[#D4D4E2]">
+                      {v.expectedHash ?? "Missing"}
+                    </div>
+                  </div>
+                  <div className="rounded-lg border border-[#1E1E2D] bg-[#0B0B0F] p-2.5">
+                    <div className="text-[10px] text-[#6F6F85]">
+                      RECOMPUTED CANONICAL SHA-256
+                    </div>
+                    <div
+                      className={`mt-1 break-all ${
+                        v.hashMatches ? "text-[#6EE7B7]" : "text-[#FCA5A5]"
+                      }`}
+                    >
+                      {v.computedHash ?? "Not computed"}
+                    </div>
+                  </div>
+                </div>
+
+                {v.errors.length > 0 && (
+                  <ul className="mt-3 list-disc space-y-1 pl-4 text-xs text-[#FECACA]">
+                    {v.errors.map((e, i) => (
+                      <li key={i}>{e}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+          </Card>
+
+          {/* Stage 2: Live X Layer TapeOut Re-Replay */}
+          {activeCapsule && (
+            <Card className="p-5">
+              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                <div>
+                  <h2 className="text-sm font-semibold text-[#F4F4F8]">
+                    2. Deterministic TapeOut Re-Replay (Live X Layer CPU[41] #6)
+                  </h2>
+                  <p className="mt-0.5 text-xs text-[#8E8EA3]">
+                    Re-executes the imported capsule events against live X Layer
+                    TapeOut and compares expected, observed, and divergence
+                    outputs.
+                  </p>
+                </div>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => void handleReReplay()}
+                  loading={reReplaying}
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  Run Live Re-Replay
+                </Button>
+              </div>
+
+              {reReplayResult && (
+                <div
+                  className={`mt-4 rounded-lg border p-3.5 text-xs ${
+                    reReplayResult.deterministicMatch
+                      ? "border-[#10B981]/35 bg-[#10B981]/[0.07] text-[#D1FAE5]"
+                      : "border-[#EF4444]/40 bg-[#EF4444]/[0.08] text-[#FECACA]"
+                  }`}
+                >
+                  <div className="font-semibold">
+                    {reReplayResult.deterministicMatch
+                      ? "Deterministic Match Verified on Live X Layer"
+                      : "Re-Replay Mismatch Detected (Capsule integrity or state drifted)"}
+                  </div>
+                  <div className="mt-1 font-mono text-[11px]">
+                    expectedDiffs={reReplayResult.expectedDiffs} · observedDiffs=
+                    {reReplayResult.observedDiffs} · divergenceMatches=
+                    {String(reReplayResult.divergenceMatches)}
+                    {reReplayResult.blockNumber
+                      ? ` · X Layer block #${reReplayResult.blockNumber}`
+                      : ""}
+                  </div>
+                </div>
+              )}
+            </Card>
+          )}
+
+          {/* Stage 3: X Layer DsrnRegistry Publication & Read-Back */}
+          {activeCapsule && (
+            <Card className="p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-sm font-semibold text-[#F4F4F8]">
+                    3. X Layer DSRN Registry Commitment & Provenance
+                  </h2>
+                  <p className="mt-0.5 text-xs text-[#8E8EA3]">
+                    The registry proves publication provenance of the manifest
+                    hash and TapeOut circuit reference; it does not claim replay
+                    correctness on its own.
+                  </p>
+                </div>
+                {effectiveRegistryAddress ? (
+                  <Badge tone="violet">
+                    {truncateHex(effectiveRegistryAddress, 8, 6)}
+                  </Badge>
+                ) : (
+                  <Badge tone="warning">Registry Not Deployed</Badge>
+                )}
+              </div>
+
+              {!effectiveRegistryAddress ? (
+                <div className="mt-4">
+                  <UnavailableState
+                    title="X Layer DsrnRegistry awaiting OKB deployment"
+                    description="Publish and onchain read-back require deploying DsrnRegistry.sol to X Layer mainnet (estimated gas ~0.000056 OKB). Run `DEPLOYER_PRIVATE_KEY=0x... npm run deploy:xlayer` once funded, or set a deployed contract address in Settings."
+                    action={
+                      <Link href="/settings">
+                        <Button size="sm" variant="secondary">
+                          Configure Registry Address in Settings
+                        </Button>
+                      </Link>
+                    }
+                  />
+                </div>
+              ) : (
+                <div className="mt-4 space-y-4">
+                  <div className="rounded-lg border border-[#1E1E2D] bg-[#0B0B0F] p-3 font-mono text-xs text-[#C4C4D4]">
+                    <div>Registry: {effectiveRegistryAddress}</div>
+                    <div className="mt-1">
+                      capsuleId (bytes32): {verifyRes?.capsuleIdBytes32}
+                    </div>
+                  </div>
+
+                  {walletError && (
+                    <ErrorBanner title="Wallet error" message={walletError} />
+                  )}
+                  {publishErr && (
+                    <ErrorBanner title="Publish failed" message={publishErr} />
+                  )}
+                  {chainErr && (
+                    <ErrorBanner
+                      title="Registry read failed"
+                      message={chainErr}
+                    />
+                  )}
+
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    {!walletAddress ? (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => void connectWallet()}
+                      >
+                        <Wallet className="h-3.5 w-3.5" />
+                        Connect Wallet to Publish
+                      </Button>
+                    ) : walletChainId !== 196 ? (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => void switchToXLayer()}
+                      >
+                        Switch Wallet to X Layer (196)
+                      </Button>
+                    ) : (
+                      <Button
+                        size="sm"
+                        onClick={() => void handlePublishToXLayer()}
+                        loading={publishing}
+                        disabled={!v.valid}
+                      >
+                        <Send className="h-3.5 w-3.5" />
+                        Publish Commitment to X Layer
+                      </Button>
+                    )}
+
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => void handleVerifyOnChain()}
+                      loading={checkingChain}
+                    >
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                      Read & Verify Onchain Record
+                    </Button>
+                  </div>
+
+                  {publishTx && (
+                    <div className="rounded-lg border border-[#10B981]/35 bg-[#10B981]/[0.07] p-3.5 font-mono text-xs text-[#D1FAE5]">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span>
+                          Published at block #{publishTx.blockNumber}:{" "}
+                          {truncateHex(publishTx.txHash, 14, 10)}
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <CopyButton value={publishTx.txHash} label="Copy Tx" />
+                          <a
+                            href={`https://www.oklink.com/xlayer/tx/${publishTx.txHash}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 underline"
+                          >
+                            OKLink <ExternalLink className="h-3 w-3" />
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {chainReport?.report && (
+                    <div
+                      className={`rounded-lg border p-4 text-xs ${
+                        chainReport.report.verified
+                          ? "border-[#10B981]/40 bg-[#10B981]/[0.07]"
+                          : "border-[#EF4444]/40 bg-[#EF4444]/[0.07]"
+                      }`}
+                    >
+                      <div className="font-semibold text-[#F4F4F8]">
+                        {chainReport.report.verified
+                          ? "Onchain X Layer Commitment Verified"
+                          : "Onchain Commitment Verification Failed"}
+                      </div>
+                      {chainReport.report.onChainRecord && (
+                        <div className="mt-2 grid gap-1.5 font-mono text-[11px] text-[#D4D4E2] sm:grid-cols-2">
+                          <div>
+                            Publisher:{" "}
+                            {truncateHex(
+                              chainReport.report.onChainRecord.publisher,
+                              10,
+                              6,
+                            )}
+                          </div>
+                          <div>
+                            Block: #{chainReport.report.onChainRecord.blockNumber}
+                          </div>
+                          <div>
+                            Version: v
+                            {chainReport.report.onChainRecord.capsuleVersion}
+                          </div>
+                          <div>
+                            Chain ID:{" "}
+                            {chainReport.report.onChainRecord.tapeoutChainId}
+                          </div>
+                        </div>
+                      )}
+                      {chainReport.report.errors.length > 0 && (
+                        <ul className="mt-2 list-disc pl-4 text-[#FECACA]">
+                          {chainReport.report.errors.map((e, i) => (
+                            <li key={i}>{e}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+            </Card>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function VerifyPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-6xl px-4 py-12 text-sm text-[#8E8EA3]">
+          Loading Verifier...
+        </div>
+      }
+    >
+      <VerifyPageInner />
+    </Suspense>
+  );
+}

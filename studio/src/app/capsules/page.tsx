@@ -1,0 +1,237 @@
+"use client";
+
+import React, { useMemo, useState } from "react";
+import Link from "next/link";
+import { Box, Download, Plus, Search, Trash2 } from "lucide-react";
+import {
+  Badge,
+  Breadcrumbs,
+  Button,
+  Card,
+  EmptyState,
+  Tabs,
+  truncateHex,
+} from "@/components/ui";
+import { useStudio } from "@/lib/store";
+
+type FilterTab = "all" | "diverged" | "matched" | "published";
+
+export default function CapsulesListPage() {
+  const { capsules, removeCapsule } = useStudio();
+  const [filter, setFilter] = useState<FilterTab>("all");
+  const [query, setQuery] = useState("");
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return capsules.filter((entry) => {
+      const c = entry.capsule;
+      if (filter === "diverged" && !c.divergence_summary.has_divergence)
+        return false;
+      if (filter === "matched" && c.divergence_summary.has_divergence)
+        return false;
+      if (filter === "published" && !entry.publishedTxHash) return false;
+      if (!q) return true;
+      return (
+        c.capsule_id.toLowerCase().includes(q) ||
+        c.integrity.manifest_hash.toLowerCase().includes(q) ||
+        c.scenario.schema.toLowerCase().includes(q)
+      );
+    });
+  }, [capsules, filter, query]);
+
+  const downloadCapsule = (capsuleId: string, payload: unknown) => {
+    const blob = new Blob([JSON.stringify(payload, null, 2) + "\n"], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${capsuleId}.capsule.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <Breadcrumbs items={[{ label: "Studio", href: "/studio" }, { label: "Capsules" }]} />
+
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <h1 className="text-2xl font-bold text-[#F4F4F8] sm:text-3xl">
+            Replay Capsules
+          </h1>
+          <p className="mt-1 text-sm text-[#A1A1B5]">
+            Manage captured and imported Replay Capsules v1 in your local
+            engineering session.
+          </p>
+        </div>
+        <Link href="/capsules/new">
+          <Button>
+            <Plus className="h-4 w-4" />
+            Create / Import Capsule
+          </Button>
+        </Link>
+      </div>
+
+      <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <Tabs<FilterTab>
+          value={filter}
+          onChange={setFilter}
+          items={[
+            { id: "all", label: "All", count: capsules.length },
+            {
+              id: "diverged",
+              label: "Diverged",
+              count: capsules.filter(
+                (c) => c.capsule.divergence_summary.has_divergence,
+              ).length,
+            },
+            {
+              id: "matched",
+              label: "Matched",
+              count: capsules.filter(
+                (c) => !c.capsule.divergence_summary.has_divergence,
+              ).length,
+            },
+            {
+              id: "published",
+              label: "Published",
+              count: capsules.filter((c) => Boolean(c.publishedTxHash)).length,
+            },
+          ]}
+        />
+
+        <div className="relative w-full sm:w-72">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6F6F85]" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search ID, hash, or schema..."
+            className="h-9 w-full rounded-lg border border-[#232334] bg-[#111118] pl-9 pr-3 text-sm text-[#F4F4F8] placeholder:text-[#6F6F85] focus:border-[#8B5CF6] focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <div className="mt-6">
+        {filtered.length === 0 ? (
+          <EmptyState
+            icon={<Box className="h-5 w-5" />}
+            title={
+              capsules.length === 0
+                ? "No Replay Capsules yet"
+                : "No capsules match this filter"
+            }
+            description={
+              capsules.length === 0
+                ? "Capture a live multiplayer desync scenario on X Layer TapeOut or import a Replay Capsule v1 JSON file."
+                : "Try clearing your search query or switching to the All tab."
+            }
+            action={
+              capsules.length === 0 ? (
+                <Link href="/capsules/new">
+                  <Button size="sm">Create or Import Capsule</Button>
+                </Link>
+              ) : (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => {
+                    setFilter("all");
+                    setQuery("");
+                  }}
+                >
+                  Reset Filters
+                </Button>
+              )
+            }
+          />
+        ) : (
+          <div className="space-y-3">
+            {filtered.map((entry) => {
+              const c = entry.capsule;
+              const diverged = c.divergence_summary.has_divergence;
+              return (
+                <Card key={c.capsule_id} className="p-4 sm:p-5">
+                  <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="min-w-0 space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Link
+                          href={`/capsules/${encodeURIComponent(c.capsule_id)}`}
+                          className="truncate font-mono text-sm font-semibold text-[#F4F4F8] hover:text-[#C4B5FD]"
+                        >
+                          {c.capsule_id}
+                        </Link>
+                        <Badge tone={diverged ? "error" : "success"}>
+                          {diverged
+                            ? `Diverged at #${c.divergence_summary.first_divergent_sequence}`
+                            : "Matched"}
+                        </Badge>
+                        <Badge tone="reconstructed">
+                          {c.reproducibility.level}
+                        </Badge>
+                        <Badge tone="neutral">{entry.source}</Badge>
+                        {entry.publishedTxHash && (
+                          <Badge tone="violet">Published on X Layer</Badge>
+                        )}
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-[#8E8EA3]">
+                        <span>schema: {c.scenario.schema}</span>
+                        <span>events: {c.events.length}</span>
+                        <span>
+                          manifest: {truncateHex(c.integrity.manifest_hash, 12, 8)}
+                        </span>
+                        <span>
+                          circuit: CPU[41] #{c.reference_model.circuit_id}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Link
+                        href={`/capsules/${encodeURIComponent(c.capsule_id)}`}
+                      >
+                        <Button size="sm" variant="secondary">
+                          Details
+                        </Button>
+                      </Link>
+                      <Link
+                        href={`/replay?capsule=${encodeURIComponent(c.capsule_id)}`}
+                      >
+                        <Button size="sm">Replay</Button>
+                      </Link>
+                      <Link
+                        href={`/verify?capsule=${encodeURIComponent(c.capsule_id)}`}
+                      >
+                        <Button size="sm" variant="secondary">
+                          Verify
+                        </Button>
+                      </Link>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        aria-label="Export JSON"
+                        onClick={() => downloadCapsule(c.capsule_id, c)}
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        aria-label="Delete capsule from local session"
+                        onClick={() => removeCapsule(c.capsule_id)}
+                      >
+                        <Trash2 className="h-3.5 w-3.5 text-[#EF4444]" />
+                      </Button>
+                    </div>
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

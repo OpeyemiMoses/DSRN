@@ -1,0 +1,47 @@
+import type { Metadata } from "next";
+import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import "./globals.css";
+import { StudioProvider } from "@/lib/store";
+import { TopNav } from "@/components/TopNav";
+import { Footer } from "@/components/Footer";
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-mono",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: "DSRN — Deterministic State Replay Network",
+  description:
+    "Universal developer infrastructure for reproducible software behavior. Capture, replay, compare, and verify application state with TapeOut on X Layer.",
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html
+      lang="en"
+      className={`${plusJakarta.variable} ${jetbrainsMono.variable} dark`}
+    >
+      <body className="flex min-h-screen flex-col bg-[#0B0B0F] text-[#F4F4F8]">
+        <StudioProvider>
+          <TopNav />
+          <main className="flex-1">{children}</main>
+          <Footer />
+        </StudioProvider>
+      </body>
+    </html>
+  );
+}

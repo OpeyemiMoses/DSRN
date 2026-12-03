@@ -1,0 +1,260 @@
+"use client";
+
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+import type { Address } from "viem";
+import type {
+  StoredCapsuleEntry,
+  StudioStatusPayload,
+} from "@/lib/studioTypes";
+import {
+  connectBrowserWallet,
+  ensureXLayerChain,
+  hasInjectedWallet,
+} from "@/lib/wallet";
+
+const STORAGE_CAPSULES_KEY = "dsrn.studio.capsules.v1";
+const STORAGE_REGISTRY_KEY = "dsrn.studio.registryOverride.v1";
+
+interface StudioContextValue {
+  status: StudioStatusPayload | null;
+  statusLoading: boolean;
+  statusError: string | null;
+  refreshStatus: () => Promise<void>;
+
+  capsules: StoredCapsuleEntry[];
+  saveCapsule: (entry: StoredCapsuleEntry) => void;
+  markCapsulePublished: (
+    capsuleId: string,
+    txHash: `0x${string}`,
+    registryAddress: `0x${string}`,
+  ) => void;
+  removeCapsule: (capsuleId: string) => void;
+  clearCapsules: () => void;
+  getCapsuleById: (capsuleId: string) => StoredCapsuleEntry | undefined;
+
+  effectiveRegistryAddress: `0x${string}` | null;
+  registryOverride: string;
+  setRegistryOverride: (addr: string) => void;
+
+  walletAddress: Address | null;
+  walletChainId: number | null;
+  walletError: string | null;
+  walletAvailable: boolean;
+  connectWallet: () => Promise<void>;
+  switchToXLayer: () => Promise<void>;
+}
+
+const StudioContext = createContext<StudioContextValue | null>(null);
+
+export function StudioProvider({ children }: { children: React.ReactNode }) {
+  const [status, setStatus] = useState<StudioStatusPayload | null>(null);
+  const [statusLoading, setStatusLoading] = useState(true);
+  const [statusError, setStatusError] = useState<string | null>(null);
+
+  const [capsules, setCapsules] = useState<StoredCapsuleEntry[]>([]);
+  const [hydrated, setHydrated] = useState(false);
+
+  const [registryOverride, setRegistryOverrideState] = useState("");
+
+  const [walletAddress, setWalletAddress] = useState<Address | null>(null);
+  const [walletChainId, setWalletChainId] = useState<number | null>(null);
+  const [walletError, setWalletError] = useState<string | null>(null);
+  const [walletAvailable, setWalletAvailable] = useState(false);
+
+  const refreshStatus = useCallback(async () => {
+    setStatusLoading(true);
+    setStatusError(null);
+    try {
+      const res = await fetch("/api/status", { cache: "no-store" });
+      const data = (await res.json()) as StudioStatusPayload;
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || `Status request failed (${res.status})`);
+      }
+      setStatus(data);
+    } catch (err) {
+      setStatusError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setStatusLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    setWalletAvailable(hasInjectedWallet());
+    try {
+      const raw = localStorage.getItem(STORAGE_CAPSULES_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as StoredCapsuleEntry[];
+        if (Array.isArray(parsed)) setCapsules(parsed);
+      }
+      const savedReg = localStorage.getItem(STORAGE_REGISTRY_KEY);
+      if (savedReg) setRegistryOverrideState(savedReg);
+    } catch {
+      // ignore corrupted storage
+    }
+    setHydrated(true);
+    void refreshStatus();
+  }, [refreshStatus]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      localStorage.setItem(STORAGE_CAPSULES_KEY, JSON.stringify(capsules));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [capsules, hydrated]);
+
+  const setRegistryOverride = useCallback((addr: string) => {
+    const trimmed = addr.trim();
+    setRegistryOverrideState(trimmed);
+    try {
+      if (trimmed) {
+        localStorage.setItem(STORAGE_REGISTRY_KEY, trimmed);
+      } else {
+        localStorage.removeItem(STORAGE_REGISTRY_KEY);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const saveCapsule = useCallback((entry: StoredCapsuleEntry) => {
+    setCapsules((prev) => {
+      const filtered = prev.filter(
+        (c) => c.capsule.capsule_id !== entry.capsule.capsule_id,
+      );
+      return [entry, ...filtered];
+    });
+  }, []);
+
+  const markCapsulePublished = useCallback(
+    (
+      capsuleId: string,
+      txHash: `0x${string}`,
+      registryAddress: `0x${string}`,
+    ) => {
+      setCapsules((prev) =>
+        prev.map((c) =>
+          c.capsule.capsule_id === capsuleId
+            ? {
+                ...c,
+                publishedTxHash: txHash,
+                publishedRegistry: registryAddress,
+              }
+            : c,
+        ),
+      );
+    },
+    [],
+  );
+
+  const removeCapsule = useCallback((capsuleId: string) => {
+    setCapsules((prev) =>
+      prev.filter((c) => c.capsule.capsule_id !== capsuleId),
+    );
+  }, []);
+
+  const clearCapsules = useCallback(() => {
+    setCapsules([]);
+  }, []);
+
+  const getCapsuleById = useCallback(
+    (capsuleId: string) =>
+      capsules.find((c) => c.capsule.capsule_id === capsuleId),
+    [capsules],
+  );
+
+  const connectWallet = useCallback(async () => {
+    setWalletError(null);
+    try {
+      const res = await connectBrowserWallet();
+      setWalletAddress(res.address);
+      setWalletChainId(res.chainId);
+    } catch (err) {
+      setWalletError(err instanceof Error ? err.message : String(err));
+    }
+  }, []);
+
+  const switchToXLayer = useCallback(async () => {
+    setWalletError(null);
+    try {
+      await ensureXLayerChain();
+      const res = await connectBrowserWallet();
+      setWalletAddress(res.address);
+      setWalletChainId(res.chainId);
+    } catch (err) {
+      setWalletError(err instanceof Error ? err.message : String(err));
+    }
+  }, []);
+
+  const effectiveRegistryAddress = useMemo<`0x${string}` | null>(() => {
+    if (/^0x[0-9a-fA-F]{40}$/.test(registryOverride)) {
+      return registryOverride as `0x${string}`;
+    }
+    return status?.registry.address ?? null;
+  }, [registryOverride, status]);
+
+  const value = useMemo<StudioContextValue>(
+    () => ({
+      status,
+      statusLoading,
+      statusError,
+      refreshStatus,
+      capsules,
+      saveCapsule,
+      markCapsulePublished,
+      removeCapsule,
+      clearCapsules,
+      getCapsuleById,
+      effectiveRegistryAddress,
+      registryOverride,
+      setRegistryOverride,
+      walletAddress,
+      walletChainId,
+      walletError,
+      walletAvailable,
+      connectWallet,
+      switchToXLayer,
+    }),
+    [
+      status,
+      statusLoading,
+      statusError,
+      refreshStatus,
+      capsules,
+      saveCapsule,
+      markCapsulePublished,
+      removeCapsule,
+      clearCapsules,
+      getCapsuleById,
+      effectiveRegistryAddress,
+      registryOverride,
+      setRegistryOverride,
+      walletAddress,
+      walletChainId,
+      walletError,
+      walletAvailable,
+      connectWallet,
+      switchToXLayer,
+    ],
+  );
+
+  return (
+    <StudioContext.Provider value={value}>{children}</StudioContext.Provider>
+  );
+}
+
+export function useStudio(): StudioContextValue {
+  const ctx = useContext(StudioContext);
+  if (!ctx) {
+    throw new Error("useStudio must be used inside StudioProvider");
+  }
+  return ctx;
+}
