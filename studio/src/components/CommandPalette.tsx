@@ -15,11 +15,12 @@ import {
   ShieldCheck,
   Terminal,
 } from "lucide-react";
+import { ALL_DOC_PAGES } from "@/lib/docs";
 import { useStudio } from "@/lib/store";
 
 interface PaletteItem {
   id: string;
-  group: "Actions" | "Session Capsules";
+  group: "Actions" | "Session Capsules" | "Documentation";
   label: string;
   hint: string;
   href: string;
@@ -151,7 +152,16 @@ export function CommandPalette() {
       };
     });
 
-    const all = [...capsuleItems, ...STATIC_ACTIONS];
+    const docItems: PaletteItem[] = ALL_DOC_PAGES.map((doc) => ({
+      id: `doc-${doc.slug}`,
+      group: "Documentation",
+      label: `Docs · ${doc.title}`,
+      hint: `${doc.groupTitle} — ${doc.summary.slice(0, 72)}`,
+      href: doc.slug === "overview" ? "/docs" : `/docs/${doc.slug}`,
+      icon: <FileCode2 className="h-4 w-4 text-[#F2A900]" />,
+    }));
+
+    const all = [...capsuleItems, ...STATIC_ACTIONS, ...docItems];
     const q = query.trim().toLowerCase();
     if (!q) return all;
     return all.filter(
@@ -244,7 +254,11 @@ export function CommandPalette() {
                     </div>
                   </div>
                   <span className="shrink-0 font-mono text-[10px] text-[#787366]">
-                    {item.group === "Session Capsules" ? "CAPSULE" : "↵"}
+                    {item.group === "Session Capsules"
+                      ? "CAPSULE"
+                      : item.group === "Documentation"
+                        ? "DOCS"
+                        : "↵"}
                   </span>
                 </button>
               );
