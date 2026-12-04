@@ -16,7 +16,11 @@ import type {
 import {
   connectBrowserWallet,
   ensureXLayerChain,
-  hasInjectedWallet,
+  getActiveWalletProvider,
+  getDetectedWallets,
+  setActiveWalletProvider,
+  startWalletDiscovery,
+  type DetectedWalletProvider,
 } from "@/lib/wallet";
 
 const STORAGE_CAPSULES_KEY = "dsrn.studio.capsules.v1";
@@ -45,9 +49,15 @@ interface StudioContextValue {
 
   walletAddress: Address | null;
   walletChainId: number | null;
+  walletName: string | null;
   walletError: string | null;
   walletAvailable: boolean;
+  detectedWallets: DetectedWalletProvider[];
+  walletPickerOpen: boolean;
+  openWalletPicker: () => void;
+  closeWalletPicker: () => void;
   connectWallet: () => Promise<void>;
+  connectWalletWithProvider: (wallet: DetectedWalletProvider) => Promise<void>;
   disconnectWallet: () => void;
   switchToXLayer: () => Promise<void>;
 }
@@ -66,8 +76,14 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
 
   const [walletAddress, setWalletAddress] = useState<Address | null>(null);
   const [walletChainId, setWalletChainId] = useState<number | null>(null);
+  const [walletName, setWalletName] = useState<string | null>(null);
+  const [activeProvider, setActiveProvider] =
+    useState<DetectedWalletProvider | null>(null);
   const [walletError, setWalletError] = useState<string | null>(null);
-  const [walletAvailable, setWalletAvailable] = useState(false);
+  const [detectedWallets, setDetectedWallets] = useState<
+    DetectedWalletProvider[]
+  >([]);
+  const [walletPickerOpen, setWalletPickerOpen] = useState(false);
 
   const refreshStatus = useCallback(async () => {
     setStatusLoading(true);
@@ -86,9 +102,8 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  // Hydrate local workspace storage & discover EIP-6963 / OKX / injected wallets
   useEffect(() => {
-    const available = hasInjectedWallet();
-    setWalletAvailable(available);
     try {
       const raw = localStorage.getItem(STORAGE_CAPSULES_KEY);
       if (raw) {
@@ -103,27 +118,51 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     setHydrated(true);
     void refreshStatus();
 
-    if (!available || !window.ethereum) return;
-    const eth = window.ethereum;
+    const syncWallets = () => {
+      const list = getDetectedWallets();
+      setDetectedWallets(list);
+    };
 
-    // Silently restore an already-connected wallet unless user explicitly disconnected
-    void (async () => {
-      try {
-        if (sessionStorage.getItem("dsrn.wallet.disconnected") === "1") return;
-        const accounts = (await eth.request({
-          method: "eth_accounts",
-        })) as string[];
-        if (accounts && accounts.length > 0 && accounts[0]) {
-          const chainHex = (await eth.request({
-            method: "eth_chainId",
-          })) as string;
-          setWalletAddress(accounts[0] as Address);
-          setWalletChainId(Number.parseInt(chainHex, 16));
+    const stopDiscovery = startWalletDiscovery(syncWallets);
+    syncWallets();
+
+    // Silently restore previously connected wallet (using saved providerId / OKX first)
+    const timer = window.setTimeout(() => {
+      syncWallets();
+      if (sessionStorage.getItem("dsrn.wallet.disconnected") === "1") return;
+      const preferred = getActiveWalletProvider();
+      if (!preferred) return;
+      void (async () => {
+        try {
+          const accounts = (await preferred.provider.request({
+            method: "eth_accounts",
+          })) as string[];
+          if (accounts && accounts.length > 0 && accounts[0]) {
+            const chainHex = (await preferred.provider.request({
+              method: "eth_chainId",
+            })) as string;
+            setActiveWalletProvider(preferred);
+            setActiveProvider(preferred);
+            setWalletName(preferred.name);
+            setWalletAddress(accounts[0] as Address);
+            setWalletChainId(Number.parseInt(chainHex, 16));
+          }
+        } catch {
+          // ignore silent restore errors
         }
-      } catch {
-        // ignore silent restore errors
-      }
-    })();
+      })();
+    }, 150);
+
+    return () => {
+      window.clearTimeout(timer);
+      stopDiscovery();
+    };
+  }, [refreshStatus]);
+
+  // Subscribe to accountsChanged / chainChanged on the actively selected wallet provider
+  useEffect(() => {
+    if (!activeProvider) return;
+    const eth = activeProvider.provider;
 
     const onAccountsChanged = (accs: unknown) => {
       const list = Array.isArray(accs) ? (accs as string[]) : [];
@@ -145,7 +184,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       eth.removeListener?.("accountsChanged", onAccountsChanged);
       eth.removeListener?.("chainChanged", onChainChanged);
     };
-  }, [refreshStatus]);
+  }, [activeProvider]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -216,31 +255,71 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     [capsules],
   );
 
+  const openWalletPicker = useCallback(() => {
+    setWalletError(null);
+    setDetectedWallets(getDetectedWallets());
+    setWalletPickerOpen(true);
+  }, []);
+
+  const closeWalletPicker = useCallback(() => {
+    setWalletPickerOpen(false);
+  }, []);
+
+  const connectWalletWithProvider = useCallback(
+    async (wallet: DetectedWalletProvider) => {
+      setWalletError(null);
+      try {
+        sessionStorage.removeItem("dsrn.wallet.disconnected");
+        const res = await connectBrowserWallet(wallet);
+        setActiveProvider(res.wallet);
+        setWalletName(res.wallet.name);
+        setWalletAddress(res.address);
+        setWalletChainId(res.chainId);
+        setWalletPickerOpen(false);
+
+        if (res.chainId !== 196) {
+          try {
+            await ensureXLayerChain(res.wallet);
+            const refreshed = await connectBrowserWallet(res.wallet);
+            setWalletAddress(refreshed.address);
+            setWalletChainId(refreshed.chainId);
+          } catch {
+            // Keep connected state so user sees Switch to X Layer (196) prompt
+          }
+        }
+      } catch (err) {
+        setWalletError(err instanceof Error ? err.message : String(err));
+      }
+    },
+    [],
+  );
+
   const connectWallet = useCallback(async () => {
     setWalletError(null);
-    try {
-      sessionStorage.removeItem("dsrn.wallet.disconnected");
-      const res = await connectBrowserWallet();
-      setWalletAddress(res.address);
-      setWalletChainId(res.chainId);
-      if (res.chainId !== 196) {
-        try {
-          await ensureXLayerChain();
-          const refreshed = await connectBrowserWallet();
-          setWalletAddress(refreshed.address);
-          setWalletChainId(refreshed.chainId);
-        } catch {
-          // Keep connected state so user sees Switch to X Layer (196) prompt
-        }
-      }
-    } catch (err) {
-      setWalletError(err instanceof Error ? err.message : String(err));
+    const list = getDetectedWallets();
+    setDetectedWallets(list);
+
+    if (list.length === 0) {
+      setWalletPickerOpen(true);
+      return;
     }
-  }, []);
+
+    // When multiple extensions exist (e.g. OKX Wallet + Phantom), let user pick cleanly
+    if (list.length > 1) {
+      setWalletPickerOpen(true);
+      return;
+    }
+
+    // Single wallet detected -> connect directly
+    await connectWalletWithProvider(list[0]!);
+  }, [connectWalletWithProvider]);
 
   const disconnectWallet = useCallback(() => {
     setWalletAddress(null);
     setWalletChainId(null);
+    setWalletName(null);
+    setActiveProvider(null);
+    setActiveWalletProvider(null);
     setWalletError(null);
     try {
       sessionStorage.setItem("dsrn.wallet.disconnected", "1");
@@ -252,14 +331,20 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
   const switchToXLayer = useCallback(async () => {
     setWalletError(null);
     try {
-      await ensureXLayerChain();
-      const res = await connectBrowserWallet();
+      const target = activeProvider ?? getActiveWalletProvider();
+      if (!target) {
+        throw new Error("No wallet connected.");
+      }
+      await ensureXLayerChain(target);
+      const res = await connectBrowserWallet(target);
+      setActiveProvider(res.wallet);
+      setWalletName(res.wallet.name);
       setWalletAddress(res.address);
       setWalletChainId(res.chainId);
     } catch (err) {
       setWalletError(err instanceof Error ? err.message : String(err));
     }
-  }, []);
+  }, [activeProvider]);
 
   const effectiveRegistryAddress = useMemo<`0x${string}` | null>(() => {
     if (/^0x[0-9a-fA-F]{40}$/.test(registryOverride)) {
@@ -267,6 +352,8 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     }
     return status?.registry.address ?? null;
   }, [registryOverride, status]);
+
+  const walletAvailable = detectedWallets.length > 0;
 
   const value = useMemo<StudioContextValue>(
     () => ({
@@ -285,9 +372,15 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       setRegistryOverride,
       walletAddress,
       walletChainId,
+      walletName,
       walletError,
       walletAvailable,
+      detectedWallets,
+      walletPickerOpen,
+      openWalletPicker,
+      closeWalletPicker,
       connectWallet,
+      connectWalletWithProvider,
       disconnectWallet,
       switchToXLayer,
     }),
@@ -307,9 +400,15 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       setRegistryOverride,
       walletAddress,
       walletChainId,
+      walletName,
       walletError,
       walletAvailable,
+      detectedWallets,
+      walletPickerOpen,
+      openWalletPicker,
+      closeWalletPicker,
       connectWallet,
+      connectWalletWithProvider,
       disconnectWallet,
       switchToXLayer,
     ],

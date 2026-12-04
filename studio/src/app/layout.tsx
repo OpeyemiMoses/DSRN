@@ -4,6 +4,7 @@ import { StudioProvider } from "@/lib/store";
 import { TopNav } from "@/components/TopNav";
 import { Footer } from "@/components/Footer";
 import { CommandPalette } from "@/components/CommandPalette";
+import { WalletPickerModal } from "@/components/WalletPickerModal";
 import { LivingCircuitBackdrop } from "@/components/LivingCircuitBackdrop";
 import { PageTransition } from "@/components/MotionEffects";
 
@@ -37,6 +38,7 @@ export default function RootLayout({
         <StudioProvider>
           <TopNav />
           <CommandPalette />
+          <WalletPickerModal />
           <main className="relative z-10 flex-1">
             <PageTransition>{children}</PageTransition>
           </main>

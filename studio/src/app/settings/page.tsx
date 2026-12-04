@@ -35,8 +35,11 @@ export default function SettingsPage() {
     setRegistryOverride,
     walletAddress,
     walletChainId,
+    walletName,
     walletError,
     walletAvailable,
+    detectedWallets,
+    openWalletPicker,
     connectWallet,
     disconnectWallet,
     switchToXLayer,
@@ -115,6 +118,7 @@ export default function SettingsPage() {
           <div className="mt-4 flex flex-wrap items-center gap-3">
             {walletAddress ? (
               <>
+                {walletName && <Badge tone="neutral">{walletName}</Badge>}
                 <Badge tone="violet">{truncateHex(walletAddress, 10, 8)}</Badge>
                 <Badge tone={walletChainId === 196 ? "success" : "warning"}>
                   {walletChainId === 196
@@ -128,6 +132,15 @@ export default function SettingsPage() {
                     onClick={() => void switchToXLayer()}
                   >
                     Switch to X Layer (196)
+                  </Button>
+                )}
+                {detectedWallets.length > 1 && (
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={openWalletPicker}
+                  >
+                    Switch Wallet
                   </Button>
                 )}
                 <Button
