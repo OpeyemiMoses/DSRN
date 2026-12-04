@@ -269,9 +269,9 @@ function ReplayStudioInner() {
             Replay Studio
           </h1>
           <p className="mt-1 text-sm text-[#A1A1B5]">
-            Execute ordered events through the demo application adapter and the
-            live X Layer TapeOut reference circuit to isolate the earliest state
-            divergence.
+            Step through a recorded scenario, compare what the app actually did
+            against the live X Layer TapeOut circuit, and pinpoint the exact
+            step where things went wrong.
           </p>
         </div>
 
@@ -286,7 +286,7 @@ function ReplayStudioInner() {
                   : "text-[#8E8EA3] hover:text-white"
               }`}
             >
-              Desync Bug ON
+              Buggy Run (Desync)
             </button>
             <button
               type="button"
@@ -309,8 +309,8 @@ function ReplayStudioInner() {
             }
             className="h-9 rounded-lg border border-[#232334] bg-[#111118] px-2.5 font-mono text-xs text-[#E2E2EE] focus:border-[#8B5CF6] focus:outline-none"
           >
-            <option value="xlayer-live">X Layer Mainnet Live (eth_call)</option>
-            <option value="local-tap02">Local TAP-02 Evaluator</option>
+            <option value="xlayer-live">Live X Layer Circuit (Onchain)</option>
+            <option value="local-tap02">Fast Local Circuit Check</option>
           </select>
 
           <Button onClick={() => void executeReplay()} loading={running}>
@@ -331,16 +331,16 @@ function ReplayStudioInner() {
         <div className="mt-6 grid gap-6 lg:grid-cols-12">
           <Card className="p-6 lg:col-span-7">
             <h2 className="text-base font-semibold text-[#F4F4F8]">
-              Built-In Scenario: Multiplayer Game-State Desynchronization
+              Built-In Demo: Multiplayer Game Desynchronization
             </h2>
             <p className="mt-1.5 text-sm leading-6 text-[#A1A1B5]">
-              Both clients (`clientA` and `clientB`) initialize with identical
-              player coordinates and inventory (`x=10, y=10, coins=20,
-              potions=2, score=0`). Six ordered events execute sequentially.
-              When the desync bug is active, `clientB` processes a duplicate
-              delivery of `event-4` (`inventory.used`), drifting away from both
-              `clientA` and the authoritative X Layer TapeOut `CPU[41] #6`
-              circuit.
+              Two players (<strong>clientA</strong> and <strong>clientB</strong>)
+              start in the exact same spot with the exact same items (position
+              10,10 · 20 coins · 2 potions · 0 score). Six game actions happen
+              in order. When the bug is enabled, <strong>clientB</strong>{" "}
+              accidentally processes action #4 (using a potion) twice—causing
+              its potions and score to split away from both{" "}
+              <strong>clientA</strong> and the live X Layer TapeOut circuit.
             </p>
 
             <div className="mt-5 flex flex-wrap gap-3">
@@ -551,20 +551,20 @@ function ReplayStudioInner() {
             items={[
               {
                 id: "trace",
-                label: "Replay Trace",
+                label: "Step-by-Step Replay",
                 count: replay.snapshots.length,
               },
               {
                 id: "comparison",
-                label: "Comparison & Assertions",
+                label: "Differences & Checks",
                 count: replay.divergence.differingFields.length,
               },
               {
                 id: "proofs",
-                label: "TapeOut Circuit Proofs",
+                label: "Onchain Circuit Proofs",
                 count: replay.tapeoutTraces.length,
               },
-              { id: "provenance", label: "Provenance & Reproducibility" },
+              { id: "provenance", label: "Data Trust & Assumptions" },
             ]}
           />
 
@@ -835,13 +835,13 @@ function ReplayStudioInner() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="text-sm font-semibold text-[#F4F4F8]">
-                    Observed, Reconstructed & Assumed Data Classification
+                    What Was Recorded vs. Calculated vs. Assumed
                   </h2>
                   <p className="mt-1 text-xs text-[#8E8EA3]">
-                    DSRN never labels a partial reconstruction as an exact
-                    replay. Because expected state is reconstructed through a
-                    bounded TapeOut model under explicit assumptions, this
-                    capsule is classified as{" "}
+                    DSRN stays honest about what it can prove—never calling a
+                    model check an &ldquo;exact full-system replay.&rdquo;
+                    Because the expected answer is calculated by a TapeOut math
+                    circuit under explicit rules, this run is labeled{" "}
                     <span className="font-mono text-[#FCD34D]">
                       {replay.divergence.reproducibility.level}
                     </span>

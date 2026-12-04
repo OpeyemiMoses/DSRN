@@ -268,12 +268,12 @@ function VerifyPageInner() {
 
       <div className="border-b border-[#1E1E2D] pb-6">
         <h1 className="text-2xl font-bold text-[#F4F4F8] sm:text-3xl">
-          Verify Capsule & Publish to X Layer
+          Verify a Replay Capsule & Publish Proof
         </h1>
         <p className="mt-1 text-sm text-[#A1A1B5]">
-          Independently check Replay Capsule v1 canonical SHA-256 integrity,
-          re-replay against live X Layer TapeOut `CPU[41] #6`, and publish or
-          verify commitments against `DsrnRegistry` on X Layer (Chain ID 196).
+          Confirm a capsule file hasn&apos;t been altered, re-run it live on X
+          Layer TapeOut to verify the exact same outcome, and check or publish
+          its permanent fingerprint on X Layer.
         </p>
       </div>
 
@@ -340,7 +340,7 @@ function VerifyPageInner() {
             disabled={!jsonText.trim()}
           >
             <ShieldCheck className="h-4 w-4" />
-            Verify Canonical SHA-256 Hash
+            Check File Fingerprint (SHA-256)
           </Button>
           {activeCapsule && v?.valid && (
             <Button
@@ -348,7 +348,7 @@ function VerifyPageInner() {
               size="sm"
               onClick={handleSimulateTamper}
             >
-              Simulate Tampered Capsule
+              Test Tamper Detection
             </Button>
           )}
           {capsules.length === 0 && (
@@ -387,8 +387,7 @@ function VerifyPageInner() {
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-sm font-semibold text-[#F4F4F8]">
-                    1. Offchain Manifest Integrity (dsrn-canonical-json-v1 +
-                    SHA-256)
+                    1. File Tamper Check (SHA-256 Fingerprint)
                   </h2>
                   <Badge tone={v.valid ? "success" : "error"}>
                     {v.valid ? "Integrity Verified" : "Integrity Failed"}
@@ -436,12 +435,11 @@ function VerifyPageInner() {
                 <div>
                   <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[#F4F4F8]">
                     <TapeOutMark size={15} className="text-[#C4B5FD]" />
-                    2. Deterministic TapeOut Re-Replay (Live X Layer CPU[41] #6)
+                    2. Live Re-Replay Check (TapeOut Circuit on X Layer)
                   </h2>
                   <p className="mt-0.5 text-xs text-[#8E8EA3]">
-                    Re-executes the imported capsule events against live X Layer
-                    TapeOut and compares expected, observed, and divergence
-                    outputs.
+                    Re-runs the recorded events against live TapeOut circuit
+                    CPU[41] #6 to confirm anyone gets the exact same result.
                   </p>
                 </div>
                 <Button
@@ -488,12 +486,12 @@ function VerifyPageInner() {
                 <div>
                   <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[#F4F4F8]">
                     <XLayerMark size={14} className="text-[#F4F4F8]" />
-                    3. X Layer DSRN Registry Commitment & Provenance
+                    3. X Layer Onchain Proof & Publishing
                   </h2>
                   <p className="mt-0.5 text-xs text-[#8E8EA3]">
-                    The registry proves publication provenance of the manifest
-                    hash and TapeOut circuit reference; it does not claim replay
-                    correctness on its own.
+                    Proves when this capsule fingerprint and circuit reference
+                    were published on X Layer—while the actual file verification
+                    happens independently in Steps 1 & 2 above.
                   </p>
                 </div>
                 {effectiveRegistryAddress ? (

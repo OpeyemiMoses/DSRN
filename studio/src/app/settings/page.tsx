@@ -59,9 +59,9 @@ export default function SettingsPage() {
           Network, Registry & Workspace Settings
         </h1>
         <p className="mt-1 text-sm text-[#A1A1B5]">
-          Inspect live X Layer TapeOut contract endpoints, override the
-          `DsrnRegistry` address, manage your browser wallet, or reset local
-          session capsules.
+          View the live X Layer &amp; TapeOut contracts DSRN connects to,
+          configure a custom registry address if needed, connect your wallet for
+          publishing, or clear local session capsules.
         </p>
       </div>
 

@@ -115,11 +115,12 @@ export default function RegistryExplorerPage() {
             </span>
           </div>
           <h1 className="mt-2 text-2xl font-bold text-[#F4F4F8] sm:text-3xl">
-            X Layer Capsule Registry
+            X Layer Proof Registry
           </h1>
           <p className="mt-1 text-sm text-[#A1A1B5]">
-            Inspect immutable Replay Capsule commitments, manifest hashes,
-            TapeOut circuit references, and version lineage stored on X Layer.
+            Public onchain record of Replay Capsule fingerprints, TapeOut
+            circuit references, and version history published to X Layer—keeping
+            private app files offchain.
           </p>
         </div>
 

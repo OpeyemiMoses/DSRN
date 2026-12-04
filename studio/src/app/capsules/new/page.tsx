@@ -169,8 +169,9 @@ function NewCapsuleWizardInner() {
         Create or Import a Replay Capsule
       </h1>
       <p className="mt-1 text-sm text-[#A1A1B5]">
-        Execute the built-in multiplayer game-state adapter against live X Layer
-        TapeOut, or import and hash-verify an offchain Replay Capsule v1 JSON.
+        Run the built-in multiplayer bug demo against a live TapeOut circuit on
+        X Layer to generate a new capsule, or upload an existing `.capsule.json`
+        file to inspect and verify it.
       </p>
 
       <Tabs<WizardTab>
@@ -254,11 +255,11 @@ function NewCapsuleWizardInner() {
                     >
                       <div className="flex items-center gap-1.5 text-xs font-semibold text-[#F4F4F8]">
                         <XLayerMark size={13} className="text-[#F4F4F8]" />
-                        Live X Layer Mainnet (196)
+                        Live X Layer Circuit (Onchain)
                       </div>
                       <p className="mt-1 text-[11px] text-[#A1A1B5]">
-                        Executes eth_call against TapeOut CPU[41] #6 and
-                        cross-checks locally bit-for-bit.
+                        Evaluates every step directly on X Layer TapeOut CPU[41]
+                        #6 and double-checks locally.
                       </p>
                     </button>
 
@@ -273,11 +274,11 @@ function NewCapsuleWizardInner() {
                     >
                       <div className="flex items-center gap-1.5 text-xs font-semibold text-[#F4F4F8]">
                         <TapeOutMark size={14} className="text-[#C4B5FD]" />
-                        Local TAP-02 Evaluator
+                        Fast Local Circuit Check
                       </div>
                       <p className="mt-1 text-[11px] text-[#A1A1B5]">
-                        Runs the netlist fetched from X Layer CPU[41] #6
-                        locally for faster iteration.
+                        Runs the exact circuit blueprint fetched from X Layer
+                        locally for rapid testing.
                       </p>
                     </button>
                   </div>

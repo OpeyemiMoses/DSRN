@@ -62,8 +62,8 @@ export default function CapsulesListPage() {
             Replay Capsules
           </h1>
           <p className="mt-1 text-sm text-[#A1A1B5]">
-            Manage captured and imported Replay Capsules v1 in your local
-            engineering session.
+            Browse, export, replay, and verify the portable Replay Capsules
+            saved in this browser session.
           </p>
         </div>
         <Link href="/capsules/new">

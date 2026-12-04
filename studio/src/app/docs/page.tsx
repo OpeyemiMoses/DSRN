@@ -95,14 +95,14 @@ export default function DocsPage() {
       />
 
       <div className="border-b border-[#1E1E2D] pb-6">
-        <Badge tone="violet">Specification & SDK Reference</Badge>
+        <Badge tone="violet">Guide & Technical Reference</Badge>
         <h1 className="mt-2 text-2xl font-bold text-[#F4F4F8] sm:text-3xl">
-          DSRN Technical Documentation
+          How DSRN Works
         </h1>
         <p className="mt-1 text-sm text-[#A1A1B5]">
-          Architecture, canonical Replay Capsule v1 format, verified X Layer
-          TapeOut contracts, `DsrnRegistry` Solidity interface, and TypeScript
-          adapter API.
+          Plain-English product overview paired with the full technical
+          specification, verified X Layer addresses, smart contract interface,
+          and TypeScript SDK.
         </p>
       </div>
 
@@ -125,18 +125,20 @@ export default function DocsPage() {
         {section === "overview" && (
           <Card className="p-6 space-y-4">
             <h2 className="text-lg font-semibold text-[#F4F4F8]">
-              Product Principle
+              Why DSRN Exists (In Plain English)
             </h2>
             <p className="text-sm leading-7 text-[#C4C4D4]">
               <strong>
                 A bug report should be something you can execute, not merely
                 something you can read.
               </strong>{" "}
-              DSRN captures complex application-state scenarios into portable
-              Replay Capsules v1, executes ordered events against both the
-              application implementation and a deterministic TapeOut reference
-              circuit on X Layer (Chain ID 196), pinpoints the earliest
-              divergent event, and commits only compact integrity hashes onchain.
+              Today, when two users see different results in an app or game,
+              teams waste hours guessing from screenshots and logs. DSRN
+              packages the exact starting point and sequence of events into a
+              portable <strong>Replay Capsule</strong>, checks every step
+              against a live <strong>TapeOut circuit</strong> on{" "}
+              <strong>X Layer</strong>, highlights the exact step where things
+              diverged, and saves a tamper-proof fingerprint onchain.
             </p>
             <div className="grid gap-3 pt-2 sm:grid-cols-3 text-xs">
               <div className="rounded-lg border border-[#1E1E2D] bg-[#0B0B0F] p-3.5">

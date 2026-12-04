@@ -98,8 +98,8 @@ export default function StudioDashboardPage() {
             DSRN Studio
           </h1>
           <p className="mt-1 text-sm text-[#A1A1B5]">
-            Capture scenarios, execute deterministic replays on X Layer TapeOut,
-            and verify Replay Capsule v1 integrity.
+            Run live scenarios, pinpoint the exact step where app behavior went
+            wrong, and package tamper-proof Replay Capsules verified on X Layer.
           </p>
         </div>
 
@@ -145,7 +145,7 @@ export default function StudioDashboardPage() {
             {totalCapsules}
           </div>
           <p className="mt-1 text-xs text-[#6F6F85]">
-            Stored locally in this browser workspace
+            Capsules saved in this browser session
           </p>
         </div>
 
@@ -157,7 +157,7 @@ export default function StudioDashboardPage() {
             {matchedCount}
           </div>
           <p className="mt-1 text-xs text-[#6F6F85]">
-            Zero field diffs against TapeOut reference
+            Runs where app behavior matched expected rules
           </p>
         </div>
 
@@ -169,7 +169,7 @@ export default function StudioDashboardPage() {
             {divergedCount}
           </div>
           <p className="mt-1 text-xs text-[#6F6F85]">
-            State drift pinpointed to earliest event
+            Bugs caught and traced to their first bad step
           </p>
         </div>
       </div>
@@ -196,7 +196,7 @@ export default function StudioDashboardPage() {
             <EmptyState
               icon={<Box className="h-5 w-5" />}
               title="No capsules captured in this session yet"
-              description="Run the built-in multiplayer desynchronization scenario against live X Layer TapeOut CPU[41] #6, or import an existing Replay Capsule v1 JSON file."
+              description="Click below to run our built-in multiplayer bug demo against a real TapeOut circuit on X Layer, or import an existing Replay Capsule file."
               action={
                 <div className="flex flex-wrap justify-center gap-2.5">
                   <Button
@@ -205,7 +205,7 @@ export default function StudioDashboardPage() {
                     loading={runningQuick}
                   >
                     <Play className="h-3.5 w-3.5" />
-                    Run Built-In Scenario
+                    Run Built-In Bug Demo
                   </Button>
                   <Link href="/capsules/new?tab=import">
                     <Button size="sm" variant="secondary">

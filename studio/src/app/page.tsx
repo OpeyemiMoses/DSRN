@@ -24,32 +24,32 @@ const WORKFLOW_STEPS = [
   {
     step: "01",
     title: "Capture",
-    desc: "Record normalized initial state & ordered events",
+    desc: "Record the starting state and each event in order",
   },
   {
     step: "02",
     title: "Package",
-    desc: "Canonicalize & SHA-256 hash Replay Capsule v1",
+    desc: "Bundle into a portable capsule with a tamper-proof fingerprint",
   },
   {
     step: "03",
     title: "Replay",
-    desc: "Execute against demo adapter & TapeOut circuit",
+    desc: "Re-run the events in the app and on a TapeOut circuit",
   },
   {
     step: "04",
     title: "Compare",
-    desc: "Pinpoint the first divergent event & field diffs",
+    desc: "Pinpoint the exact step and values where behavior drifted",
   },
   {
     step: "05",
     title: "Verify",
-    desc: "Check manifest hash & X Layer provenance record",
+    desc: "Check the file fingerprint against the X Layer proof record",
   },
   {
     step: "06",
     title: "Reuse",
-    desc: "Export & re-run as a deterministic regression case",
+    desc: "Share and re-run the capsule anytime to make sure fixes hold",
   },
 ] as const;
 
@@ -96,10 +96,10 @@ export default function LandingPage() {
             <TypewriterHeadline className="text-4xl font-bold tracking-tight text-[#F4F4F8] sm:text-5xl lg:text-[54px] lg:leading-[1.08]" />
 
             <p className="max-w-xl text-base leading-7 text-[#A1A1B5] sm:text-lg">
-              Universal developer infrastructure for reproducible software
-              behavior. Package application-state failures into portable,
-              executable Replay Capsules verified against deterministic TapeOut
-              reference circuits on X Layer.
+              Turn hard-to-reproduce software bugs into portable, executable
+              Replay Capsules. Anyone can re-run the exact sequence of events,
+              spot the exact moment behavior went wrong, and verify the proof
+              against live TapeOut circuits on X Layer.
             </p>
 
             {/* Slides cleanly out from the vertical purple line */}
@@ -217,7 +217,7 @@ export default function LandingPage() {
                   )}
                 </div>
                 <div className="mt-0.5 text-[11px] text-[#6F6F85]">
-                  DsrnRegistry.sol (6/6 Foundry)
+                  Live onchain registry contract
                 </div>
               </div>
             </div>
@@ -234,12 +234,13 @@ export default function LandingPage() {
                 <DsrnSymbol size={22} />
               </div>
               <h2 className="text-lg font-semibold text-[#F4F4F8]">
-                Replay Capsules v1
+                Portable Replay Capsules
               </h2>
               <p className="mt-2 text-sm leading-6 text-[#A1A1B5]">
-                Versioned, canonicalized JSON manifests (`dsrn-canonical-json-v1`)
-                hashed with SHA-256. Explicitly separates observed data,
-                reconstructed state, and environmental assumptions.
+                Self-contained JSON files that package a bug&apos;s starting
+                state, step-by-step events, and tamper-proof SHA-256
+                fingerprint—clearly labeling what was observed vs.
+                reconstructed.
               </p>
             </Card>
           </Reveal>
@@ -250,12 +251,12 @@ export default function LandingPage() {
                 <TapeOutMark size={20} />
               </div>
               <h2 className="text-lg font-semibold text-[#F4F4F8]">
-                TapeOut Powered
+                Checked by TapeOut Circuits
               </h2>
               <p className="mt-2 text-sm leading-6 text-[#A1A1B5]">
-                State transitions execute directly against live X Layer TapeOut
-                netlists (`CPU[41] #6`, 72 NAND gates) via `eval()` and
-                cross-check bit-for-bit against our TAP-02 local evaluator.
+                Every rule update is evaluated by a real TapeOut logic circuit
+                (`CPU[41] #6`, 72 NAND gates) running live on X Layer so every
+                machine gets the exact same answer.
               </p>
             </Card>
           </Reveal>
@@ -266,12 +267,12 @@ export default function LandingPage() {
                 <XLayerMark size={18} />
               </div>
               <h2 className="text-lg font-semibold text-[#F4F4F8]">
-                Onchain Provenance via X Layer
+                Permanent Proof on X Layer
               </h2>
               <p className="mt-2 text-sm leading-6 text-[#A1A1B5]">
-                `DsrnRegistry` stores compact commitments—capsule ID, canonical
-                manifest hash, TapeOut circuit reference, and parent lineage—while
-                keeping raw application traces offchain.
+                Only a compact fingerprint and circuit reference are saved on X
+                Layer—proving when and how a failure was verified while keeping
+                private application data offchain.
               </p>
             </Card>
           </Reveal>
@@ -328,14 +329,13 @@ export default function LandingPage() {
               Built for Every Developer
             </div>
             <h2 className="mt-1 text-2xl font-semibold text-[#F4F4F8]">
-              Domain-independent core, demonstrated first with multiplayer state
-              desync
+              Works for any software—starting with a live multiplayer game demo
             </h2>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-[#A1A1B5]">
-              DSRN separates the replay engine and canonical capsule format from
-              application-specific adapters. The multiplayer game desync adapter
-              is shipped and live today; additional domains plug into the same
-              `ScenarioAdapter` TypeScript interface.
+              Multiplayer games are just the first demonstration. DSRN&apos;s
+              replay engine and capsule format are domain-independent—any team
+              can plug in their own app rules using the TypeScript
+              `ScenarioAdapter` interface.
             </p>
           </div>
         </Reveal>
@@ -351,9 +351,9 @@ export default function LandingPage() {
                 Multiplayer Game State
               </h3>
               <p className="mt-1.5 text-xs leading-5 text-[#A1A1B5]">
-                `dsrn-game-adapter` models two client views and an authoritative
-                TapeOut-backed model, catching duplicate-packet inventory & score
-                desync at event #4.
+                Two players start in sync until Player B receives an item event
+                twice—DSRN catches the exact step where their inventory and
+                score split apart.
               </p>
               <Link
                 href="/replay"
@@ -375,8 +375,8 @@ export default function LandingPage() {
                 State Machines & Workflows
               </h3>
               <p className="mt-1.5 text-xs leading-5 text-[#8E8EA3]">
-                Implement `ScenarioAdapter` to capture ordered transitions,
-                compare expected vs. observed snapshots, and emit diff reports.
+                Plug in any step-by-step workflow or state machine to replay
+                exact inputs and immediately highlight unexpected outputs.
               </p>
             </Card>
           </Reveal>
@@ -391,8 +391,8 @@ export default function LandingPage() {
                 Backend & Event Logs
               </h3>
               <p className="mt-1.5 text-xs leading-5 text-[#8E8EA3]">
-                Replay deterministic event-sourced reducers and bounded numeric
-                rules with explicit provenance on reconstructed fields.
+                Turn server event logs into repeatable test cases while clearly
+                documenting which parts were captured vs. assumed.
               </p>
             </Card>
           </Reveal>
@@ -410,8 +410,8 @@ export default function LandingPage() {
                 Protocol & Smart Systems
               </h3>
               <p className="mt-1.5 text-xs leading-5 text-[#8E8EA3]">
-                Commit canonical capsule hashes on X Layer and bind transition
-                rules to immutable TapeOut NAND/LATCH/REF netlists.
+                Anchor verifiable capsule fingerprints on X Layer and check
+                critical logic against permanent TapeOut circuits.
               </p>
             </Card>
           </Reveal>
@@ -426,11 +426,12 @@ export default function LandingPage() {
                 <span>ZERO MOCKED BLOCKCHAIN CALLS</span>
               </div>
               <h3 className="mt-2 text-xl font-semibold text-[#F4F4F8]">
-                Inspect a live TapeOut × X Layer replay in under 10 seconds
+                Watch a live software bug get caught on X Layer in under 10
+                seconds
               </h3>
               <p className="mt-1 text-sm text-[#A1A1B5]">
-                Every arithmetic transition executes onchain via X Layer `CPU[41]
-                #6` (`eth_call`) and verifies bit-for-bit locally.
+                Every step is calculated live by TapeOut circuit `CPU[41] #6` on
+                X Layer and checked locally—no simulated or mocked results.
               </p>
             </div>
             <div className="mt-5 flex flex-wrap gap-3 sm:mt-0">
