@@ -197,18 +197,6 @@ function NewCapsuleWizardInner() {
     setEvents(p.events);
   }, [presetParam]);
 
-  const loadPreset = (id: string) => {
-    const p = presetToDrafts(id);
-    setCustomDomain(p.domain);
-    setCustomName(p.name);
-    setCustomDesc(p.description);
-    setFields(p.fields);
-    setEvents(p.events);
-    setAssertionDrafts([]);
-    setCapturedResult(null);
-    setCaptureError(null);
-  };
-
   const loadBlank = () => {
     const blank = createBlankDraft();
     setCustomDomain(blank.domain);
@@ -427,10 +415,10 @@ function NewCapsuleWizardInner() {
         ]}
       />
 
-      <h1 className="text-2xl font-bold text-[#F4F4F8] sm:text-3xl">
+      <h1 className="text-2xl font-bold text-[#EEF2F5] sm:text-3xl">
         Create or Import a Replay Capsule
       </h1>
-      <p className="mt-1 text-sm text-[#A1A1B5]">
+      <p className="mt-1 text-sm text-[#98A6B3]">
         Build a custom scenario for any application domain (API rate limiters,
         IoT sensors, vaults, games, ledgers), run a built-in demo, or import an
         existing `.capsule.json` file.
@@ -450,42 +438,26 @@ function NewCapsuleWizardInner() {
       {/* TAB 1: UNIVERSAL CUSTOM SCENARIO BUILDER */}
       {tab === "custom" && (
         <div className="mt-6 space-y-6">
-          {/* Cross-Industry Starter Presets */}
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-[#8E8EA3]">Starter templates:</span>
-            {UNIVERSAL_SCENARIO_PRESETS.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => loadPreset(p.id)}
-                className="rounded-lg border border-[#232334] bg-[#111118] px-3 py-1.5 text-xs text-[#D4D4E2] transition-colors hover:border-[#8B5CF6] hover:text-white cursor-pointer"
-              >
-                {p.label}
-              </button>
-            ))}
-            <button
-              type="button"
-              onClick={loadBlank}
-              className="rounded-lg border border-dashed border-[#34344D] bg-transparent px-3 py-1.5 text-xs text-[#A1A1B5] hover:border-[#8B5CF6] hover:text-white cursor-pointer"
-            >
-              Clear / Start Blank
-            </button>
-          </div>
-
           <div className="grid gap-6 lg:grid-cols-12">
             {/* Left: Domain Metadata + Arbitrary Initial State Fields */}
             <div className="space-y-5 lg:col-span-5">
               <Card className="p-5 space-y-4">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-semibold text-[#F4F4F8]">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-sm font-semibold text-[#EEF2F5]">
                     1. Your App &amp; Initial State
                   </h2>
-                  <Badge tone="violet">dsrn.custom-state.v1</Badge>
+                  <button
+                    type="button"
+                    onClick={loadBlank}
+                    className="font-mono text-xs text-[#8A98A6] transition-colors hover:text-[#E6BA73] cursor-pointer"
+                  >
+                    Reset Form
+                  </button>
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="block text-xs text-[#A1A1B5]">
+                    <label className="block text-xs text-[#98A6B3]">
                       Domain Tag
                     </label>
                     <input
@@ -493,11 +465,11 @@ function NewCapsuleWizardInner() {
                       value={customDomain}
                       onChange={(e) => setCustomDomain(e.target.value)}
                       placeholder="e.g. payments-api"
-                      className="mt-1 h-9 w-full rounded-lg border border-[#232334] bg-[#0B0B0F] px-3 font-mono text-xs text-[#F4F4F8] placeholder:text-[#5A5A70] focus:border-[#8B5CF6] focus:outline-none"
+                      className="mt-1 h-9 w-full rounded-lg border border-[#1E2832] bg-[#070A0D] px-3 font-mono text-xs text-[#EEF2F5] placeholder:text-[#5A5A70] focus:border-[#D4A359] focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs text-[#A1A1B5]">
+                    <label className="block text-xs text-[#98A6B3]">
                       Scenario Title
                     </label>
                     <input
@@ -505,7 +477,7 @@ function NewCapsuleWizardInner() {
                       value={customName}
                       onChange={(e) => setCustomName(e.target.value)}
                       placeholder="e.g. Checkout Balance Drift"
-                      className="mt-1 h-9 w-full rounded-lg border border-[#232334] bg-[#0B0B0F] px-3 text-xs text-[#F4F4F8] placeholder:text-[#5A5A70] focus:border-[#8B5CF6] focus:outline-none"
+                      className="mt-1 h-9 w-full rounded-lg border border-[#1E2832] bg-[#070A0D] px-3 text-xs text-[#EEF2F5] placeholder:text-[#5A5A70] focus:border-[#D4A359] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -523,7 +495,7 @@ function NewCapsuleWizardInner() {
                           { name: "", initial: 0 },
                         ])
                       }
-                      className="inline-flex items-center gap-1 text-xs text-[#C4B5FD] hover:text-white cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs text-[#E6BA73] hover:text-white cursor-pointer"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       Add Field
@@ -546,7 +518,7 @@ function NewCapsuleWizardInner() {
                             )
                           }
                           placeholder="field name"
-                          className="h-8 flex-1 rounded-lg border border-[#232334] bg-[#0B0B0F] px-2.5 font-mono text-xs text-[#F4F4F8]"
+                          className="h-8 flex-1 rounded-lg border border-[#1E2832] bg-[#070A0D] px-2.5 font-mono text-xs text-[#EEF2F5]"
                         />
                         <input
                           type="number"
@@ -571,7 +543,7 @@ function NewCapsuleWizardInner() {
                               ),
                             )
                           }
-                          className="h-8 w-20 rounded-lg border border-[#232334] bg-[#0B0B0F] px-2.5 font-mono text-xs text-[#F4F4F8]"
+                          className="h-8 w-20 rounded-lg border border-[#1E2832] bg-[#070A0D] px-2.5 font-mono text-xs text-[#EEF2F5]"
                         />
                         <button
                           type="button"
@@ -582,7 +554,7 @@ function NewCapsuleWizardInner() {
                             )
                           }
                           aria-label="Remove field"
-                          className="p-1.5 text-[#8E8EA3] hover:text-[#EF4444] disabled:opacity-30 cursor-pointer"
+                          className="p-1.5 text-[#8594A2] hover:text-[#F43F5E] disabled:opacity-30 cursor-pointer"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -592,15 +564,15 @@ function NewCapsuleWizardInner() {
                 </div>
 
                 {/* Execution Mode & Optional Lineage */}
-                <div className="border-t border-[#1E1E2D] pt-4 space-y-3">
+                <div className="border-t border-[#1B2530] pt-4 space-y-3">
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
                       onClick={() => setMode("xlayer-live")}
                       className={`rounded-lg border p-2.5 text-left text-xs cursor-pointer ${
                         mode === "xlayer-live"
-                          ? "border-[#8B5CF6] bg-[#8B5CF6]/12 text-[#F4F4F8]"
-                          : "border-[#232334] bg-[#0B0B0F] text-[#A1A1B5]"
+                          ? "border-[#D4A359] bg-[#D4A359]/12 text-[#EEF2F5]"
+                          : "border-[#1E2832] bg-[#070A0D] text-[#98A6B3]"
                       }`}
                     >
                       <div className="flex items-center gap-1.5 font-medium">
@@ -613,8 +585,8 @@ function NewCapsuleWizardInner() {
                       onClick={() => setMode("local-tap02")}
                       className={`rounded-lg border p-2.5 text-left text-xs cursor-pointer ${
                         mode === "local-tap02"
-                          ? "border-[#8B5CF6] bg-[#8B5CF6]/12 text-[#F4F4F8]"
-                          : "border-[#232334] bg-[#0B0B0F] text-[#A1A1B5]"
+                          ? "border-[#D4A359] bg-[#D4A359]/12 text-[#EEF2F5]"
+                          : "border-[#1E2832] bg-[#070A0D] text-[#98A6B3]"
                       }`}
                     >
                       <div className="flex items-center gap-1.5 font-medium">
@@ -630,12 +602,12 @@ function NewCapsuleWizardInner() {
                       value={customId}
                       onChange={(e) => setCustomId(e.target.value)}
                       placeholder="Capsule ID (auto UUID)"
-                      className="h-8 rounded-lg border border-[#232334] bg-[#0B0B0F] px-2.5 font-mono text-xs text-[#F4F4F8] placeholder:text-[#6F6F85]"
+                      className="h-8 rounded-lg border border-[#1E2832] bg-[#070A0D] px-2.5 font-mono text-xs text-[#EEF2F5] placeholder:text-[#647482]"
                     />
                     <select
                       value={parentId}
                       onChange={(e) => setParentId(e.target.value)}
-                      className="h-8 rounded-lg border border-[#232334] bg-[#0B0B0F] px-2.5 font-mono text-xs text-[#F4F4F8]"
+                      className="h-8 rounded-lg border border-[#1E2832] bg-[#070A0D] px-2.5 font-mono text-xs text-[#EEF2F5]"
                     >
                       <option value="">Root Capsule (no parent)</option>
                       {capsules.map((c) => (
@@ -657,10 +629,10 @@ function NewCapsuleWizardInner() {
               <Card className="p-5">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h2 className="text-sm font-semibold text-[#F4F4F8]">
+                    <h2 className="text-sm font-semibold text-[#EEF2F5]">
                       2. Ordered Events &amp; Observed App Behavior
                     </h2>
-                    <p className="mt-0.5 text-xs text-[#8E8EA3]">
+                    <p className="mt-0.5 text-xs text-[#8594A2]">
                       Define what each event should change, and optionally enter
                       what your app actually produced (or inject a dropped /
                       duplicate event).
@@ -693,11 +665,11 @@ function NewCapsuleWizardInner() {
                   {events.map((evt, idx) => (
                     <div
                       key={idx}
-                      className="rounded-xl border border-[#1E1E2D] bg-[#0B0B0F] p-3.5 space-y-2.5"
+                      className="rounded-xl border border-[#1B2530] bg-[#070A0D] p-3.5 space-y-2.5"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2 font-mono text-xs">
-                          <span className="text-[#8B5CF6]">#{idx + 1}</span>
+                          <span className="text-[#D4A359]">#{idx + 1}</span>
                           <input
                             type="text"
                             value={evt.event_id}
@@ -711,7 +683,7 @@ function NewCapsuleWizardInner() {
                               )
                             }
                             placeholder={`step-${idx + 1}`}
-                            className="h-7 w-24 rounded border border-[#232334] bg-[#111118] px-2 text-xs text-[#F4F4F8] placeholder:text-[#5A5A70]"
+                            className="h-7 w-24 rounded border border-[#1E2832] bg-[#0D1217] px-2 text-xs text-[#EEF2F5] placeholder:text-[#5A5A70]"
                           />
                           <input
                             type="text"
@@ -726,7 +698,7 @@ function NewCapsuleWizardInner() {
                               )
                             }
                             placeholder="e.g. balance.updated"
-                            className="h-7 w-44 rounded border border-[#232334] bg-[#111118] px-2 text-xs text-[#C4B5FD] placeholder:text-[#5A5A70]"
+                            className="h-7 w-44 rounded border border-[#1E2832] bg-[#0D1217] px-2 text-xs text-[#E6BA73] placeholder:text-[#5A5A70]"
                           />
                         </div>
                         <button
@@ -738,7 +710,7 @@ function NewCapsuleWizardInner() {
                             )
                           }
                           aria-label="Delete event"
-                          className="text-[#8E8EA3] hover:text-[#EF4444] disabled:opacity-30 cursor-pointer"
+                          className="text-[#8594A2] hover:text-[#F43F5E] disabled:opacity-30 cursor-pointer"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -746,7 +718,7 @@ function NewCapsuleWizardInner() {
 
                       <div className="grid gap-2 font-mono text-xs sm:grid-cols-4">
                         <div>
-                          <label className="block text-[10px] text-[#6F6F85]">
+                          <label className="block text-[10px] text-[#647482]">
                             TARGET FIELD
                           </label>
                           <select
@@ -760,7 +732,7 @@ function NewCapsuleWizardInner() {
                                 ),
                               )
                             }
-                            className="mt-1 h-8 w-full rounded border border-[#232334] bg-[#111118] px-2 text-xs text-[#F4F4F8]"
+                            className="mt-1 h-8 w-full rounded border border-[#1E2832] bg-[#0D1217] px-2 text-xs text-[#EEF2F5]"
                           >
                             {fieldNames.length === 0 ? (
                               <option value="">Add a field first...</option>
@@ -780,7 +752,7 @@ function NewCapsuleWizardInner() {
                         </div>
 
                         <div>
-                          <label className="block text-[10px] text-[#6F6F85]">
+                          <label className="block text-[10px] text-[#647482]">
                             EXPECTED DELTA
                           </label>
                           <input
@@ -800,12 +772,12 @@ function NewCapsuleWizardInner() {
                                 ),
                               )
                             }
-                            className="mt-1 h-8 w-full rounded border border-[#232334] bg-[#111118] px-2 text-xs text-[#6EE7B7]"
+                            className="mt-1 h-8 w-full rounded border border-[#1E2832] bg-[#0D1217] px-2 text-xs text-[#6EE7B7]"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-[10px] text-[#6F6F85]">
+                          <label className="block text-[10px] text-[#647482]">
                             OBSERVED FAULT
                           </label>
                           <select
@@ -825,7 +797,7 @@ function NewCapsuleWizardInner() {
                                 ),
                               )
                             }
-                            className="mt-1 h-8 w-full rounded border border-[#232334] bg-[#111118] px-2 text-xs text-[#F4F4F8]"
+                            className="mt-1 h-8 w-full rounded border border-[#1E2832] bg-[#0D1217] px-2 text-xs text-[#EEF2F5]"
                           >
                             <option value="none">None (normal)</option>
                             <option value="drop">Dropped event</option>
@@ -834,7 +806,7 @@ function NewCapsuleWizardInner() {
                         </div>
 
                         <div>
-                          <label className="block text-[10px] text-[#6F6F85]">
+                          <label className="block text-[10px] text-[#647482]">
                             APP OBSERVED VAL (OPT)
                           </label>
                           <input
@@ -856,7 +828,7 @@ function NewCapsuleWizardInner() {
                                 ),
                               )
                             }
-                            className="mt-1 h-8 w-full rounded border border-[#232334] bg-[#111118] px-2 text-xs text-[#FCA5A5] placeholder:text-[#52526B]"
+                            className="mt-1 h-8 w-full rounded border border-[#1E2832] bg-[#0D1217] px-2 text-xs text-[#FCA5A5] placeholder:text-[#52526B]"
                           />
                         </div>
                       </div>
@@ -865,19 +837,19 @@ function NewCapsuleWizardInner() {
                 </div>
 
                 {/* Optional State Invariants / Assertions */}
-                <div className="mt-5 border-t border-[#1E1E2D] pt-4">
+                <div className="mt-5 border-t border-[#1B2530] pt-4">
                   <div className="flex items-center justify-between gap-2">
                     <div>
                       <div className="text-xs font-semibold text-[#E2E2EE]">
                         3. State Assertions / Invariants (Optional)
                       </div>
-                      <p className="mt-0.5 text-[11px] text-[#8E8EA3]">
+                      <p className="mt-0.5 text-[11px] text-[#8594A2]">
                         Enforce rules after every step (e.g.{" "}
-                        <span className="font-mono text-[#C4B5FD]">
+                        <span className="font-mono text-[#E6BA73]">
                           tokens &gt;= 0
                         </span>{" "}
                         or{" "}
-                        <span className="font-mono text-[#C4B5FD]">
+                        <span className="font-mono text-[#E6BA73]">
                           tempC &lt;= 75
                         </span>
                         ). Saved inside the Replay Capsule for regression reuse.
@@ -896,7 +868,7 @@ function NewCapsuleWizardInner() {
                           },
                         ])
                       }
-                      className="inline-flex shrink-0 items-center gap-1 text-xs text-[#C4B5FD] hover:text-white cursor-pointer"
+                      className="inline-flex shrink-0 items-center gap-1 text-xs text-[#E6BA73] hover:text-white cursor-pointer"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       Add Assertion
@@ -908,7 +880,7 @@ function NewCapsuleWizardInner() {
                       {assertionDrafts.map((a, idx) => (
                         <div
                           key={idx}
-                          className="grid items-center gap-2 rounded-lg border border-[#1E1E2D] bg-[#0B0B0F] p-2.5 font-mono text-xs sm:grid-cols-12"
+                          className="grid items-center gap-2 rounded-lg border border-[#1B2530] bg-[#070A0D] p-2.5 font-mono text-xs sm:grid-cols-12"
                         >
                           <select
                             value={a.field}
@@ -921,7 +893,7 @@ function NewCapsuleWizardInner() {
                                 ),
                               )
                             }
-                            className="h-8 rounded border border-[#232334] bg-[#111118] px-2 text-xs text-[#F4F4F8] sm:col-span-3"
+                            className="h-8 rounded border border-[#1E2832] bg-[#0D1217] px-2 text-xs text-[#EEF2F5] sm:col-span-3"
                           >
                             {fieldNames.length === 0 ? (
                               <option value="">Add a field...</option>
@@ -953,7 +925,7 @@ function NewCapsuleWizardInner() {
                                 ),
                               )
                             }
-                            className="h-8 rounded border border-[#232334] bg-[#111118] px-2 text-xs text-[#C4B5FD] sm:col-span-2"
+                            className="h-8 rounded border border-[#1E2832] bg-[#0D1217] px-2 text-xs text-[#E6BA73] sm:col-span-2"
                           >
                             <option value="gte">&gt;=</option>
                             <option value="lte">&lt;=</option>
@@ -980,7 +952,7 @@ function NewCapsuleWizardInner() {
                                 ),
                               )
                             }
-                            className="h-8 rounded border border-[#232334] bg-[#111118] px-2 text-xs text-[#F4F4F8] sm:col-span-2"
+                            className="h-8 rounded border border-[#1E2832] bg-[#0D1217] px-2 text-xs text-[#EEF2F5] sm:col-span-2"
                           />
 
                           <input
@@ -996,7 +968,7 @@ function NewCapsuleWizardInner() {
                               )
                             }
                             placeholder="Description (optional)"
-                            className="h-8 rounded border border-[#232334] bg-[#111118] px-2 font-sans text-xs text-[#D4D4E2] placeholder:text-[#5A5A70] sm:col-span-4"
+                            className="h-8 rounded border border-[#1E2832] bg-[#0D1217] px-2 font-sans text-xs text-[#D4D4E2] placeholder:text-[#5A5A70] sm:col-span-4"
                           />
 
                           <button
@@ -1007,7 +979,7 @@ function NewCapsuleWizardInner() {
                               )
                             }
                             aria-label="Remove assertion"
-                            className="justify-self-end p-1 text-[#8E8EA3] hover:text-[#EF4444] cursor-pointer sm:col-span-1"
+                            className="justify-self-end p-1 text-[#8594A2] hover:text-[#F43F5E] cursor-pointer sm:col-span-1"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -1035,9 +1007,9 @@ function NewCapsuleWizardInner() {
           )}
 
           {capturedResult && (
-            <Card className="border-[#10B981]/40 bg-[#10B981]/[0.06] p-5">
+            <Card className="border-[#10D996]/40 bg-[#10D996]/[0.06] p-5">
               <div className="flex items-start gap-3">
-                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#10B981]" />
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#10D996]" />
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-semibold text-[#A7F3D0]">
                     Custom Replay Capsule v1 Created &amp; Saved
@@ -1079,7 +1051,7 @@ function NewCapsuleWizardInner() {
       {tab === "demos" && (
         <div className="mt-6 space-y-5">
           <Card className="p-5 space-y-4">
-            <h2 className="text-sm font-semibold text-[#F4F4F8]">
+            <h2 className="text-sm font-semibold text-[#EEF2F5]">
               Quick-Run Built-In Reference Demos
             </h2>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -1088,14 +1060,14 @@ function NewCapsuleWizardInner() {
                 onClick={() => setDemoDomain("game-state")}
                 className={`rounded-xl border p-4 text-left cursor-pointer ${
                   demoDomain === "game-state"
-                    ? "border-[#8B5CF6] bg-[#8B5CF6]/12"
-                    : "border-[#232334] bg-[#0B0B0F]"
+                    ? "border-[#D4A359] bg-[#D4A359]/12"
+                    : "border-[#1E2832] bg-[#070A0D]"
                 }`}
               >
-                <div className="text-sm font-semibold text-[#F4F4F8]">
+                <div className="text-sm font-semibold text-[#EEF2F5]">
                   Multiplayer Game Desync
                 </div>
-                <p className="mt-1 text-xs text-[#A1A1B5]">
+                <p className="mt-1 text-xs text-[#98A6B3]">
                   Two players + 2D coordinate arena. clientB applies a duplicate
                   item event at step #4.
                 </p>
@@ -1106,14 +1078,14 @@ function NewCapsuleWizardInner() {
                 onClick={() => setDemoDomain("ledger-checkout")}
                 className={`rounded-xl border p-4 text-left cursor-pointer ${
                   demoDomain === "ledger-checkout"
-                    ? "border-[#8B5CF6] bg-[#8B5CF6]/12"
-                    : "border-[#232334] bg-[#0B0B0F]"
+                    ? "border-[#D4A359] bg-[#D4A359]/12"
+                    : "border-[#1E2832] bg-[#070A0D]"
                 }`}
               >
-                <div className="text-sm font-semibold text-[#F4F4F8]">
+                <div className="text-sm font-semibold text-[#EEF2F5]">
                   Checkout &amp; Ledger Double-Charge
                 </div>
-                <p className="mt-1 text-xs text-[#A1A1B5]">
+                <p className="mt-1 text-xs text-[#98A6B3]">
                   Two backend checkout nodes. nodeB double-charges a retried
                   payment webhook at tx-3.
                 </p>
@@ -1126,7 +1098,7 @@ function NewCapsuleWizardInner() {
                   type="checkbox"
                   checked={injectDesyncBug}
                   onChange={(e) => setInjectDesyncBug(e.target.checked)}
-                  className="accent-[#8B5CF6]"
+                  className="accent-[#D4A359]"
                 />
                 Include desync bug (uncheck for fixed regression run)
               </label>
@@ -1143,7 +1115,7 @@ function NewCapsuleWizardInner() {
           )}
 
           {capturedResult && (
-            <Card className="border-[#10B981]/40 bg-[#10B981]/[0.06] p-5">
+            <Card className="border-[#10D996]/40 bg-[#10D996]/[0.06] p-5">
               <div className="flex items-center justify-between gap-3">
                 <div className="font-mono text-xs text-[#D4D4E2]">
                   Saved {capturedResult.capsule.capsule_id} ·{" "}
@@ -1166,15 +1138,15 @@ function NewCapsuleWizardInner() {
           <Card className="p-5">
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
               <div>
-                <h2 className="text-sm font-semibold text-[#F4F4F8]">
+                <h2 className="text-sm font-semibold text-[#EEF2F5]">
                   Import Replay Capsule v1 JSON
                 </h2>
-                <p className="mt-0.5 text-xs text-[#8E8EA3]">
+                <p className="mt-0.5 text-xs text-[#8594A2]">
                   Schema validation and canonical SHA-256 fingerprint checking
                   run before importing.
                 </p>
               </div>
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#2A2A3E] bg-transparent px-3 py-2 text-xs font-medium text-[#E2E2EE] hover:border-[#8B5CF6]">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#263340] bg-transparent px-3 py-2 text-xs font-medium text-[#E2E2EE] hover:border-[#D4A359]">
                 <Upload className="h-3.5 w-3.5" />
                 Upload .capsule.json
                 <input
@@ -1194,7 +1166,7 @@ function NewCapsuleWizardInner() {
                 setImportReport(null);
               }}
               placeholder='Paste any Replay Capsule v1 JSON here (format: "dsrn.replay-capsule")...'
-              className="mt-4 w-full rounded-lg border border-[#232334] bg-[#0B0B0F] p-3.5 font-mono text-xs text-[#E2E2EE] placeholder:text-[#5A5A70] focus:border-[#8B5CF6] focus:outline-none"
+              className="mt-4 w-full rounded-lg border border-[#1E2832] bg-[#070A0D] p-3.5 font-mono text-xs text-[#E2E2EE] placeholder:text-[#5A5A70] focus:border-[#D4A359] focus:outline-none"
             />
 
             <div className="mt-4 flex flex-wrap items-center gap-2.5">
@@ -1228,18 +1200,18 @@ function NewCapsuleWizardInner() {
             <Card
               className={`p-5 ${
                 importReport.verification.valid
-                  ? "border-[#10B981]/40 bg-[#10B981]/[0.06]"
-                  : "border-[#EF4444]/40 bg-[#EF4444]/[0.07]"
+                  ? "border-[#10D996]/40 bg-[#10D996]/[0.06]"
+                  : "border-[#F43F5E]/40 bg-[#F43F5E]/[0.07]"
               }`}
             >
               <div className="flex items-start gap-3">
                 {importReport.verification.valid ? (
-                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#10B981]" />
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#10D996]" />
                 ) : (
-                  <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#EF4444]" />
+                  <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#F43F5E]" />
                 )}
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm font-semibold text-[#F4F4F8]">
+                  <div className="text-sm font-semibold text-[#EEF2F5]">
                     {importReport.verification.valid
                       ? "Schema & Canonical SHA-256 Fingerprint Verified"
                       : "Capsule Validation Failed"}
@@ -1282,7 +1254,7 @@ export default function NewCapsulePage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-6xl px-4 py-12 text-sm text-[#8E8EA3]">
+        <div className="mx-auto max-w-6xl px-4 py-12 text-sm text-[#8594A2]">
           Loading scenario builder...
         </div>
       }

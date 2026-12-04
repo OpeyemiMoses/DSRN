@@ -88,7 +88,7 @@ export function XLayerBadgeInline({
 }) {
   return (
     <span className={`inline-flex items-center gap-1.5 font-medium ${className}`}>
-      <XLayerMark size={iconSize} className="text-[#F4F4F8]" />
+      <XLayerMark size={iconSize} className="text-[#EEF2F5]" />
       <span>X Layer</span>
     </span>
   );

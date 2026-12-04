@@ -70,11 +70,11 @@ export function TypewriterHeadline({
       aria-label={fullText}
     >
       <span>{basePart}</span>
-      {accentPart && <span className="text-[#A855F7]">{accentPart}</span>}
+      {accentPart && <span className="text-[#E6BA73]">{accentPart}</span>}
       {!reducedMotion && (
         <span
           aria-hidden="true"
-          className="ml-1 inline-block h-[0.86em] w-[3px] translate-y-[0.06em] bg-[#A855F7] align-baseline dsrn-cursor-blink"
+          className="ml-1 inline-block h-[0.84em] w-[3px] translate-y-[0.06em] bg-[#D4A359] align-baseline dsrn-cursor-blink"
         />
       )}
     </h1>
@@ -96,10 +96,10 @@ export function LineRevealQuote({
     <div className={`relative flex items-stretch ${className}`}>
       <span
         aria-hidden="true"
-        className="w-[2.5px] shrink-0 origin-top rounded-full bg-[#8B5CF6] dsrn-line-grow"
+        className="w-[2.5px] shrink-0 origin-top rounded-full bg-[#D4A359] dsrn-line-grow"
       />
       <div className="overflow-hidden pl-4">
-        <p className="text-sm leading-6 text-[#D4D4E2] dsrn-emerge-from-line">
+        <p className="text-[15px] leading-6 text-[#C9D3DC] dsrn-emerge-from-line">
           {children}
         </p>
       </div>

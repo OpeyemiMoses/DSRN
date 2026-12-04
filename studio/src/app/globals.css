@@ -3,21 +3,23 @@
 @tailwind utilities;
 
 :root {
-  --bg-canvas: #0b0b0f;
-  --bg-surface: #111118;
-  --bg-elevated: #161620;
-  --bg-subtle: #1a1a24;
-  --border-subtle: #232334;
-  --border-strong: #34344d;
-  --text-primary: #f4f4f8;
-  --text-secondary: #a1a1b5;
-  --text-muted: #6f6f85;
-  --violet-primary: #8b5cf6;
-  --violet-accent: #a855f7;
-  --violet-deep: #6d28d9;
-  --status-success: #10b981;
+  --bg-canvas: #070a0d;
+  --bg-surface: #0d1217;
+  --bg-elevated: #131b22;
+  --bg-subtle: #18222c;
+  --border-subtle: #1e2832;
+  --border-strong: #2f3e4d;
+  --text-primary: #eef2f5;
+  --text-secondary: #98a6b3;
+  --text-muted: #647482;
+  --copper-primary: #d4a359;
+  --copper-bright: #e6ba73;
+  --copper-deep: #8a6327;
+  --signal-emerald: #10d996;
+  --signal-cyan: #22d3ee;
+  --status-success: #10d996;
   --status-warning: #f59e0b;
-  --status-error: #ef4444;
+  --status-error: #f43f5e;
 }
 
 * {
@@ -38,14 +40,23 @@ code,
 pre,
 .font-mono {
   font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Precision circuit grid texture */
+/* Precision PCB solder-mask routing grid */
 .dsrn-grid-bg {
   background-image:
-    linear-gradient(to right, rgba(139, 92, 246, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(139, 92, 246, 0.055) 1px, transparent 1px);
+    linear-gradient(to right, rgba(212, 163, 89, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(212, 163, 89, 0.045) 1px, transparent 1px);
   background-size: 40px 40px;
+}
+
+/* Subtle oscilloscope graticule lines */
+.dsrn-scope-grid {
+  background-image:
+    linear-gradient(to right, rgba(16, 217, 150, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 217, 150, 0.06) 1px, transparent 1px);
+  background-size: 32px 24px;
 }
 
 /* Living deterministic circuit animations */
@@ -67,27 +78,17 @@ pre,
   }
 }
 
-@keyframes cubeClockHover {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
-}
-
 @keyframes gateNodeBeat {
   0%,
   100% {
-    opacity: 0.3;
+    opacity: 0.25;
   }
   50% {
     opacity: 0.95;
   }
 }
 
-/* Typewriter cursor, purple-line slide-out quote, and page transition */
+/* Typewriter cursor, copper-trace slide-out quote, and page transition */
 @keyframes cursorBlink {
   0%,
   49% {
@@ -136,63 +137,64 @@ pre,
 }
 
 .circuit-trace-flow {
-  stroke-dasharray: 28 132;
-  animation: circuitSignalFlow 5.5s linear infinite;
+  stroke-dasharray: 90 390;
+  animation: circuitSignalFlow 7.5s linear infinite;
 }
 
 .circuit-trace-flow-slow {
-  stroke-dasharray: 36 184;
-  animation: circuitSignalFlow 8.5s linear infinite;
+  stroke-dasharray: 64 416;
+  animation: circuitSignalFlow 11s linear infinite;
 }
 
 .circuit-trace-flow-rev {
-  stroke-dasharray: 24 136;
-  animation: circuitSignalReverse 6.8s linear infinite;
-}
-
-.circuit-core-float {
-  animation: cubeClockHover 6.5s ease-in-out infinite;
+  stroke-dasharray: 76 404;
+  animation: circuitSignalReverse 9.5s linear infinite;
 }
 
 .circuit-node-beat {
-  animation: gateNodeBeat 3.4s ease-in-out infinite;
+  animation: gateNodeBeat 3.6s ease-in-out infinite;
 }
 
 .dsrn-cursor-blink {
-  animation: cursorBlink 0.9s steps(1, end) infinite;
+  animation: cursorBlink 0.9s steps(1) infinite;
 }
 
 .dsrn-line-grow {
-  animation: lineGrowY 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: lineGrowY 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .dsrn-emerge-from-line {
-  transform: translateX(-100%);
-  opacity: 0;
-  animation: emergeFromLine 0.78s cubic-bezier(0.16, 1, 0.3, 1) 0.28s forwards;
+  animation: emergeFromLine 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both;
 }
 
 .dsrn-page-enter {
-  animation: pageEnter 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: pageEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .circuit-trace-flow,
   .circuit-trace-flow-slow,
   .circuit-trace-flow-rev,
-  .circuit-core-float,
   .circuit-node-beat,
   .dsrn-cursor-blink,
   .dsrn-line-grow,
   .dsrn-emerge-from-line,
   .dsrn-page-enter {
     animation: none;
-    transform: none;
-    opacity: 1;
   }
 }
 
-::selection {
-  background: rgba(139, 92, 246, 0.35);
-  color: #ffffff;
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #070a0d;
+}
+::-webkit-scrollbar-thumb {
+  background: #1e2832;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #2f3e4d;
 }

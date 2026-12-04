@@ -5,46 +5,46 @@ import { TapeOutMark, XLayerMark } from "@/components/PartnerLogos";
 
 export function Footer() {
   return (
-    <footer className="mt-20 border-t border-[#1C1C2A] bg-[#09090D]">
+    <footer className="mt-24 border-t border-[#1B242E] bg-[#06090C]">
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
         <div className="space-y-3">
           <BrandLogo size="sm" showSubtitle />
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#8E8EA3]">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[#7D8C9A]">
             <span>Powered by</span>
-            <span className="inline-flex items-center gap-1.5 font-medium text-[#D4D4E2]">
-              <TapeOutMark size={14} className="text-[#C4B5FD]" />
+            <span className="inline-flex items-center gap-1.5 font-medium text-[#DDE4EB]">
+              <TapeOutMark size={14} className="text-[#D4A359]" />
               TapeOut
             </span>
-            <span className="text-[#52526B]">×</span>
-            <span className="inline-flex items-center gap-1.5 font-medium text-[#D4D4E2]">
-              <XLayerMark size={13} className="text-[#F4F4F8]" />
+            <span className="text-[#3C4C5C]">×</span>
+            <span className="inline-flex items-center gap-1.5 font-medium text-[#DDE4EB]">
+              <XLayerMark size={13} className="text-[#EEF2F5]" />
               X Layer
             </span>
-            <span className="text-[#52526B]">·</span>
-            <span className="font-mono text-[#6F6F85]">Chain ID 196</span>
+            <span className="text-[#3C4C5C]">·</span>
+            <span className="font-mono text-[#647482]">Chain ID 196</span>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#8E8EA3]">
-          <Link href="/studio" className="hover:text-[#F4F4F8]">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#8A98A6]">
+          <Link href="/studio" className="transition-colors hover:text-[#EEF2F5]">
             Studio
           </Link>
-          <Link href="/capsules" className="hover:text-[#F4F4F8]">
+          <Link href="/capsules" className="transition-colors hover:text-[#EEF2F5]">
             Capsules
           </Link>
-          <Link href="/replay" className="hover:text-[#F4F4F8]">
+          <Link href="/replay" className="transition-colors hover:text-[#EEF2F5]">
             Replay
           </Link>
-          <Link href="/verify" className="hover:text-[#F4F4F8]">
+          <Link href="/verify" className="transition-colors hover:text-[#EEF2F5]">
             Verify
           </Link>
-          <Link href="/registry" className="hover:text-[#F4F4F8]">
+          <Link href="/registry" className="transition-colors hover:text-[#EEF2F5]">
             Registry
           </Link>
-          <Link href="/docs" className="hover:text-[#F4F4F8]">
+          <Link href="/docs" className="transition-colors hover:text-[#EEF2F5]">
             Docs
           </Link>
-          <Link href="/settings" className="hover:text-[#F4F4F8]">
+          <Link href="/settings" className="transition-colors hover:text-[#EEF2F5]">
             Settings
           </Link>
         </div>

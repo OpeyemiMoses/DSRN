@@ -2,510 +2,350 @@
 
 import React from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  Gamepad2,
-  GitCompare,
-  Server,
-  Terminal,
-} from "lucide-react";
-import { DsrnSymbol } from "@/components/BrandLogo";
-import { HeroCubeGraphic } from "@/components/HeroCubeGraphic";
+import { ArrowRight } from "lucide-react";
+import { LiveOscilloscopeWorkbench } from "@/components/LiveOscilloscopeWorkbench";
 import {
   LineRevealQuote,
   Reveal,
   TypewriterHeadline,
 } from "@/components/MotionEffects";
 import { TapeOutMark, XLayerMark } from "@/components/PartnerLogos";
-import { Badge, Button, Card, truncateHex } from "@/components/ui";
+import { SiliconDieSchematic } from "@/components/SiliconDieSchematic";
+import { Button, CopyButton, truncateHex } from "@/components/ui";
 import { useStudio } from "@/lib/store";
 
-const WORKFLOW_STEPS = [
+const PIPELINE_NODES = [
   {
     step: "01",
-    title: "Capture",
-    desc: "Record the starting state and each event in order",
+    name: "Capture",
+    detail: "Record starting state, ordered events, and custom assertions",
   },
   {
     step: "02",
-    title: "Package",
-    desc: "Bundle into a portable capsule with a tamper-proof fingerprint",
+    name: "Package",
+    detail: "Seal into canonical SHA-256 Replay Capsule v1 JSON",
   },
   {
     step: "03",
-    title: "Replay",
-    desc: "Re-run the events in the app and on a TapeOut circuit",
+    name: "Replay",
+    detail: "Re-run every transition on live TapeOut circuits",
   },
   {
     step: "04",
-    title: "Compare",
-    desc: "Pinpoint the exact step and values where behavior drifted",
+    name: "Compare",
+    detail: "Isolate the first divergent event and failing invariants",
   },
   {
     step: "05",
-    title: "Verify",
-    desc: "Check the file fingerprint against the X Layer proof record",
+    name: "Verify",
+    detail: "Anchor compact commitments on X Layer DsrnRegistry",
   },
   {
     step: "06",
-    title: "Reuse",
-    desc: "Share and re-run the capsule anytime to make sure fixes hold",
+    name: "Reuse",
+    detail: "Run cross-environment fix checks in CI via linked child capsules",
   },
 ] as const;
 
+const SDK_CODE = `import { createCapsuleRecorder, compareEnvironments } from "./src/sdk/index.js";
+
+const rec = createCapsuleRecorder({
+  domain: "billing-engine",
+  name: "Credit reserve reconciliation",
+  initialState: { credits: 60 },
+  assertions: [{ id: "floor", field: "credits", op: "gte", value: 25, description: "Credits >= 25" }],
+});
+
+rec.record({
+  event_id: "inv-1",
+  type: "invoice.settled",
+  mutations: [{ field: "credits", delta: -10 }],
+  observed: { credits: 20 },
+});
+
+const { capsule } = await rec.finalize({ mode: "xlayer-live" });
+const check = await compareEnvironments({ capsule });`;
+
+const CLI_CODE = `# Verify canonical SHA-256 hash & X Layer DsrnRegistry proof
+npm run dsrn -- verify  incident.capsule.json
+
+# Inspect Observed / Reconstructed / Assumed provenance & assertions
+npm run dsrn -- inspect incident.capsule.json
+
+# Re-execute live on X Layer TapeOut CPU[41] #6
+npm run dsrn -- replay  incident.capsule.json --live
+
+# Run Level-3 cross-env regression & emit linked child fix capsule
+npm run dsrn -- regress incident.capsule.json --write-fix fix.capsule.json`;
+
 export default function LandingPage() {
-  const { status, statusLoading, effectiveRegistryAddress } = useStudio();
+  const { status, effectiveRegistryAddress } = useStudio();
 
   return (
     <div>
-      {/* Hero — Large borderless living 3D stack integrated directly into hero canvas */}
-      <section className="relative overflow-hidden border-b border-[#1D1D2C] dsrn-grid-bg">
+      {/* BAND 1: Monumental Centered Hero + Live Interactive Oscilloscope Workbench */}
+      <section className="relative border-b border-[#1A242E] dsrn-grid-bg">
+        {/* Atmospheric copper/emerald radial studio glow — subtle, never neon purple */}
         <div
           aria-hidden="true"
-          className="pointer-events-none hidden lg:block lg:absolute lg:right-[-40px] lg:top-1/2 lg:w-[600px] lg:-translate-y-1/2 xl:right-[2%] xl:w-[640px]"
-        >
-          <HeroCubeGraphic className="h-auto w-full opacity-95" />
-        </div>
+          className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(ellipse_75%_60%_at_50%_0%,rgba(212,163,89,0.11),rgba(16,217,150,0.04)_48%,transparent_80%)]"
+        />
 
-        <div className="relative z-10 mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:py-28 lg:px-8">
-          <div className="max-w-2xl space-y-6">
-            {/* Clean unboxed Powered By lockup with official TapeOut & X Layer marks */}
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-[#A1A1B5]">
-              <span>Powered by</span>
-              <span className="inline-flex items-center gap-1.5 font-semibold text-[#F4F4F8]">
-                <TapeOutMark size={15} className="text-[#C4B5FD]" />
-                TapeOut
-              </span>
-              <span className="text-[#52526B]">×</span>
-              <span className="inline-flex items-center gap-1.5 font-semibold text-[#F4F4F8]">
-                <XLayerMark size={13} className="text-[#F4F4F8]" />
-                X Layer
-              </span>
-              <span className="font-mono text-[#6F6F85]">(Chain ID 196)</span>
-              {status?.network.cpuCount && (
-                <>
-                  <span className="text-[#44445C]">·</span>
-                  <span className="font-mono text-[#A1A1B5]">
-                    {status.network.cpuCount} live processors
-                  </span>
-                </>
-              )}
-            </div>
+        <div className="relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-6 md:pt-20 lg:px-8">
+          {/* Monumental Centered Typographic Opening */}
+          <div className="mx-auto max-w-4xl text-center">
+            <TypewriterHeadline className="text-[clamp(2.85rem,6.5vw,5.25rem)] font-bold leading-[1.03] tracking-[-0.035em] text-[#EEF2F5]" />
 
-            {/* Character-by-character repeating typewriter headline */}
-            <TypewriterHeadline className="text-4xl font-bold tracking-tight text-[#F4F4F8] sm:text-5xl lg:text-[54px] lg:leading-[1.08]" />
-
-            <p className="max-w-xl text-base leading-7 text-[#A1A1B5] sm:text-lg">
-              Turn hard-to-reproduce software bugs into portable, executable
-              Replay Capsules. Anyone can re-run the exact sequence of events,
-              spot the exact moment behavior went wrong, and verify the proof
-              against live TapeOut circuits on X Layer.
+            <p className="mx-auto mt-5 max-w-2xl text-[15px] leading-7 text-[#98A6B3] sm:text-base">
+              Package any software failure into an executable Replay Capsule,
+              pinpoint the exact divergent event on live TapeOut circuits, and
+              anchor tamper-proof commitments on X Layer.
             </p>
 
-            {/* Slides cleanly out from the vertical purple line */}
-            <LineRevealQuote>
-              A bug report should be something you can execute, not merely
-              something you can read.
-            </LineRevealQuote>
+            <div className="mx-auto mt-6 flex max-w-xl justify-center text-left">
+              <LineRevealQuote>
+                A bug report should be something you can execute, not merely
+                something you can read.
+              </LineRevealQuote>
+            </div>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
               <Link href="/capsules/new">
                 <Button size="lg">
                   Build Custom Scenario
                   <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>
-              <Link href="/replay">
-                <Button size="lg" variant="secondary">
-                  Open Replay Studio
-                </Button>
-              </Link>
-              <Link href="/docs">
-                <Button size="lg" variant="ghost">
-                  SDK &amp; Docs
-                </Button>
+              <Link
+                href="/replay"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#C9D3DC] transition-colors hover:text-[#E6BA73]"
+              >
+                Open Replay Studio
+                <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
           </div>
 
-          {/* Mobile / Tablet borderless 3D visual */}
-          <div className="mt-10 flex justify-center lg:hidden">
-            <HeroCubeGraphic className="h-auto w-full max-w-[400px]" />
+          {/* Wide Interactive Digital Logic Analyzer & 8-Bit Circuit Stage */}
+          <div className="mt-12">
+            <LiveOscilloscopeWorkbench />
           </div>
         </div>
       </section>
 
-      {/* Borderless 4-Column Live Protocol Telemetry Bar */}
-      <section className="border-b border-[#1D1D2C] bg-[#0D0D14]/90">
-        <div className="mx-auto grid max-w-7xl divide-y divide-[#1D1D2C] px-4 sm:grid-cols-2 sm:divide-y-0 sm:px-6 lg:grid-cols-4 lg:divide-x lg:px-8">
-          <Reveal delayMs={0}>
-            <div className="flex items-start gap-3 py-5 lg:pr-6">
-              <XLayerMark size={16} className="mt-0.5 shrink-0 text-[#F4F4F8]" />
-              <div className="min-w-0">
-                <div className="text-[11px] uppercase tracking-wider text-[#6F6F85]">
-                  X Layer Factory
+      {/* BAND 2: Asymmetric Editorial Silicon Architecture (No Boxy Card Grids) */}
+      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+        <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
+          <Reveal className="lg:col-span-6">
+            <SiliconDieSchematic blockNumber={status?.network.blockNumber} />
+          </Reveal>
+
+          <Reveal delayMs={80} className="space-y-8 lg:col-span-6">
+            <div>
+              <h2 className="text-2xl font-semibold tracking-[-0.025em] text-[#EEF2F5] sm:text-3xl">
+                Neutral hardware logic instead of arguing over logs
+              </h2>
+              <p className="mt-3 max-w-[60ch] text-[15px] leading-7 text-[#98A6B3]">
+                When two servers, replicas, or clients disagree, DSRN separates
+                private application payloads from deterministic verification.
+                Every transition rule executes through real TapeOut gate netlists
+                deployed on X Layer mainnet.
+              </p>
+            </div>
+
+            <div className="divide-y divide-[#1C2630] border-y border-[#1C2630]">
+              <div className="py-5">
+                <div className="flex items-baseline justify-between gap-4">
+                  <h3 className="text-base font-semibold text-[#EEF2F5]">
+                    Portable Replay Capsule v1
+                  </h3>
+                  <span className="font-mono text-xs text-[#E6BA73]">
+                    dsrn-canonical-json-v1
+                  </span>
                 </div>
-                <div className="mt-1 font-mono text-xs text-[#E8E8F2]">
-                  {status
-                    ? truncateHex(status.network.processorFactory, 10, 6)
-                    : "0x1f09DAeF…60761"}
+                <p className="mt-1.5 text-[15px] leading-6 text-[#98A6B3]">
+                  Captures starting state, ordered events, observed outputs, and
+                  assertions with an explicit Observed, Reconstructed, and
+                  Assumed provenance split. Private payloads stay offchain.
+                </p>
+              </div>
+
+              <div className="py-5">
+                <div className="flex items-baseline justify-between gap-4">
+                  <h3 className="inline-flex items-center gap-2 text-base font-semibold text-[#EEF2F5]">
+                    <TapeOutMark size={15} className="text-[#D4A359]" />
+                    Live TapeOut Reference Circuits
+                  </h3>
+                  <span className="font-mono text-xs text-[#10D996]">
+                    CPU[41] #6 · 72 NAND
+                  </span>
                 </div>
-                <div className="mt-0.5 font-mono text-[11px] text-[#6F6F85]">
-                  {statusLoading
-                    ? "Reading live block..."
-                    : status
-                      ? `Block #${status.network.blockNumber}`
+                <p className="mt-1.5 text-[15px] leading-6 text-[#98A6B3]">
+                  Evaluates state updates on X Layer and cross-checks local
+                  TAP-02 execution bit-for-bit across{" "}
+                  {status?.network.cpuCount ?? "481"} live processors.
+                </p>
+              </div>
+
+              <div className="py-5">
+                <div className="flex items-baseline justify-between gap-4">
+                  <h3 className="inline-flex items-center gap-2 text-base font-semibold text-[#EEF2F5]">
+                    <XLayerMark size={13} className="text-[#EEF2F5]" />
+                    X Layer Proof Registry
+                  </h3>
+                  <span className="font-mono text-xs text-[#10D996]">
+                    {effectiveRegistryAddress
+                      ? truncateHex(effectiveRegistryAddress, 8, 6)
                       : "Chain ID 196"}
+                  </span>
                 </div>
-              </div>
-            </div>
-          </Reveal>
-
-          <Reveal delayMs={70}>
-            <div className="flex items-start gap-3 py-5 lg:px-6">
-              <TapeOutMark
-                size={17}
-                className="mt-0.5 shrink-0 text-[#C4B5FD]"
-              />
-              <div className="min-w-0">
-                <div className="text-[11px] uppercase tracking-wider text-[#6F6F85]">
-                  Verified Circuit
-                </div>
-                <div className="mt-1 font-mono text-xs text-[#C4B5FD]">
-                  CPU[41] #6 · 72 NAND
-                </div>
-                <div className="mt-0.5 text-[11px] text-[#6F6F85]">
-                  8-bit full adder with carry-in
-                </div>
-              </div>
-            </div>
-          </Reveal>
-
-          <Reveal delayMs={140}>
-            <div className="flex items-start gap-3 py-5 lg:px-6">
-              <DsrnSymbol size={17} className="mt-0.5 shrink-0" />
-              <div className="min-w-0">
-                <div className="text-[11px] uppercase tracking-wider text-[#6F6F85]">
-                  Reproducibility
-                </div>
-                <div className="mt-1">
-                  <Badge tone="reconstructed">model-verified</Badge>
-                </div>
-                <div className="mt-0.5 text-[11px] text-[#6F6F85]">
-                  Observed / Reconstructed / Assumed
-                </div>
-              </div>
-            </div>
-          </Reveal>
-
-          <Reveal delayMs={210}>
-            <div className="flex items-start gap-3 py-5 lg:pl-6">
-              <XLayerMark size={16} className="mt-0.5 shrink-0 text-[#A855F7]" />
-              <div className="min-w-0">
-                <div className="text-[11px] uppercase tracking-wider text-[#6F6F85]">
-                  X Layer Registry
-                </div>
-                <div className="mt-1 font-mono text-xs">
-                  {effectiveRegistryAddress ? (
-                    <span className="text-[#10B981]">
-                      {truncateHex(effectiveRegistryAddress, 10, 6)}
-                    </span>
-                  ) : (
-                    <span className="text-[#F59E0B]">
-                      Awaiting OKB deployment
-                    </span>
-                  )}
-                </div>
-                <div className="mt-0.5 text-[11px] text-[#6F6F85]">
-                  Live onchain registry contract
-                </div>
+                <p className="mt-1.5 text-[15px] leading-6 text-[#98A6B3]">
+                  Anchors only the SHA-256 manifest fingerprint, circuit
+                  reference, and parent-child fix lineage onchain when you sign
+                  with a connected wallet.
+                </p>
               </div>
             </div>
           </Reveal>
         </div>
       </section>
 
-      {/* Three Core Pillars */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="grid gap-5 md:grid-cols-3">
-          <Reveal delayMs={0}>
-            <Card className="h-full p-6">
-              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg border border-[#2A2A40] bg-[#161622]">
-                <DsrnSymbol size={22} />
-              </div>
-              <h2 className="text-lg font-semibold text-[#F4F4F8]">
-                Portable Replay Capsules
-              </h2>
-              <p className="mt-2 text-sm leading-6 text-[#A1A1B5]">
-                Self-contained JSON files that package a bug&apos;s starting
-                state, step-by-step events, and tamper-proof SHA-256
-                fingerprint—clearly labeling what was observed vs.
-                reconstructed.
-              </p>
-            </Card>
-          </Reveal>
-
-          <Reveal delayMs={90}>
-            <Card className="h-full p-6">
-              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg border border-[#8B5CF6]/30 bg-[#8B5CF6]/10 text-[#C4B5FD]">
-                <TapeOutMark size={20} />
-              </div>
-              <h2 className="text-lg font-semibold text-[#F4F4F8]">
-                Checked by TapeOut Circuits
-              </h2>
-              <p className="mt-2 text-sm leading-6 text-[#A1A1B5]">
-                Every rule update is evaluated by a real TapeOut logic circuit
-                (`CPU[41] #6`, 72 NAND gates) running live on X Layer so every
-                machine gets the exact same answer.
-              </p>
-            </Card>
-          </Reveal>
-
-          <Reveal delayMs={180}>
-            <Card className="h-full p-6">
-              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg border border-[#2A2A40] bg-[#161622] text-[#F4F4F8]">
-                <XLayerMark size={18} />
-              </div>
-              <h2 className="text-lg font-semibold text-[#F4F4F8]">
-                Permanent Proof on X Layer
-              </h2>
-              <p className="mt-2 text-sm leading-6 text-[#A1A1B5]">
-                Only a compact fingerprint and circuit reference are saved on X
-                Layer—proving when and how a failure was verified while keeping
-                private application data offchain.
-              </p>
-            </Card>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* Core Workflow */}
-      <section className="border-y border-[#1D1D2C] bg-[#0D0D14]/90">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      {/* BAND 3: Copper-Bus Execution Trace (Horizontal PCB Via Rail) */}
+      <section className="border-y border-[#1A242E] bg-[#090E13]">
+        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
           <Reveal>
-            <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-              <div>
-                <div className="font-mono text-xs uppercase tracking-wider text-[#A855F7]">
-                  Core Workflow
-                </div>
-                <h2 className="mt-1 text-2xl font-semibold text-[#F4F4F8]">
-                  From bug report to verifiable regression case
-                </h2>
-              </div>
-              <Link href="/capsules/new">
-                <Button size="sm" variant="secondary">
-                  Build Your Own Scenario
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Button>
-              </Link>
+            <div className="max-w-2xl">
+              <h2 className="text-2xl font-semibold tracking-[-0.025em] text-[#EEF2F5] sm:text-3xl">
+                Six deterministic stages from incident to regression guard
+              </h2>
+              <p className="mt-2.5 text-[15px] leading-7 text-[#98A6B3]">
+                The same pipeline works for payment ledgers, API token buckets,
+                IoT controllers, protocol vaults, or multiplayer simulations.
+              </p>
             </div>
           </Reveal>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
-            {WORKFLOW_STEPS.map((w, idx) => (
-              <Reveal key={w.step} delayMs={idx * 65}>
-                <div className="h-full rounded-xl border border-[#212132] bg-[#111118]/92 p-4 transition-colors duration-200 hover:border-[#8B5CF6]/45">
-                  <div className="font-mono text-xs text-[#8B5CF6]">
-                    {w.step}
+          {/* Copper Trace Bus Rail */}
+          <div className="relative mt-12">
+            {/* Horizontal plated copper bus line on desktop */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute left-0 right-0 top-[11px] hidden h-[2px] bg-gradient-to-r from-[#8A6327]/30 via-[#D4A359] to-[#10D996]/70 lg:block"
+            />
+
+            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-6 lg:gap-5">
+              {PIPELINE_NODES.map((node, idx) => (
+                <Reveal key={node.step} delayMs={idx * 55}>
+                  <div className="relative">
+                    {/* Plated ENIG via pad */}
+                    <div className="flex items-center gap-3">
+                      <span className="relative z-10 flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#D4A359] bg-[#070A0D]">
+                        <span
+                          className={`h-2 w-2 rounded-full ${
+                            idx >= 4 ? "bg-[#10D996]" : "bg-[#E6BA73]"
+                          }`}
+                        />
+                      </span>
+                      <span className="font-mono text-xs text-[#647482]">
+                        {node.step}
+                      </span>
+                    </div>
+
+                    <h3 className="mt-4 text-base font-semibold text-[#EEF2F5]">
+                      {node.name}
+                    </h3>
+                    <p className="mt-1.5 text-sm leading-6 text-[#8E9CA9]">
+                      {node.detail}
+                    </p>
                   </div>
-                  <div className="mt-2 text-sm font-semibold text-[#F4F4F8]">
-                    {w.title}
-                  </div>
-                  <p className="mt-1 text-xs leading-5 text-[#8E8EA3]">
-                    {w.desc}
-                  </p>
-                </div>
-              </Reveal>
-            ))}
+                </Reveal>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Domain-Neutral Architecture + Universal SDK & Reference Demos */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      {/* BAND 4: Unified Anodized Split Workbench (5-Line SDK | Regression CLI) */}
+      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
         <Reveal>
-          <div className="mb-8">
-            <div className="font-mono text-xs uppercase tracking-wider text-[#A855F7]">
-              Universal Developer Infrastructure
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div className="max-w-2xl">
+              <h2 className="text-2xl font-semibold tracking-[-0.025em] text-[#EEF2F5] sm:text-3xl">
+                Drop into any TypeScript codebase or CI pipeline
+              </h2>
+              <p className="mt-2.5 text-[15px] leading-7 text-[#98A6B3]">
+                Capture real runtime bugs in five lines of TypeScript, then run
+                portable `.capsule.json` files as automated regression checks
+                before shipping a fix.
+              </p>
             </div>
-            <h2 className="mt-1 text-2xl font-semibold text-[#F4F4F8]">
-              Built for any stateful software—not tied to any single domain
+            <Link
+              href="/docs"
+              className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-[#E6BA73] transition-colors hover:text-[#EEF2F5]"
+            >
+              Read full SDK &amp; CLI reference
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </Reveal>
+
+        <Reveal delayMs={90}>
+          <div className="mt-8 grid divide-y divide-[#1D2833] overflow-hidden rounded-2xl border border-[#222E3A] bg-[#0A0F14] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+            {/* Left Pane: Capture SDK */}
+            <div className="flex flex-col">
+              <div className="flex items-center justify-between border-b border-[#1B2530] bg-[#0E151C] px-5 py-3">
+                <span className="font-mono text-xs text-[#E6BA73]">
+                  src/sdk/index.ts · Universal Capture SDK
+                </span>
+                <CopyButton value={SDK_CODE} label="Copy" />
+              </div>
+              <pre className="flex-1 overflow-x-auto p-5 font-mono text-[12px] leading-6 text-[#C9D3DC]">
+                {SDK_CODE}
+              </pre>
+            </div>
+
+            {/* Right Pane: Regression CLI */}
+            <div className="flex flex-col">
+              <div className="flex items-center justify-between border-b border-[#1B2530] bg-[#0E151C] px-5 py-3">
+                <span className="font-mono text-xs text-[#10D996]">
+                  src/cli/dsrn.ts · Verification &amp; Regression CLI
+                </span>
+                <CopyButton value={CLI_CODE} label="Copy" />
+              </div>
+              <pre className="flex-1 overflow-x-auto p-5 font-mono text-[12px] leading-6 text-[#C9D3DC]">
+                {CLI_CODE}
+              </pre>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* BAND 5: Restrained Closing Horizon */}
+      <section className="border-t border-[#1A242E]">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 py-16 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+          <div>
+            <h2 className="text-xl font-semibold tracking-[-0.02em] text-[#EEF2F5] sm:text-2xl">
+              Start with a blank scenario or verify an existing capsule
             </h2>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-[#A1A1B5]">
-              Use the blank Scenario Builder, 5-line Capture SDK, or custom
-              assertions for billing ledgers, API rate limiters, IoT controllers,
-              protocol vaults, or games—then run cross-environment regression
-              checks and anchor proofs on X Layer.
+            <p className="mt-1.5 text-[15px] text-[#98A6B3]">
+              Every calculation runs live against X Layer TapeOut CPU[41] #6
+              with zero mocked responses.
             </p>
           </div>
-        </Reveal>
-
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Reveal delayMs={0}>
-            <Card className="h-full border-[#8B5CF6]/45 p-5">
-              <div className="flex items-center justify-between">
-                <div className="inline-flex items-center gap-1.5">
-                  <TapeOutMark size={17} className="text-[#C4B5FD]" />
-                  <XLayerMark size={14} className="text-[#E2E2EE]" />
-                </div>
-                <Badge tone="violet">Blank Builder</Badge>
-              </div>
-              <h3 className="mt-4 text-sm font-semibold text-[#F4F4F8]">
-                Any Custom Application
-              </h3>
-              <p className="mt-1.5 text-xs leading-5 text-[#A1A1B5]">
-                Start from scratch: define your own state fields, ordered
-                events, observed app outputs, and invariant assertions—verified
-                live on X Layer TapeOut.
-              </p>
-              <Link
-                href="/capsules/new"
-                className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-[#C4B5FD] hover:text-white"
-              >
-                Start Blank Scenario
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </Card>
-          </Reveal>
-
-          <Reveal delayMs={75}>
-            <Card className="h-full p-5">
-              <div className="flex items-center justify-between">
-                <Server className="h-5 w-5 text-[#A855F7]" />
-                <Badge tone="success">Reference Demo</Badge>
-              </div>
-              <h3 className="mt-4 text-sm font-semibold text-[#F4F4F8]">
-                Checkout &amp; Ledger Replicas
-              </h3>
-              <p className="mt-1.5 text-xs leading-5 text-[#A1A1B5]">
-                Two backend checkout services process stock and wallet charges
-                until a retried webhook double-charges Replica B—caught and
-                regression-tested live.
-              </p>
-              <Link
-                href="/replay?domain=ledger-checkout"
-                className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-[#C4B5FD] hover:text-white"
-              >
-                Run Ledger Demo
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </Card>
-          </Reveal>
-
-          <Reveal delayMs={150}>
-            <Card className="h-full p-5">
-              <div className="flex items-center justify-between">
-                <GitCompare className="h-5 w-5 text-[#A855F7]" />
-                <Badge tone="violet">Starter Template</Badge>
-              </div>
-              <h3 className="mt-4 text-sm font-semibold text-[#F4F4F8]">
-                API Rate Limiters, IoT &amp; Vaults
-              </h3>
-              <p className="mt-1.5 text-xs leading-5 text-[#A1A1B5]">
-                Model token buckets, thermal controllers, or protocol margin
-                registers, enforce custom assertions, and verify fixes across
-                environments.
-              </p>
-              <Link
-                href="/capsules/new?preset=rate-limiter"
-                className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-[#C4B5FD] hover:text-white"
-              >
-                Open Template
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </Card>
-          </Reveal>
-
-          <Reveal delayMs={225}>
-            <Card className="h-full p-5">
-              <div className="flex items-center justify-between">
-                <Gamepad2 className="h-5 w-5 text-[#A855F7]" />
-                <Badge tone="success">Reference Demo</Badge>
-              </div>
-              <h3 className="mt-4 text-sm font-semibold text-[#F4F4F8]">
-                Multiplayer Game State
-              </h3>
-              <p className="mt-1.5 text-xs leading-5 text-[#A1A1B5]">
-                Two client views start in sync until a duplicate delivery event
-                splits state—DSRN isolates the first divergent step and verifies
-                the patched build.
-              </p>
-              <Link
-                href="/replay?domain=game-state"
-                className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-[#C4B5FD] hover:text-white"
-              >
-                Run Game Demo
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </Card>
-          </Reveal>
+          <div className="flex shrink-0 flex-nowrap items-center gap-3">
+            <Link href="/capsules/new">
+              <Button size="lg">
+                Build Custom Scenario
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </Link>
+            <Link href="/verify">
+              <Button size="lg" variant="secondary">
+                Verify a Capsule
+              </Button>
+            </Link>
+          </div>
         </div>
-
-        {/* Drop-In Capture SDK & CI Regression CLI */}
-        <Reveal delayMs={90}>
-          <div className="mt-10 grid gap-5 lg:grid-cols-2">
-            <Card className="p-5">
-              <div className="flex items-center justify-between gap-2">
-                <div className="font-mono text-xs text-[#C4B5FD]">
-                  5-LINE CAPTURE SDK (`src/sdk/index.ts`)
-                </div>
-                <Badge tone="violet">TypeScript</Badge>
-              </div>
-              <pre className="mt-3 overflow-x-auto rounded-lg border border-[#1E1E2D] bg-[#0B0B0F] p-3.5 font-mono text-[11px] leading-5 text-[#D4D4E2]">{`const rec = createCapsuleRecorder({
-  domain: "billing-api", name: "Credit reserve",
-  initialState: { credits: 60 },
-  assertions: [{ id: "floor", field: "credits", op: "gte", value: 25 }],
-});
-rec.record({ type: "invoice.charged", mutations: [{ field: "credits", delta: -10 }], observed: { credits: 20 } });
-const { capsule } = await rec.finalize({ mode: "xlayer-live" });`}</pre>
-            </Card>
-
-            <Card className="p-5">
-              <div className="flex items-center justify-between gap-2">
-                <div className="font-mono text-xs text-[#6EE7B7]">
-                  REGRESSION &amp; VERIFICATION CLI (`npm run dsrn`)
-                </div>
-                <Badge tone="success">CI / CD Ready</Badge>
-              </div>
-              <pre className="mt-3 overflow-x-auto rounded-lg border border-[#1E1E2D] bg-[#0B0B0F] p-3.5 font-mono text-[11px] leading-5 text-[#D4D4E2]">{`# Verify SHA-256 fingerprint + X Layer DsrnRegistry record
-npm run dsrn -- verify  incident.capsule.json
-
-# Re-execute against live X Layer TapeOut CPU[41] #6
-npm run dsrn -- replay  incident.capsule.json --live
-
-# Level-3 Cross-Env Regression: Original vs Patched + emit linked fix
-npm run dsrn -- regress incident.capsule.json --write-fix fix.capsule.json`}</pre>
-            </Card>
-          </div>
-        </Reveal>
-
-        {/* Technical CTA */}
-        <Reveal delayMs={100}>
-          <div className="mt-12 rounded-2xl border border-[#26263A] bg-[#111118]/92 p-6 sm:flex sm:items-center sm:justify-between sm:p-8">
-            <div>
-              <div className="inline-flex items-center gap-2 font-mono text-xs text-[#C4B5FD]">
-                <Terminal className="h-3.5 w-3.5" />
-                <span>ZERO MOCKED BLOCKCHAIN CALLS</span>
-              </div>
-              <h3 className="mt-2 text-xl font-semibold text-[#F4F4F8]">
-                Watch a live software bug get caught on X Layer in under 10
-                seconds
-              </h3>
-              <p className="mt-1 text-sm text-[#A1A1B5]">
-                Every step is calculated live by TapeOut circuit `CPU[41] #6` on
-                X Layer and checked locally—no simulated or mocked results.
-              </p>
-            </div>
-            <div className="mt-5 flex flex-wrap gap-3 sm:mt-0">
-              <Link href="/replay">
-                <Button>Launch Replay Studio</Button>
-              </Link>
-              <Link href="/verify">
-                <Button variant="secondary">Verify a Capsule</Button>
-              </Link>
-            </div>
-          </div>
-        </Reveal>
       </section>
     </div>
   );

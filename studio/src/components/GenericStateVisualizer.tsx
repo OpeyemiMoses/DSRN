@@ -52,17 +52,17 @@ export function GenericStateVisualizer({
   );
 
   return (
-    <div className="space-y-4 rounded-xl border border-[#232334] bg-[#111118]/92 p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1E1E2D] pb-4">
+    <div className="space-y-4 rounded-xl border border-[#1E2832] bg-[#0D1217]/92 p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1B2530] pb-4">
         <div>
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#A1A1B5]">
-            <TapeOutMark size={14} className="text-[#C4B5FD]" />
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[#98A6B3]">
+            <TapeOutMark size={14} className="text-[#E6BA73]" />
             <span>
               Universal Custom Adapter · Domain{" "}
-              <span className="font-mono text-[#C4B5FD]">{domain}</span>
+              <span className="font-mono text-[#E6BA73]">{domain}</span>
             </span>
           </div>
-          <h3 className="mt-1 text-sm font-semibold text-[#F4F4F8]">
+          <h3 className="mt-1 text-sm font-semibold text-[#EEF2F5]">
             {scenarioName} — Step #{activeSnap.sequence} ({activeSnap.event.type})
           </h3>
         </div>
@@ -132,9 +132,9 @@ export function GenericStateVisualizer({
 
       <div className="grid gap-4 md:grid-cols-2">
         {/* Expected TapeOut Registers */}
-        <div className="rounded-xl border border-[#232334] bg-[#0D0D14] p-4">
+        <div className="rounded-xl border border-[#1E2832] bg-[#0A0F14] p-4">
           <div className="mb-3 flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#F4F4F8]">
+            <span className="text-xs font-semibold text-[#EEF2F5]">
               Expected State (X Layer TapeOut CPU[41] #6)
             </span>
             <Badge tone="reconstructed">Reconstructed</Badge>
@@ -146,13 +146,13 @@ export function GenericStateVisualizer({
               return (
                 <div key={field}>
                   <div className="flex justify-between font-mono text-xs">
-                    <span className="text-[#A1A1B5]">{field}</span>
+                    <span className="text-[#98A6B3]">{field}</span>
                     <span className="font-semibold text-[#6EE7B7]">{val}</span>
                   </div>
-                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#191926]">
+                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#16202A]">
                     <div
                       style={{ width: `${pct}%` }}
-                      className="h-full rounded-full bg-[#8B5CF6] transition-all duration-300"
+                      className="h-full rounded-full bg-[#D4A359] transition-all duration-300"
                     />
                   </div>
                 </div>
@@ -165,12 +165,12 @@ export function GenericStateVisualizer({
         <div
           className={`rounded-xl border p-4 transition-colors ${
             activeSnap.diverged
-              ? "border-[#EF4444]/55 bg-[#190F16]/90"
-              : "border-[#232334] bg-[#0D0D14]"
+              ? "border-[#F43F5E]/55 bg-[#190F16]/90"
+              : "border-[#1E2832] bg-[#0A0F14]"
           }`}
         >
           <div className="mb-3 flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#F4F4F8]">
+            <span className="text-xs font-semibold text-[#EEF2F5]">
               Observed State (Your Application)
             </span>
             <Badge tone={activeSnap.diverged ? "error" : "observed"}>
@@ -186,25 +186,25 @@ export function GenericStateVisualizer({
               return (
                 <div key={field}>
                   <div className="flex justify-between font-mono text-xs">
-                    <span className="text-[#A1A1B5]">{field}</span>
+                    <span className="text-[#98A6B3]">{field}</span>
                     <span
                       className={`font-semibold ${
-                        diff ? "text-[#FCA5A5]" : "text-[#F4F4F8]"
+                        diff ? "text-[#FCA5A5]" : "text-[#EEF2F5]"
                       }`}
                     >
                       {val}
                       {diff && (
-                        <span className="ml-1.5 text-[11px] text-[#EF4444]">
+                        <span className="ml-1.5 text-[11px] text-[#F43F5E]">
                           (expected {exp})
                         </span>
                       )}
                     </span>
                   </div>
-                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#191926]">
+                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#16202A]">
                     <div
                       style={{ width: `${pct}%` }}
                       className={`h-full rounded-full transition-all duration-300 ${
-                        diff ? "bg-[#EF4444]" : "bg-[#10B981]"
+                        diff ? "bg-[#F43F5E]" : "bg-[#10D996]"
                       }`}
                     />
                   </div>

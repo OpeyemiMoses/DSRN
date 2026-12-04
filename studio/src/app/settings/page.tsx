@@ -54,11 +54,11 @@ export default function SettingsPage() {
         items={[{ label: "Studio", href: "/studio" }, { label: "Settings" }]}
       />
 
-      <div className="border-b border-[#1E1E2D] pb-6">
-        <h1 className="text-2xl font-bold text-[#F4F4F8] sm:text-3xl">
+      <div className="border-b border-[#1B2530] pb-6">
+        <h1 className="text-2xl font-bold text-[#EEF2F5] sm:text-3xl">
           Network, Registry & Workspace Settings
         </h1>
-        <p className="mt-1 text-sm text-[#A1A1B5]">
+        <p className="mt-1 text-sm text-[#98A6B3]">
           View the live X Layer &amp; TapeOut contracts DSRN connects to,
           configure a custom registry address if needed, connect your wallet for
           publishing, or clear local session capsules.
@@ -69,9 +69,9 @@ export default function SettingsPage() {
         {/* X Layer & TapeOut Live Config */}
         <Card className="p-5">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[#F4F4F8]">
-              <XLayerMark size={14} className="text-[#F4F4F8]" />
-              <TapeOutMark size={15} className="text-[#C4B5FD]" />
+            <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[#EEF2F5]">
+              <XLayerMark size={14} className="text-[#EEF2F5]" />
+              <TapeOutMark size={15} className="text-[#E6BA73]" />
               X Layer Mainnet &amp; TapeOut Contracts
             </h2>
             <Button
@@ -87,34 +87,34 @@ export default function SettingsPage() {
 
           {status ? (
             <dl className="mt-4 space-y-2.5 font-mono text-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1D1D2C] pb-2">
-                <dt className="text-[#8E8EA3]">Chain ID / Live Block</dt>
-                <dd className="text-[#F4F4F8]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1B2530] pb-2">
+                <dt className="text-[#8594A2]">Chain ID / Live Block</dt>
+                <dd className="text-[#EEF2F5]">
                   {status.network.chainId} · #{status.network.blockNumber}
                 </dd>
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1D1D2C] pb-2">
-                <dt className="text-[#8E8EA3]">Processor Factory</dt>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1B2530] pb-2">
+                <dt className="text-[#8594A2]">Processor Factory</dt>
                 <dd className="flex items-center gap-2 text-[#D4D4E2] break-all">
                   <span>{status.network.processorFactory}</span>
                   <CopyButton value={status.network.processorFactory} label="" />
                 </dd>
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1D1D2C] pb-2">
-                <dt className="text-[#8E8EA3]">Circuit Beacon</dt>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1B2530] pb-2">
+                <dt className="text-[#8594A2]">Circuit Beacon</dt>
                 <dd className="flex items-center gap-2 text-[#D4D4E2] break-all">
                   <span>{status.network.circuitBeacon}</span>
                   <CopyButton value={status.network.circuitBeacon} label="" />
                 </dd>
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1D1D2C] pb-2">
-                <dt className="text-[#8E8EA3]">Circuit Implementation</dt>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1B2530] pb-2">
+                <dt className="text-[#8594A2]">Circuit Implementation</dt>
                 <dd className="text-[#D4D4E2] break-all">
                   {status.network.circuitImplementation}
                 </dd>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <dt className="text-[#8E8EA3]">Factory Seal Status</dt>
+                <dt className="text-[#8594A2]">Factory Seal Status</dt>
                 <dd>
                   <Badge tone={status.network.factoryIsSealed ? "success" : "warning"}>
                     {status.network.factoryIsSealed ? "Sealed" : "Not sealed (isSealed = false)"}
@@ -123,17 +123,17 @@ export default function SettingsPage() {
               </div>
             </dl>
           ) : (
-            <div className="mt-4 h-36 animate-pulse rounded-lg bg-[#161620]" />
+            <div className="mt-4 h-36 animate-pulse rounded-lg bg-[#131B22]" />
           )}
         </Card>
 
         {/* Custom Registry Address Override */}
         <Card className="p-5">
-          <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[#F4F4F8]">
-            <XLayerMark size={14} className="text-[#F4F4F8]" />
+          <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[#EEF2F5]">
+            <XLayerMark size={14} className="text-[#EEF2F5]" />
             X Layer DsrnRegistry Contract Address
           </h2>
-          <p className="mt-1 text-xs text-[#8E8EA3]">
+          <p className="mt-1 text-xs text-[#8594A2]">
             Automatically reads `NEXT_PUBLIC_DSRN_REGISTRY_ADDRESS` or
             `fixtures/xlayer-registry-deployment.json`. You can set a local
             override below after deploying `DsrnRegistry.sol`.
@@ -146,7 +146,7 @@ export default function SettingsPage() {
                 value={addrInput}
                 onChange={(e) => setAddrInput(e.target.value)}
                 placeholder="0x... (leave blank to use default config)"
-                className="h-9 flex-1 rounded-lg border border-[#232334] bg-[#0B0B0F] px-3 font-mono text-xs text-[#F4F4F8] placeholder:text-[#5A5A70] focus:border-[#8B5CF6] focus:outline-none"
+                className="h-9 flex-1 rounded-lg border border-[#1E2832] bg-[#070A0D] px-3 font-mono text-xs text-[#EEF2F5] placeholder:text-[#5A5A70] focus:border-[#D4A359] focus:outline-none"
               />
               <Button type="submit" size="sm">
                 {savedNotice ? (
@@ -160,9 +160,9 @@ export default function SettingsPage() {
               </Button>
             </div>
             {addrError && <p className="text-xs text-[#FCA5A5]">{addrError}</p>}
-            <div className="font-mono text-xs text-[#8E8EA3]">
+            <div className="font-mono text-xs text-[#8594A2]">
               Active Registry:{" "}
-              <span className="text-[#C4B5FD]">
+              <span className="text-[#E6BA73]">
                 {effectiveRegistryAddress ?? "Not deployed / not configured"}
               </span>
             </div>
@@ -171,10 +171,10 @@ export default function SettingsPage() {
 
         {/* Browser Wallet Connection */}
         <Card className="p-5">
-          <h2 className="text-sm font-semibold text-[#F4F4F8]">
+          <h2 className="text-sm font-semibold text-[#EEF2F5]">
             Browser Wallet (Signing X Layer Publications)
           </h2>
-          <p className="mt-1 text-xs text-[#8E8EA3]">
+          <p className="mt-1 text-xs text-[#8594A2]">
             Running TapeOut circuit evaluations and checking Capsule v1 files
             requires no transaction. Connect OKX Wallet or MetaMask on Chain ID
             196 to sign transactions and anchor capsule proofs on X Layer.
@@ -214,7 +214,7 @@ export default function SettingsPage() {
                   Connect Browser Wallet
                 </Button>
                 {!walletAvailable && (
-                  <span className="text-xs text-[#8E8EA3]">
+                  <span className="text-xs text-[#8594A2]">
                     No injected EIP-1193 wallet detected in this browser.
                   </span>
                 )}
@@ -227,10 +227,10 @@ export default function SettingsPage() {
         <Card className="p-5">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div>
-              <h2 className="text-sm font-semibold text-[#F4F4F8]">
+              <h2 className="text-sm font-semibold text-[#EEF2F5]">
                 Local Workspace Storage
               </h2>
-              <p className="mt-0.5 text-xs text-[#8E8EA3]">
+              <p className="mt-0.5 text-xs text-[#8594A2]">
                 Currently storing {capsules.length} Replay Capsule(s) in browser
                 `localStorage`. No database or auth account is used.
               </p>

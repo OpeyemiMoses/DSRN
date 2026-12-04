@@ -122,12 +122,12 @@ export default function DocsPage() {
         items={[{ label: "Home", href: "/" }, { label: "Documentation" }]}
       />
 
-      <div className="border-b border-[#1E1E2D] pb-6">
+      <div className="border-b border-[#1B2530] pb-6">
         <Badge tone="violet">Guide & Technical Reference</Badge>
-        <h1 className="mt-2 text-2xl font-bold text-[#F4F4F8] sm:text-3xl">
+        <h1 className="mt-2 text-2xl font-bold text-[#EEF2F5] sm:text-3xl">
           How DSRN Works
         </h1>
-        <p className="mt-1 text-sm text-[#A1A1B5]">
+        <p className="mt-1 text-sm text-[#98A6B3]">
           Product overview paired with the full technical specification,
           verified X Layer addresses, smart contract interface, and TypeScript
           SDK.
@@ -152,7 +152,7 @@ export default function DocsPage() {
       <div className="mt-6 space-y-5">
         {section === "overview" && (
           <Card className="p-6 space-y-4">
-            <h2 className="text-lg font-semibold text-[#F4F4F8]">
+            <h2 className="text-lg font-semibold text-[#EEF2F5]">
               Why DSRN Exists
             </h2>
             <p className="text-sm leading-7 text-[#C4C4D4]">
@@ -169,30 +169,30 @@ export default function DocsPage() {
               diverged, and saves a tamper-proof fingerprint onchain.
             </p>
             <div className="grid gap-3 pt-2 sm:grid-cols-3 text-xs">
-              <div className="rounded-lg border border-[#1E1E2D] bg-[#0B0B0F] p-3.5">
-                <div className="font-semibold text-[#F4F4F8]">
+              <div className="rounded-lg border border-[#1B2530] bg-[#070A0D] p-3.5">
+                <div className="font-semibold text-[#EEF2F5]">
                   Replay Engine, SDK &amp; CLI
                 </div>
-                <p className="mt-1 text-[#8E8EA3]">
+                <p className="mt-1 text-[#8594A2]">
                   Domain-neutral core (`src/core/`), universal Capture SDK
                   (`src/sdk/`), assertions, Level-3 cross-env regression CLI
                   (`src/cli/`), and reference demos.
                 </p>
               </div>
-              <div className="rounded-lg border border-[#1E1E2D] bg-[#0B0B0F] p-3.5">
-                <div className="font-semibold text-[#F4F4F8]">
+              <div className="rounded-lg border border-[#1B2530] bg-[#070A0D] p-3.5">
+                <div className="font-semibold text-[#EEF2F5]">
                   TapeOut Reference Model
                 </div>
-                <p className="mt-1 text-[#8E8EA3]">
+                <p className="mt-1 text-[#8594A2]">
                   Live X Layer `CPU[41] #6` (72-gate pure-NAND 8-bit full adder)
                   verified bit-for-bit against TAP-02 local evaluation.
                 </p>
               </div>
-              <div className="rounded-lg border border-[#1E1E2D] bg-[#0B0B0F] p-3.5">
-                <div className="font-semibold text-[#F4F4F8]">
+              <div className="rounded-lg border border-[#1B2530] bg-[#070A0D] p-3.5">
+                <div className="font-semibold text-[#EEF2F5]">
                   X Layer Provenance
                 </div>
-                <p className="mt-1 text-[#8E8EA3]">
+                <p className="mt-1 text-[#8594A2]">
                   `DsrnRegistry.sol` records capsule ID, SHA-256 manifest hash,
                   TapeOut reference, and parent lineage; payloads stay offchain.
                 </p>
@@ -212,12 +212,12 @@ export default function DocsPage() {
         {section === "capsule" && (
           <Card className="p-6 space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-lg font-semibold text-[#F4F4F8]">
+              <h2 className="text-lg font-semibold text-[#EEF2F5]">
                 Replay Capsule v1 (`dsrn-canonical-json-v1`)
               </h2>
               <CopyButton value={CAPSULE_SHAPE_SNIPPET} label="Copy JSON" />
             </div>
-            <p className="text-sm leading-6 text-[#A1A1B5]">
+            <p className="text-sm leading-6 text-[#98A6B3]">
               Before hashing, `integrity.manifest_hash` is stripped and the
               remaining JSON object is recursively sorted by UTF-16 object keys
               with zero extraneous whitespace, NFC-normalized strings, and
@@ -225,10 +225,10 @@ export default function DocsPage() {
               is stored as a 32-byte lowercase hex string (`0x...`) compatible
               with Solidity `bytes32`.
             </p>
-            <pre className="overflow-x-auto rounded-lg border border-[#1E1E2D] bg-[#0B0B0F] p-4 font-mono text-xs text-[#D4D4E2]">
+            <pre className="overflow-x-auto rounded-lg border border-[#1B2530] bg-[#070A0D] p-4 font-mono text-xs text-[#D4D4E2]">
               {CAPSULE_SHAPE_SNIPPET}
             </pre>
-            <p className="text-xs text-[#8E8EA3]">
+            <p className="text-xs text-[#8594A2]">
               Privacy & storage rule: never place secrets, credentials, private
               user data, or raw application state on X Layer.
             </p>
@@ -238,19 +238,19 @@ export default function DocsPage() {
         {section === "tapeout" && (
           <div className="space-y-6">
           <Card className="p-6 space-y-4">
-            <h2 className="inline-flex items-center gap-2 text-lg font-semibold text-[#F4F4F8]">
-              <TapeOutMark size={18} className="text-[#C4B5FD]" />
+            <h2 className="inline-flex items-center gap-2 text-lg font-semibold text-[#EEF2F5]">
+              <TapeOutMark size={18} className="text-[#E6BA73]" />
               Verified X Layer TapeOut Deployment (Chain ID 196)
             </h2>
             <div className="overflow-x-auto">
               <table className="w-full text-left font-mono text-xs">
                 <thead>
-                  <tr className="border-b border-[#232334] text-[#8E8EA3]">
+                  <tr className="border-b border-[#1E2832] text-[#8594A2]">
                     <th className="pb-2 pr-4">Component</th>
                     <th className="pb-2">Verified X Layer Address / Value</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1D1D2C] text-[#D4D4E2]">
+                <tbody className="divide-y divide-[#1B2530] text-[#D4D4E2]">
                   <tr>
                     <td className="py-2.5 pr-4">Processor Factory</td>
                     <td className="py-2.5">
@@ -271,7 +271,7 @@ export default function DocsPage() {
                   </tr>
                   <tr>
                     <td className="py-2.5 pr-4">Primary Reference Circuit</td>
-                    <td className="py-2.5 text-[#C4B5FD]">
+                    <td className="py-2.5 text-[#E6BA73]">
                       CPU[41] 0xEAB9f1FBa310DBFD80Cd2090679C80f155257f88 · #6
                       (72 NAND, 8-bit adder with carry-in)
                     </td>
@@ -315,13 +315,13 @@ export default function DocsPage() {
         {section === "registry" && (
           <Card className="p-6 space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="inline-flex items-center gap-2 text-lg font-semibold text-[#F4F4F8]">
-                <XLayerMark size={15} className="text-[#F4F4F8]" />
+              <h2 className="inline-flex items-center gap-2 text-lg font-semibold text-[#EEF2F5]">
+                <XLayerMark size={15} className="text-[#EEF2F5]" />
                 DsrnRegistry.sol Interface
               </h2>
               <CopyButton value={REGISTRY_ABI_SNIPPET} label="Copy Solidity" />
             </div>
-            <p className="text-sm leading-6 text-[#A1A1B5]">
+            <p className="text-sm leading-6 text-[#98A6B3]">
               `contracts/src/DsrnRegistry.sol` enforces duplicate-ID protection,
               parent lineage existence checks, non-zero hash/processor/circuit
               guards, and append-only enumeration (`capsuleCount` /
@@ -329,7 +329,7 @@ export default function DocsPage() {
               independent verifiers check canonical payload integrity and
               TapeOut evaluation.
             </p>
-            <pre className="overflow-x-auto rounded-lg border border-[#1E1E2D] bg-[#0B0B0F] p-4 font-mono text-xs text-[#D4D4E2]">
+            <pre className="overflow-x-auto rounded-lg border border-[#1B2530] bg-[#070A0D] p-4 font-mono text-xs text-[#D4D4E2]">
               {REGISTRY_ABI_SNIPPET}
             </pre>
           </Card>
@@ -339,35 +339,35 @@ export default function DocsPage() {
           <div className="space-y-5">
             <Card className="p-6 space-y-4">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-lg font-semibold text-[#F4F4F8]">
+                <h2 className="text-lg font-semibold text-[#EEF2F5]">
                   Universal Capture SDK &amp; Cross-Environment Comparison
                 </h2>
                 <CopyButton value={SDK_REPLAY_SNIPPET} label="Copy TS" />
               </div>
-              <p className="text-sm leading-6 text-[#A1A1B5]">
+              <p className="text-sm leading-6 text-[#98A6B3]">
                 Drop `createCapsuleRecorder` into any TypeScript/Node.js service
                 to record initial state, ordered events, observed outputs, and
                 declarative assertions—or implement `ScenarioAdapter&lt;TState,
                 TPayload&gt;` in `src/core/types.ts` for custom domains.
               </p>
-              <pre className="overflow-x-auto rounded-lg border border-[#1E1E2D] bg-[#0B0B0F] p-4 font-mono text-xs text-[#D4D4E2]">
+              <pre className="overflow-x-auto rounded-lg border border-[#1B2530] bg-[#070A0D] p-4 font-mono text-xs text-[#D4D4E2]">
                 {SDK_REPLAY_SNIPPET}
               </pre>
             </Card>
 
             <Card className="p-6 space-y-4">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-lg font-semibold text-[#F4F4F8]">
+                <h2 className="text-lg font-semibold text-[#EEF2F5]">
                   Regression &amp; Verification CLI (`npm run dsrn`)
                 </h2>
                 <CopyButton value={CLI_SNIPPET} label="Copy CLI" />
               </div>
-              <p className="text-sm leading-6 text-[#A1A1B5]">
+              <p className="text-sm leading-6 text-[#98A6B3]">
                 Turn any `.capsule.json` bug report into a reusable CI/CD
                 regression gate with non-zero exit codes on hash tampering,
                 unexpected divergence, or failed assertions.
               </p>
-              <pre className="overflow-x-auto rounded-lg border border-[#1E1E2D] bg-[#0B0B0F] p-4 font-mono text-xs text-[#D4D4E2]">
+              <pre className="overflow-x-auto rounded-lg border border-[#1B2530] bg-[#070A0D] p-4 font-mono text-xs text-[#D4D4E2]">
                 {CLI_SNIPPET}
               </pre>
             </Card>
@@ -376,13 +376,13 @@ export default function DocsPage() {
 
         {section === "reproducibility" && (
           <Card className="p-6 space-y-4">
-            <h2 className="text-lg font-semibold text-[#F4F4F8]">
+            <h2 className="text-lg font-semibold text-[#EEF2F5]">
               Reproducibility Levels & Provenance Rules
             </h2>
             <div className="grid gap-3 md:grid-cols-3 text-xs">
-              <div className="rounded-lg border border-[#232334] bg-[#0B0B0F] p-4">
+              <div className="rounded-lg border border-[#1E2832] bg-[#070A0D] p-4">
                 <Badge tone="success">1. exact</Badge>
-                <p className="mt-2 text-[#A1A1B5]">
+                <p className="mt-2 text-[#98A6B3]">
                   Only permitted when every required state, input, dependency,
                   and environmental condition is directly observed with zero
                   reconstructed fields or assumptions. Schema validation rejects
@@ -397,7 +397,7 @@ export default function DocsPage() {
                   fields and environmental assumptions.
                 </p>
               </div>
-              <div className="rounded-lg border border-[#8B5CF6]/35 bg-[#8B5CF6]/[0.06] p-4">
+              <div className="rounded-lg border border-[#D4A359]/35 bg-[#D4A359]/[0.06] p-4">
                 <Badge tone="violet">3. cross-environment (Implemented)</Badge>
                 <p className="mt-2 text-[#D4D4E2]">
                   Replays the same Replay Capsule across two builds (e.g.

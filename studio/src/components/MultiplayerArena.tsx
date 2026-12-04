@@ -63,19 +63,19 @@ function ArenaViewport({
     <div
       className={`rounded-xl border p-4 transition-colors ${
         anyDiff
-          ? "border-[#EF4444]/55 bg-[#190F16]/90"
-          : "border-[#232334] bg-[#0D0D14]"
+          ? "border-[#F43F5E]/55 bg-[#190F16]/90"
+          : "border-[#1E2832] bg-[#0A0F14]"
       }`}
     >
       <div className="mb-3 flex items-center justify-between gap-2">
-        <div className="text-xs font-semibold text-[#F4F4F8]">{title}</div>
+        <div className="text-xs font-semibold text-[#EEF2F5]">{title}</div>
         <Badge tone={anyDiff ? "error" : "success"}>
           {anyDiff ? "Out of Sync" : "Synced"}
         </Badge>
       </div>
 
       {/* 2D Coordinate Arena SVG */}
-      <div className="overflow-hidden rounded-lg border border-[#1E1E2D] bg-[#09090F]">
+      <div className="overflow-hidden rounded-lg border border-[#1B2530] bg-[#070A0D]">
         <svg
           viewBox="0 0 240 240"
           className="h-52 w-full"
@@ -83,7 +83,7 @@ function ArenaViewport({
           aria-label={`${title} 2D coordinate simulation`}
         >
           {/* Grid lines */}
-          <g stroke="#1C1C2B" strokeWidth="1">
+          <g stroke="#1B2530" strokeWidth="1">
             {[0, 4, 8, 12, 16, 20, 24].map((tick) => {
               const p = toSvg(tick);
               return (
@@ -117,7 +117,7 @@ function ArenaViewport({
             <polyline
               points={refPoints}
               fill="none"
-              stroke="#8B5CF6"
+              stroke="#D4A359"
               strokeWidth="1.8"
               strokeDasharray="4 3"
               strokeOpacity="0.7"
@@ -129,7 +129,7 @@ function ArenaViewport({
             <polyline
               points={cliPoints}
               fill="none"
-              stroke={anyDiff ? "#EF4444" : accentColor}
+              stroke={anyDiff ? "#F43F5E" : accentColor}
               strokeWidth="2.2"
               strokeOpacity="0.9"
             />
@@ -142,7 +142,7 @@ function ArenaViewport({
               y1={refY}
               x2={cliX}
               y2={cliY}
-              stroke="#EF4444"
+              stroke="#F43F5E"
               strokeWidth="1.5"
               strokeDasharray="2 2"
             />
@@ -154,13 +154,13 @@ function ArenaViewport({
               cx={refX}
               cy={refY}
               r="9"
-              fill="#8B5CF6"
+              fill="#D4A359"
               fillOpacity="0.18"
-              stroke="#A855F7"
+              stroke="#D4A359"
               strokeWidth="1.4"
               strokeDasharray="2 2"
             />
-            <circle cx={refX} cy={refY} r="2.5" fill="#DDD6FE" />
+            <circle cx={refX} cy={refY} r="2.5" fill="#F2D196" />
           </g>
 
           {/* Client Live Avatar */}
@@ -169,7 +169,7 @@ function ArenaViewport({
               cx={cliX}
               cy={cliY}
               r="6.5"
-              fill={anyDiff ? "#EF4444" : accentColor}
+              fill={anyDiff ? "#F43F5E" : accentColor}
               stroke="#FFFFFF"
               strokeWidth="1.5"
             />
@@ -201,11 +201,11 @@ function ArenaViewport({
               key={label}
               className={`rounded-lg border px-2.5 py-2 ${
                 mismatch
-                  ? "border-[#EF4444]/60 bg-[#EF4444]/15 text-[#FECACA]"
-                  : "border-[#1E1E2D] bg-[#12121B] text-[#E2E2EE]"
+                  ? "border-[#F43F5E]/60 bg-[#F43F5E]/15 text-[#FECACA]"
+                  : "border-[#1B2530] bg-[#12121B] text-[#E2E2EE]"
               }`}
             >
-              <div className="text-[10px] uppercase text-[#8E8EA3]">{label}</div>
+              <div className="text-[10px] uppercase text-[#8594A2]">{label}</div>
               <div className="mt-0.5 text-sm font-semibold">
                 {val}
                 {mismatch && (
@@ -281,17 +281,17 @@ export function MultiplayerArena({
   ];
 
   return (
-    <div className="space-y-4 rounded-xl border border-[#232334] bg-[#111118]/92 p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1E1E2D] pb-4">
+    <div className="space-y-4 rounded-xl border border-[#1E2832] bg-[#0D1217]/92 p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1B2530] pb-4">
         <div>
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#A1A1B5]">
-            <TapeOutMark size={14} className="text-[#C4B5FD]" />
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[#98A6B3]">
+            <TapeOutMark size={14} className="text-[#E6BA73]" />
             <span>
               Dashed violet ring = TapeOut Authoritative Reference · Solid dot =
               Observed Client
             </span>
           </div>
-          <h3 className="mt-1 text-sm font-semibold text-[#F4F4F8]">
+          <h3 className="mt-1 text-sm font-semibold text-[#EEF2F5]">
             Live 2D Simulation — Step #{activeSnap.sequence} (
             {activeSnap.event.type})
           </h3>
@@ -368,7 +368,7 @@ export function MultiplayerArena({
           referenceView={activeSnap.expectedState.authoritative}
           clientTrail={aTrail}
           referenceTrail={refTrail}
-          accentColor="#10B981"
+          accentColor="#10D996"
         />
         <ArenaViewport
           title="Player B View (clientB)"

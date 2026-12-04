@@ -33,13 +33,13 @@ export function TopNav() {
   const isLanding = pathname === "/";
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#1D1D2B] bg-[#0B0B0F]/92 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-[#1B242E] bg-[#070A0D]/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
         {/* Left: DSRN Brand Logo */}
         <div className="shrink-0">
           <Link
             href="/"
-            className="inline-flex rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6]"
+            className="inline-flex rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A359]"
           >
             <BrandLogo size="sm" />
           </Link>
@@ -59,8 +59,8 @@ export function TopNav() {
                 href={item.href}
                 className={`whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition-colors xl:px-3.5 ${
                   active
-                    ? "bg-[#171724] text-[#F4F4F8]"
-                    : "text-[#9A9AB0] hover:text-[#F4F4F8]"
+                    ? "bg-[#131B22] text-[#EEF2F5]"
+                    : "text-[#8A98A6] hover:text-[#EEF2F5]"
                 }`}
               >
                 {item.label}
@@ -71,22 +71,22 @@ export function TopNav() {
 
         {/* Right: Unboxed X Layer indicator + Wallet / Launch Studio + Settings */}
         <div className="hidden shrink-0 items-center gap-4 whitespace-nowrap lg:flex">
-          <div className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap font-mono text-xs text-[#D4D4E2]">
+          <div className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap font-mono text-xs text-[#C9D3DC]">
             <XLayerMark
               size={14}
               className={`shrink-0 ${
                 status
-                  ? "text-[#F4F4F8]"
+                  ? "text-[#EEF2F5]"
                   : statusLoading
                     ? "text-[#F59E0B]"
-                    : "text-[#EF4444]"
+                    : "text-[#F43F5E]"
               }`}
             />
-            <span className="font-medium text-[#E8E8F2]">X Layer 196</span>
+            <span className="font-medium text-[#EEF2F5]">X Layer 196</span>
             {status?.network.blockNumber && (
               <span className="hidden items-center gap-1.5 xl:inline-flex">
-                <span className="text-[#44445C]">·</span>
-                <span className="text-[#10B981]">
+                <span className="text-[#3C4C5C]">·</span>
+                <span className="text-[#10D996]">
                   #{status.network.blockNumber}
                 </span>
               </span>
@@ -94,7 +94,7 @@ export function TopNav() {
           </div>
 
           <span
-            className="h-4 w-px shrink-0 bg-[#232334]"
+            className="h-4 w-px shrink-0 bg-[#1E2832]"
             aria-hidden="true"
           />
 
@@ -114,8 +114,8 @@ export function TopNav() {
                     Switch to 196
                   </Button>
                 ) : (
-                  <div className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap font-mono text-xs text-[#DDD6FE]">
-                    <Wallet className="h-3.5 w-3.5 shrink-0 text-[#A855F7]" />
+                  <div className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap font-mono text-xs text-[#E6BA73]">
+                    <Wallet className="h-3.5 w-3.5 shrink-0 text-[#D4A359]" />
                     {truncateHex(walletAddress, 6, 4)}
                   </div>
                 )
@@ -135,8 +135,8 @@ export function TopNav() {
                 aria-label="Settings"
                 className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors ${
                   pathname === "/settings"
-                    ? "bg-[#1A1A28] text-white"
-                    : "text-[#9A9AB0] hover:bg-[#151520] hover:text-white"
+                    ? "bg-[#131B22] text-[#E6BA73]"
+                    : "text-[#8A98A6] hover:bg-[#131B22] hover:text-[#EEF2F5]"
                 }`}
               >
                 <Settings className="h-4 w-4" />
@@ -151,7 +151,7 @@ export function TopNav() {
           aria-label={mobileOpen ? "Close menu" : "Open menu"}
           aria-expanded={mobileOpen}
           onClick={() => setMobileOpen((v) => !v)}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#232334] bg-[#111118] text-[#E2E2EE] lg:hidden cursor-pointer"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#1E2832] bg-[#0D1217] text-[#E2E2EE] lg:hidden cursor-pointer"
         >
           {mobileOpen ? (
             <X className="h-4 w-4" />
@@ -162,14 +162,14 @@ export function TopNav() {
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-[#1E1E2D] bg-[#0E0E15] px-4 py-4 lg:hidden">
+        <div className="border-t border-[#1B2530] bg-[#0A0F14] px-4 py-4 lg:hidden">
           <div className="mb-3 flex items-center justify-between border-b border-[#1D1D2B] pb-3 font-mono text-xs text-[#D4D4E2]">
             <span className="inline-flex items-center gap-2 whitespace-nowrap">
-              <XLayerMark size={14} className="text-[#F4F4F8]" />
+              <XLayerMark size={14} className="text-[#EEF2F5]" />
               X Layer 196
             </span>
             {status?.network.blockNumber && (
-              <span className="text-[#10B981]">
+              <span className="text-[#10D996]">
                 #{status.network.blockNumber}
               </span>
             )}
@@ -188,7 +188,7 @@ export function TopNav() {
                   className={`rounded-lg px-3 py-2.5 text-sm font-medium ${
                     active
                       ? "bg-[#1A1A28] text-white"
-                      : "text-[#A1A1B5] hover:bg-[#14141F] hover:text-white"
+                      : "text-[#98A6B3] hover:bg-[#14141F] hover:text-white"
                   }`}
                 >
                   {item.label}
@@ -201,16 +201,16 @@ export function TopNav() {
               className={`rounded-lg px-3 py-2.5 text-sm font-medium ${
                 pathname === "/settings"
                   ? "bg-[#1A1A28] text-white"
-                  : "text-[#A1A1B5] hover:bg-[#14141F] hover:text-white"
+                  : "text-[#98A6B3] hover:bg-[#14141F] hover:text-white"
               }`}
             >
               Settings
             </Link>
           </nav>
 
-          <div className="mt-3 border-t border-[#1E1E2D] pt-3">
+          <div className="mt-3 border-t border-[#1B2530] pt-3">
             {walletAddress ? (
-              <div className="flex items-center justify-between font-mono text-xs text-[#DDD6FE]">
+              <div className="flex items-center justify-between font-mono text-xs text-[#F2D196]">
                 <span>{truncateHex(walletAddress, 8, 6)}</span>
                 {walletChainId !== 196 && (
                   <Button

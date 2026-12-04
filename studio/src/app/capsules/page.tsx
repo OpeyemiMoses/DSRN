@@ -58,10 +58,10 @@ export default function CapsulesListPage() {
 
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <h1 className="text-2xl font-bold text-[#F4F4F8] sm:text-3xl">
+          <h1 className="text-2xl font-bold text-[#EEF2F5] sm:text-3xl">
             Replay Capsules
           </h1>
-          <p className="mt-1 text-sm text-[#A1A1B5]">
+          <p className="mt-1 text-sm text-[#98A6B3]">
             Browse, export, replay, and verify the portable Replay Capsules
             saved in this browser session.
           </p>
@@ -103,13 +103,13 @@ export default function CapsulesListPage() {
         />
 
         <div className="relative w-full sm:w-72">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6F6F85]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#647482]" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search ID, hash, or schema..."
-            className="h-9 w-full rounded-lg border border-[#232334] bg-[#111118] pl-9 pr-3 text-sm text-[#F4F4F8] placeholder:text-[#6F6F85] focus:border-[#8B5CF6] focus:outline-none"
+            className="h-9 w-full rounded-lg border border-[#1E2832] bg-[#0D1217] pl-9 pr-3 text-sm text-[#EEF2F5] placeholder:text-[#647482] focus:border-[#D4A359] focus:outline-none"
           />
         </div>
       </div>
@@ -159,7 +159,7 @@ export default function CapsulesListPage() {
                       <div className="flex flex-wrap items-center gap-2">
                         <Link
                           href={`/capsules/${encodeURIComponent(c.capsule_id)}`}
-                          className="truncate font-mono text-sm font-semibold text-[#F4F4F8] hover:text-[#C4B5FD]"
+                          className="truncate font-mono text-sm font-semibold text-[#EEF2F5] hover:text-[#E6BA73]"
                         >
                           {c.capsule_id}
                         </Link>
@@ -177,14 +177,14 @@ export default function CapsulesListPage() {
                         )}
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-[#8E8EA3]">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-[#8594A2]">
                         <span>schema: {c.scenario.schema}</span>
                         <span>events: {c.events.length}</span>
                         <span>
                           manifest: {truncateHex(c.integrity.manifest_hash, 12, 8)}
                         </span>
                         <span className="inline-flex items-center gap-1">
-                          <TapeOutMark size={12} className="text-[#C4B5FD]" />
+                          <TapeOutMark size={12} className="text-[#E6BA73]" />
                           CPU[41] #{c.reference_model.circuit_id}
                         </span>
                       </div>
@@ -224,7 +224,7 @@ export default function CapsulesListPage() {
                         aria-label="Delete capsule from local session"
                         onClick={() => removeCapsule(c.capsule_id)}
                       >
-                        <Trash2 className="h-3.5 w-3.5 text-[#EF4444]" />
+                        <Trash2 className="h-3.5 w-3.5 text-[#F43F5E]" />
                       </Button>
                     </div>
                   </div>

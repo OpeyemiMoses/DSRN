@@ -15,9 +15,9 @@ type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 type ButtonSize = "sm" | "md" | "lg";
 
 /**
- * Primary buttons start crisp white with dark obsidian ink and sweep
- * left-to-right into electric violet (#8B5CF6) on hover.
- * Secondary and ghost buttons use transparent backgrounds (no heavy fill boxes).
+ * Primary buttons start crisp Silkscreen White with obsidian ink and sweep
+ * left-to-right into ENIG Copper Gold (#D4A359) on hover.
+ * Secondary and ghost buttons remain transparent with hairline borders.
  */
 export function Button({
   variant = "primary",
@@ -33,17 +33,17 @@ export function Button({
   loading?: boolean;
 }) {
   const base =
-    "group relative inline-flex shrink-0 items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-lg font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6] disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer";
+    "group relative inline-flex shrink-0 items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-lg font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A359] disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer";
 
   const variants: Record<ButtonVariant, string> = {
     primary:
-      "bg-[#F4F4F8] text-[#0B0B0F] border border-[#F4F4F8] hover:border-[#8B5CF6] hover:text-white",
+      "bg-[#EEF2F5] text-[#070A0D] border border-[#EEF2F5] hover:border-[#D4A359] hover:text-[#070A0D]",
     secondary:
-      "bg-transparent text-[#E4E4F0] border border-[#2D2D44] hover:border-[#8B5CF6]/70 hover:text-white",
+      "bg-transparent text-[#DDE4EB] border border-[#263340] hover:border-[#D4A359]/75 hover:text-[#EEF2F5]",
     ghost:
-      "bg-transparent text-[#A1A1B5] border border-transparent hover:text-[#F4F4F8]",
+      "bg-transparent text-[#98A6B3] border border-transparent hover:text-[#EEF2F5]",
     danger:
-      "bg-transparent text-[#FCA5A5] border border-[#EF4444]/45 hover:bg-[#EF4444]/15 hover:text-white",
+      "bg-transparent text-[#FDA4AF] border border-[#F43F5E]/45 hover:bg-[#F43F5E]/15 hover:text-white",
   };
 
   const sizes: Record<ButtonSize, string> = {
@@ -61,7 +61,7 @@ export function Button({
       {variant === "primary" && (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 origin-left scale-x-0 bg-[#8B5CF6] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100 group-disabled:scale-x-0"
+          className="pointer-events-none absolute inset-0 origin-left scale-x-0 bg-[#D4A359] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100 group-disabled:scale-x-0"
         />
       )}
       <span className="relative z-10 inline-flex items-center gap-2">
@@ -75,6 +75,7 @@ export function Button({
 export type BadgeTone =
   | "neutral"
   | "violet"
+  | "copper"
   | "success"
   | "warning"
   | "error"
@@ -92,14 +93,15 @@ export function Badge({
   children: React.ReactNode;
 }) {
   const styles: Record<BadgeTone, string> = {
-    neutral: "bg-[#1A1A26] text-[#C4C4D4] border-[#2C2C40]",
-    violet: "bg-[#8B5CF6]/15 text-[#C4B5FD] border-[#8B5CF6]/35",
-    success: "bg-[#10B981]/15 text-[#6EE7B7] border-[#10B981]/35",
-    warning: "bg-[#F59E0B]/15 text-[#FCD34D] border-[#F59E0B]/35",
-    error: "bg-[#EF4444]/15 text-[#FCA5A5] border-[#EF4444]/35",
-    observed: "bg-[#10B981]/12 text-[#6EE7B7] border-[#10B981]/30",
-    reconstructed: "bg-[#F59E0B]/12 text-[#FCD34D] border-[#F59E0B]/30",
-    assumed: "bg-[#38BDF8]/12 text-[#7DD3FC] border-[#38BDF8]/30",
+    neutral: "bg-[#131B22] text-[#B8C4CF] border-[#25323E]",
+    violet: "bg-[#D4A359]/12 text-[#E6BA73] border-[#D4A359]/35",
+    copper: "bg-[#D4A359]/12 text-[#E6BA73] border-[#D4A359]/35",
+    success: "bg-[#10D996]/12 text-[#5EEAD4] border-[#10D996]/35",
+    warning: "bg-[#F59E0B]/12 text-[#FCD34D] border-[#F59E0B]/35",
+    error: "bg-[#F43F5E]/12 text-[#FDA4AF] border-[#F43F5E]/35",
+    observed: "bg-[#10D996]/10 text-[#5EEAD4] border-[#10D996]/30",
+    reconstructed: "bg-[#F59E0B]/10 text-[#FCD34D] border-[#F59E0B]/30",
+    assumed: "bg-[#22D3EE]/10 text-[#67E8F9] border-[#22D3EE]/30",
   };
 
   return (
@@ -120,7 +122,7 @@ export function Card({
 }) {
   return (
     <div
-      className={`rounded-xl border border-[#232334] bg-[#111118]/92 backdrop-blur-[2px] transition-colors duration-200 hover:border-[#32324B] ${className}`}
+      className={`rounded-xl border border-[#1E2832] bg-[#0D1217]/92 backdrop-blur-[2px] transition-colors duration-200 hover:border-[#2C3B4A] ${className}`}
     >
       {children}
     </div>
@@ -141,7 +143,7 @@ export function Tabs<T extends string>({
   return (
     <div
       role="tablist"
-      className={`flex items-center gap-1 overflow-x-auto border-b border-[#232334] ${className}`}
+      className={`flex items-center gap-1 overflow-x-auto border-b border-[#1E2832] ${className}`}
     >
       {items.map((item) => {
         const active = item.id === value;
@@ -154,8 +156,8 @@ export function Tabs<T extends string>({
             onClick={() => onChange(item.id)}
             className={`relative whitespace-nowrap px-3.5 py-2.5 text-sm font-medium transition-colors cursor-pointer ${
               active
-                ? "text-[#F4F4F8]"
-                : "text-[#A1A1B5] hover:text-[#E2E2EE]"
+                ? "text-[#EEF2F5]"
+                : "text-[#8A98A6] hover:text-[#DDE4EB]"
             }`}
           >
             <span className="inline-flex items-center gap-2">
@@ -164,8 +166,8 @@ export function Tabs<T extends string>({
                 <span
                   className={`rounded px-1.5 py-0.5 font-mono text-[11px] ${
                     active
-                      ? "bg-[#8B5CF6]/20 text-[#C4B5FD]"
-                      : "bg-[#1A1A24] text-[#8E8EA3]"
+                      ? "bg-[#D4A359]/18 text-[#E6BA73]"
+                      : "bg-[#131B22] text-[#7D8C9A]"
                   }`}
                 >
                   {item.count}
@@ -173,7 +175,7 @@ export function Tabs<T extends string>({
               )}
             </span>
             {active && (
-              <span className="absolute inset-x-0 bottom-0 h-0.5 bg-[#8B5CF6]" />
+              <span className="absolute inset-x-0 bottom-0 h-0.5 bg-[#D4A359]" />
             )}
           </button>
         );
@@ -190,7 +192,7 @@ export function Breadcrumbs({
   return (
     <nav
       aria-label="Breadcrumb"
-      className="mb-4 flex items-center gap-1.5 text-xs text-[#8E8EA3]"
+      className="mb-4 flex items-center gap-1.5 text-xs text-[#8594A2]"
     >
       {items.map((item, idx) => (
         <React.Fragment key={`${item.label}-${idx}`}>
@@ -198,7 +200,7 @@ export function Breadcrumbs({
           {item.href ? (
             <Link
               href={item.href}
-              className="transition-colors hover:text-[#F4F4F8]"
+              className="transition-colors hover:text-[#EEF2F5]"
             >
               {item.label}
             </Link>
@@ -236,11 +238,11 @@ export function CopyButton({
     <button
       type="button"
       onClick={handleCopy}
-      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-[#2A2A3E] bg-transparent px-2.5 py-1 text-xs text-[#C4C4D4] transition-colors hover:border-[#8B5CF6]/60 hover:text-white cursor-pointer ${className}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-[#263340] bg-transparent px-2.5 py-1 text-xs text-[#B8C4CF] transition-colors hover:border-[#D4A359]/70 hover:text-white cursor-pointer ${className}`}
     >
       {copied ? (
         <>
-          <Check className="h-3.5 w-3.5 text-[#10B981]" />
+          <Check className="h-3.5 w-3.5 text-[#10D996]" />
           <span>Copied</span>
         </>
       ) : (
@@ -263,9 +265,9 @@ export function ErrorBanner({
   return (
     <div
       role="alert"
-      className="flex items-start gap-3 rounded-xl border border-[#EF4444]/35 bg-[#EF4444]/10 p-4 text-sm text-[#FECACA]"
+      className="flex items-start gap-3 rounded-xl border border-[#F43F5E]/35 bg-[#F43F5E]/10 p-4 text-sm text-[#FECACA]"
     >
-      <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#EF4444]" />
+      <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#F43F5E]" />
       <div className="min-w-0">
         <div className="font-semibold text-[#FCA5A5]">{title}</div>
         <p className="mt-1 break-words text-xs leading-relaxed text-[#FECACA]/90">
@@ -313,12 +315,12 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#2C2C42] bg-[#111118]/90 px-6 py-12 text-center">
-      <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-lg border border-[#2A2A3E] bg-[#161620] text-[#8B5CF6]">
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#2C2C42] bg-[#0D1217]/90 px-6 py-12 text-center">
+      <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-lg border border-[#263340] bg-[#131B22] text-[#D4A359]">
         {icon}
       </div>
-      <h3 className="text-base font-semibold text-[#F4F4F8]">{title}</h3>
-      <p className="mt-1.5 max-w-md text-sm text-[#A1A1B5]">{description}</p>
+      <h3 className="text-base font-semibold text-[#EEF2F5]">{title}</h3>
+      <p className="mt-1.5 max-w-md text-sm text-[#98A6B3]">{description}</p>
       {action && <div className="mt-5">{action}</div>}
     </div>
   );
