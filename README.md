@@ -9,7 +9,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/OpeyemiMoses/DSRN"><img src="https://img.shields.io/badge/Network-X%20Layer%20Mainnet%20(196)-F2A900?style=flat-square" alt="X Layer Mainnet 196" /></a>
+  <a href="https://dsrn.vercel.app"><img src="https://img.shields.io/badge/Live%20App-dsrn.vercel.app-F2A900?style=flat-square" alt="Live App" /></a>
+  <a href="https://github.com/OpeyemiMoses/DSRN"><img src="https://img.shields.io/badge/Network-X%20Layer%20Mainnet%20(196)-12120F?style=flat-square" alt="X Layer Mainnet 196" /></a>
   <a href="https://www.oklink.com/xlayer/tx/0xedfbe31ed0fffde7ab58c89e278aa71e16d287380dea67b631ddac989f5bf9fe"><img src="https://img.shields.io/badge/TapeOut%20Circuit-CPU%5B41%5D%20%2316%20(32--bit%20288%20NAND)-25B47A?style=flat-square" alt="DSRN TapeOut Circuit #16" /></a>
   <a href="https://www.oklink.com/xlayer/address/0x7E452B675A9BF990E838019A58C0f553F3826ff6"><img src="https://img.shields.io/badge/DsrnRegistry%20v2-0x7E45...6ff6-FFBD45?style=flat-square" alt="DsrnRegistry v2" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-A5A195?style=flat-square" alt="MIT License" /></a>
@@ -18,8 +19,9 @@
 **DSRN (Deterministic State Replay Network)** is universal developer infrastructure for reproducible software behavior built on **TapeOut** and **X Layer Mainnet (`Chain ID 196`)**. It captures application-state incidents from any language or backend into canonical, SHA-256-sealed **Replay Capsules (`dsrn.replay-capsule` v1.0.0)**, evaluates transitions against **DSRN's own taped-out 32-bit TapeOut hardware circuit (`CPU[41] #16`, 288 NAND gates)**, pinpoints the exact first divergent event and broken invariant, enables interactive What-If time-travel patching, and anchors **onchain TapeOut-verified divergence and fix-lineage proofs** inside `DsrnRegistry` v2 on X Layer.
 
 - **Category:** Developer Infrastructure / Verifiable Debugging / TapeOut Circuits & X Layer Tooling
-- **Development Status:** Working Beta (Live on X Layer Mainnet `196`; local Next.js Studio ready for public cloud deployment)
-- **Live Application URL:** Pending final public cloud deployment (runs locally at `http://localhost:3142`; see [Getting Started](#11-getting-started))
+- **Development Status:** Live Production Beta on Vercel + X Layer Mainnet (`196`)
+- **Live Application URL:** https://dsrn.vercel.app
+- **Live Documentation Portal:** https://dsrn.vercel.app/docs
 - **Repository:** https://github.com/OpeyemiMoses/DSRN
 - **Ecosystem:** [X Layer Build X Series (TapeOut Accelerate)](https://web3.okx.com/xlayer/build-x-series) · [TAP-02 Spec](https://github.com/TapeOutProtocol/TAPs/blob/main/TAPs/TAP-02.md) · [TAP-10 Spec](https://github.com/TapeOutProtocol/TAPs/blob/main/TAPs/TAP-10.md)
 
@@ -37,7 +39,10 @@
 - **Why it matters:** Serves both Web2 backend/game/fintech teams and Web3 protocol/bounty teams with genuine TapeOut hardware execution and non-optional onchain verification.
 
 ### Live Demo
-- **Public Application URL:** Pending public deployment (local production preview: `http://localhost:3142` via `cd studio && npm run build && npx next start -p 3142`).
+- **Public Application URL:** https://dsrn.vercel.app
+- **Studio Workbench:** https://dsrn.vercel.app/studio
+- **Live X Layer Proof Registry:** https://dsrn.vercel.app/registry
+- **Documentation Portal:** https://dsrn.vercel.app/docs
 - **Demo Video URL:** Pending recording (scheduled prior to December 7, 2026 submission deadline).
 - **Access Instructions:** No login, database, or wallet is required to run live X Layer TapeOut replays, inspect circuits, test What-If debugging, or verify capsules. An injected EVM wallet (X Layer `196`) is only required if publishing a new onchain transaction.
 
@@ -284,7 +289,7 @@ npx next start -p 3142
 ## 12. Live Deployment and Infrastructure
 
 - **Smart Contracts & Circuits:** Deployed and verified live on **X Layer Mainnet (`Chain ID 196`)** — `CPU[41] #16` (`block #77621218`) and `DsrnRegistry` v2 (`0x7E452B675A9BF990E838019A58C0f553F3826ff6`, `block #77621484`).
-- **Web App Hosting:** Configured for standard Next.js deployment (e.g., Vercel with Root Directory `studio` and `NEXT_PUBLIC_DSRN_REGISTRY_ADDRESS=0x7E452B675A9BF990E838019A58C0f553F3826ff6`). Currently running locally on `http://localhost:3142` pending final public launch.
+- **Web App Hosting:** Deployed live on **Vercel** at **https://dsrn.vercel.app** (Root Directory `studio`, Next.js 15 App Router, 30s serverless function timeout in `studio/vercel.json`, `NEXT_PUBLIC_DSRN_REGISTRY_ADDRESS=0x7E452B675A9BF990E838019A58C0f553F3826ff6`).
 - **RPC Infrastructure:** Dual-endpoint `viem` `fallback` transport across `https://xlayer.drpc.org` and `https://rpc.xlayer.tech` with automatic retries.
 
 ---
@@ -329,8 +334,9 @@ npm run test:all
 - Language-agnostic `POST /api/ingest`, stateless compressed `/replay#capsule=...` links, GitHub/Linear & Vitest test exports
 - Interactive What-If Time-Travel Debugger, Live App Bug-Capture Sandbox, 4-Circuit TapeOut Lab, 3D Circuit Bench, Lineage Trees, and 22-page Docs Portal
 
+- Live public HTTPS deployment of DSRN Studio at **https://dsrn.vercel.app**
+
 ### In Progress
-- Public HTTPS deployment of DSRN Studio (Vercel)
 - ≤ 3-minute hackathon walkthrough video & production screenshot capture
 
 ### Planned
@@ -357,7 +363,7 @@ Full 22-page documentation is available in-app at `/docs`, with formal specs and
 
 ### Quick HTTP Ingest (`POST /api/ingest`)
 ```bash
-curl -sX POST http://localhost:3142/api/ingest \
+curl -sX POST https://dsrn.vercel.app/api/ingest \
   -H "Content-Type: application/json" \
   -d '{
     "domain": "billing-api",
@@ -400,8 +406,9 @@ Licensed under the **MIT License**. See [LICENSE](LICENSE) for full details.
 
 ## 20. Contact and Community
 
+- **Live Application:** https://dsrn.vercel.app
+- **Live Documentation:** https://dsrn.vercel.app/docs
 - **GitHub Repository:** https://github.com/OpeyemiMoses/DSRN
 - **Issues & Bug Reports:** https://github.com/OpeyemiMoses/DSRN/issues
-- **In-App Documentation:** `/docs` (`http://localhost:3142/docs`)
 - **X Layer Contract Explorer (`DsrnRegistry` v2):** https://www.oklink.com/xlayer/address/0x7E452B675A9BF990E838019A58C0f553F3826ff6
 - **DSRN 32-bit Circuit TapeOut Proof (`CPU[41] #16`):** https://www.oklink.com/xlayer/tx/0xedfbe31ed0fffde7ab58c89e278aa71e16d287380dea67b631ddac989f5bf9fe
