@@ -1,10 +1,14 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { CheckCircle2, Layers, Radio, RotateCcw } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Box, CheckCircle2, Layers, Radio, RotateCcw } from "lucide-react";
 import { DsrnMascot, type MascotMood } from "@/components/DsrnMascot";
 import { TapeOutMark, XLayerMark } from "@/components/PartnerLogos";
 import { Button } from "@/components/ui";
+import { useStudio } from "@/lib/store";
+import type { AnyReplayResult } from "@/lib/studioTypes";
+import type { ReplayCapsuleV1 } from "@dsrn/capsule/schema";
 
 type CameraView = "isometric" | "exploded" | "flat";
 type AppFaultMode = "none" | "duplicate" | "drop" | "stale";
@@ -31,6 +35,8 @@ function toHex2(n: number): string {
  *   - Layer 3: App Fault Comparator (Normal / Duplicate / Drop / Stale) + Live X Layer RPC verify
  */
 export function Interactive3DCircuit() {
+  const router = useRouter();
+  const { saveCapsule } = useStudio();
   const [valA, setValA] = useState<number>(90);
   const [deltaMag, setDeltaMag] = useState<number>(25);
   const [op, setOp] = useState<"add" | "sub">("sub");
@@ -42,6 +48,7 @@ export function Interactive3DCircuit() {
   });
 
   const [verifying, setVerifying] = useState(false);
+  const [capturing, setCapturing] = useState(false);
   const [liveCheck, setLiveCheck] = useState<{
     sum8: number;
     onChainHex: string;
@@ -141,6 +148,72 @@ export function Interactive3DCircuit() {
       setLiveErr(err instanceof Error ? err.message : String(err));
     } finally {
       setVerifying(false);
+    }
+  };
+
+  const handleCaptureAsCapsule = async () => {
+    setCapturing(true);
+    setLiveErr(null);
+    try {
+      const signedDelta = op === "sub" ? -deltaMag : deltaMag;
+      const payloadFault =
+        fault === "duplicate" || fault === "drop" ? fault : "none";
+      const observedOverride =
+        fault === "stale" ? { registerA: observedOut } : undefined;
+
+      const res = await fetch("/api/replay", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          domain: "custom",
+          mode: "xlayer-live",
+          customScenario: {
+            domain: "hardware-bench",
+            name: `3D Circuit Bench (${valA} ${signedDelta >= 0 ? `+ ${signedDelta}` : `- ${Math.abs(signedDelta)}`})`,
+            description: `Captured directly from the 3D Interactive TapeOut CPU[41] #6 bench with fault="${fault}".`,
+            initialValues: { registerA: valA },
+            events: [
+              {
+                sequence: 1,
+                event_id: "bench-evt-1",
+                type: op === "sub" ? "register.decremented" : "register.incremented",
+                payload: {
+                  mutations: [{ field: "registerA", delta: signedDelta }],
+                  fault: payloadFault,
+                  ...(observedOverride
+                    ? { observed_values: observedOverride }
+                    : {}),
+                },
+                provenance: "observed",
+              },
+            ],
+          },
+        }),
+      });
+      const data = (await res.json()) as {
+        ok: boolean;
+        error?: string;
+        replay?: AnyReplayResult;
+        capsule?: ReplayCapsuleV1;
+        capsuleIdBytes32?: `0x${string}`;
+      };
+      if (!res.ok || !data.ok || !data.capsule || !data.capsuleIdBytes32) {
+        throw new Error(data.error || "Failed to capture capsule from 3D bench");
+      }
+      saveCapsule({
+        capsule: data.capsule,
+        capsuleIdBytes32: data.capsuleIdBytes32,
+        replay: data.replay,
+        source: "captured",
+        savedAt: new Date().toISOString(),
+      });
+      router.push(
+        `/replay?capsule=${encodeURIComponent(data.capsule.capsule_id)}`,
+      );
+    } catch (err) {
+      setLiveErr(err instanceof Error ? err.message : String(err));
+    } finally {
+      setCapturing(false);
     }
   };
 
@@ -519,29 +592,41 @@ export function Interactive3DCircuit() {
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 pt-1">
-            <Button
-              size="sm"
-              loading={verifying}
-              onClick={() => void handleVerifyOnXLayer()}
-              className="flex-1"
-            >
-              <Radio className="h-3.5 w-3.5" />
-              Verify Switches Live on X Layer
-            </Button>
+          <div className="space-y-2 pt-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                size="sm"
+                loading={verifying}
+                onClick={() => void handleVerifyOnXLayer()}
+                className="flex-1"
+              >
+                <Radio className="h-3.5 w-3.5" />
+                Verify Switches Live on X Layer
+              </Button>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => {
+                  setValA(90);
+                  setDeltaMag(25);
+                  setOp("sub");
+                  setFault("duplicate");
+                  setLiveCheck(null);
+                }}
+                aria-label="Reset circuit switches"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+              </Button>
+            </div>
             <Button
               size="sm"
               variant="secondary"
-              onClick={() => {
-                setValA(90);
-                setDeltaMag(25);
-                setOp("sub");
-                setFault("duplicate");
-                setLiveCheck(null);
-              }}
-              aria-label="Reset circuit switches"
+              loading={capturing}
+              onClick={() => void handleCaptureAsCapsule()}
+              className="w-full"
             >
-              <RotateCcw className="h-3.5 w-3.5" />
+              <Box className="h-3.5 w-3.5 text-[#F2A900]" />
+              Capture Switches as Executable Replay Capsule
             </Button>
           </div>
         </div>

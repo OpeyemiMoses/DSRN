@@ -251,6 +251,41 @@ function ReplayStudioInner() {
     }
   }, [status, domain]);
 
+  // Keyboard debugging shortcuts inside Replay Studio: ← / → step events, D jump to first divergence
+  useEffect(() => {
+    if (!replay || replay.snapshots.length === 0) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+      const maxSeq = replay.snapshots[replay.snapshots.length - 1]?.sequence ?? 1;
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setSelectedSeq((s) => Math.max(1, s - 1));
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setSelectedSeq((s) => Math.min(maxSeq, s + 1));
+      } else if (
+        e.key.toLowerCase() === "d" &&
+        replay.divergence.firstDivergentSequence !== null
+      ) {
+        e.preventDefault();
+        setSelectedSeq(replay.divergence.firstDivergentSequence);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [replay]);
+
   // Hydrate automatically if opened via a stateless Executable Replay Link (`/replay#capsule=...`)
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -885,15 +920,20 @@ function ReplayStudioInner() {
 
           <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#302D25] bg-[#12120F]/90 px-4 py-3 lg:flex-row lg:items-center">
             <TeamShareBar capsule={capsule} />
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => void handleDeterministicReReplay()}
-              loading={reReplaying}
-            >
-              <RefreshCw className="h-3.5 w-3.5" />
-              Verify Determinism (Re-Replay)
-            </Button>
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="hidden font-mono text-[11px] text-[#787366] xl:inline">
+                ← / → step · D first drift · ⌘K jump
+              </span>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => void handleDeterministicReReplay()}
+                loading={reReplaying}
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+                Verify Determinism
+              </Button>
+            </div>
           </div>
 
           {/* First Divergence / Match Banner */}

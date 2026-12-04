@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   Download,
   FileCode2,
+  FlaskConical,
   Link2,
   ShieldCheck,
 } from "lucide-react";
@@ -16,6 +17,7 @@ import { Button } from "@/components/ui";
 import {
   buildMarkdownBugReport,
   buildShareableReplayUrl,
+  buildVitestRegressionTest,
 } from "@/lib/share";
 
 function summarizeInitialState(initial: Record<string, unknown>): string {
@@ -169,6 +171,7 @@ export function TeamShareBar({
 }) {
   const [linkCopied, setLinkCopied] = useState(false);
   const [mdCopied, setMdCopied] = useState(false);
+  const [testCopied, setTestCopied] = useState(false);
   const [copyErr, setCopyErr] = useState<string | null>(null);
 
   const handleCopyReplayLink = async () => {
@@ -198,6 +201,18 @@ export function TeamShareBar({
       setTimeout(() => setMdCopied(false), 2400);
     } catch (err) {
       setCopyErr(err instanceof Error ? err.message : "Could not copy report");
+    }
+  };
+
+  const handleCopyRegressionTest = async () => {
+    setCopyErr(null);
+    try {
+      const code = buildVitestRegressionTest(capsule);
+      await navigator.clipboard.writeText(code);
+      setTestCopied(true);
+      setTimeout(() => setTestCopied(false), 2400);
+    } catch (err) {
+      setCopyErr(err instanceof Error ? err.message : "Could not copy test");
     }
   };
 
@@ -244,6 +259,24 @@ export function TeamShareBar({
             <>
               <FileCode2 className="h-3.5 w-3.5" />
               Copy GitHub / Linear Report
+            </>
+          )}
+        </Button>
+
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={() => void handleCopyRegressionTest()}
+        >
+          {testCopied ? (
+            <>
+              <Check className="h-3.5 w-3.5 text-[#25B47A]" />
+              Vitest File Copied
+            </>
+          ) : (
+            <>
+              <FlaskConical className="h-3.5 w-3.5 text-[#F2A900]" />
+              Copy Regression Test (.test.ts)
             </>
           )}
         </Button>

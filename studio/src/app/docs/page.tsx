@@ -65,6 +65,22 @@ npm run dsrn -- replay  incident.capsule.json --live
 npm run dsrn -- regress incident.capsule.json --write-fix fix.capsule.json
 npm run dsrn -- regress fix.capsule.json --expect-clean`;
 
+const INGEST_API_SNIPPET = `# Send a state trace from ANY language (Python, Go, Rust, Node, Bash)
+# Returns: canonical Replay Capsule v1 + clickable replayUrl + Markdown bug report
+curl -sX POST http://localhost:3142/api/ingest \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "domain": "checkout-api",
+    "name": "Webhook double-debit",
+    "initialState": { "balance": 90 },
+    "events": [
+      { "id": "tx-1", "type": "order.debited", "field": "balance", "delta": -25, "observed": { "balance": 40 } }
+    ],
+    "assertions": [
+      { "id": "floor", "field": "balance", "op": "gte", "value": 50, "description": "Balance >= 50" }
+    ]
+  }'`;
+
 const CAPSULE_SHAPE_SNIPPET = `{
   "format": "dsrn.replay-capsule",
   "version": "1.0.0",
@@ -309,6 +325,24 @@ export default function DocsPage() {
             </div>
           </Card>
           <TapeOutCircuitLab />
+            <Card className="p-6 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-lg font-semibold text-[#F5F1E8]">
+                  Language-Agnostic HTTP Capture API (`POST /api/ingest`)
+                </h2>
+                <CopyButton value={INGEST_API_SNIPPET} label="Copy curl" />
+              </div>
+              <p className="text-sm leading-6 text-[#A5A195]">
+                Call `POST /api/ingest` from Python, Go, Rust, Node, or any
+                error handler with JSON or NDJSON logs. DSRN runs the trace live
+                on X Layer TapeOut `CPU[41] #6` and returns a clickable
+                `replayUrl` and ready-to-paste `markdownReport` for Slack,
+                Sentry, or GitHub Issues.
+              </p>
+              <pre className="overflow-x-auto rounded-lg border border-[#2A2720] bg-[#0A0A09] p-4 font-mono text-xs text-[#D4D4E2]">
+                {INGEST_API_SNIPPET}
+              </pre>
+            </Card>
           </div>
         )}
 
@@ -369,6 +403,24 @@ export default function DocsPage() {
               </p>
               <pre className="overflow-x-auto rounded-lg border border-[#2A2720] bg-[#0A0A09] p-4 font-mono text-xs text-[#D4D4E2]">
                 {CLI_SNIPPET}
+              </pre>
+            </Card>
+            <Card className="p-6 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-lg font-semibold text-[#F5F1E8]">
+                  Language-Agnostic HTTP Capture API (`POST /api/ingest`)
+                </h2>
+                <CopyButton value={INGEST_API_SNIPPET} label="Copy curl" />
+              </div>
+              <p className="text-sm leading-6 text-[#A5A195]">
+                Call `POST /api/ingest` from Python, Go, Rust, Node, or any
+                error handler with JSON or NDJSON logs. DSRN runs the trace live
+                on X Layer TapeOut `CPU[41] #6` and returns a clickable
+                `replayUrl` and ready-to-paste `markdownReport` for Slack,
+                Sentry, or GitHub Issues.
+              </p>
+              <pre className="overflow-x-auto rounded-lg border border-[#2A2720] bg-[#0A0A09] p-4 font-mono text-xs text-[#D4D4E2]">
+                {INGEST_API_SNIPPET}
               </pre>
             </Card>
           </div>

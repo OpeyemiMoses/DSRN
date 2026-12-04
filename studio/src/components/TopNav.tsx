@@ -134,6 +134,16 @@ export function TopNav() {
             </Link>
           ) : (
             <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  window.dispatchEvent(new Event("dsrn:open-command-palette"))
+                }
+                title="Quick Command Palette (⌘K)"
+                className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-[#302D25] bg-[#12120F] px-2.5 font-mono text-[11px] text-[#A5A195] transition-colors hover:border-[#F2A900]/70 hover:text-[#FFFFFF] cursor-pointer"
+              >
+                <span>⌘K</span>
+              </button>
               {walletAddress ? (
                 <div className="flex shrink-0 items-center gap-1.5">
                   {walletChainId !== 196 ? (

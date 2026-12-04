@@ -183,3 +183,61 @@ export function buildMarkdownBugReport(params: {
 
   return lines.join("\n");
 }
+
+/**
+ * Generate a self-contained, ready-to-commit Vitest / Jest regression test file
+ * directly from any Replay Capsule v1 so developers never rewrite bug repros by hand.
+ */
+export function buildVitestRegressionTest(capsule: ReplayCapsuleV1): string {
+  const safeName = (
+    capsule.scenario.name || `${capsule.scenario.domain} ${capsule.capsule_id}`
+  ).replace(/["`\\]/g, "");
+  const div = capsule.divergence_summary;
+  const serializedCapsule = JSON.stringify(capsule, null, 2);
+
+  return `import { describe, expect, it } from "vitest";
+import { verifyAndReplayCapsule, verifyCapsule } from "../src/capsule/index.js";
+import { compareEnvironments, resolveAdapterForCapsule } from "../src/sdk/index.js";
+import type { ReplayCapsuleV1 } from "../src/capsule/schema.js";
+
+/**
+ * Auto-generated DSRN Executable Regression Test
+ * Capsule ID:    ${capsule.capsule_id}
+ * Manifest Hash: ${capsule.integrity.manifest_hash}
+ * TapeOut Ref:   X Layer (Chain ${capsule.reference_model.chain_id}) · ${capsule.reference_model.processor} #${capsule.reference_model.circuit_id}
+ */
+const CAPSULE: ReplayCapsuleV1 = ${serializedCapsule};
+
+describe("DSRN Regression — ${safeName}", () => {
+  it("preserves canonical SHA-256 integrity and reproduces the exact incident deterministically", async () => {
+    const integrity = verifyCapsule(CAPSULE);
+    expect(integrity.valid).toBe(true);
+    expect(integrity.computedHash).toBe("${capsule.integrity.manifest_hash}");
+
+    const adapter = resolveAdapterForCapsule(CAPSULE);
+    const report = await verifyAndReplayCapsule(CAPSULE, adapter, {
+      mode: "xlayer-live",
+    });
+
+    expect(report.deterministicMatch).toBe(true);
+    expect(report.replayResult.divergence.hasDivergence).toBe(${String(div.has_divergence)});
+    expect(report.replayResult.divergence.firstDivergentSequence).toBe(${
+      div.first_divergent_sequence === null ? "null" : div.first_divergent_sequence
+    });
+  }, 45_000);
+
+  it("verifies candidate patched build resolves all divergence and assertions", async () => {
+    const comparison = await compareEnvironments({
+      capsule: CAPSULE,
+      envALabel: "recorded-incident",
+      envBLabel: "candidate-fix",
+      replayOptions: { mode: "local-tap02" },
+    });
+
+    expect(comparison.regressionFixed).toBe(true);
+    expect(comparison.childCapsule.parent_capsule_id).toBe(CAPSULE.capsule_id);
+  }, 45_000);
+});
+`;
+}
+
