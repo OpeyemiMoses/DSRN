@@ -1,15 +1,26 @@
 import type { ReplayCapsuleV1 } from "@dsrn/capsule/schema";
-import type { ReplayResult } from "@dsrn/core/types";
+import type { JsonObject, ReplayResult } from "@dsrn/core/types";
 import type {
   GameEventPayload,
   MultiplayerGameState,
 } from "@dsrn/demos/multiplayerGame";
+import type {
+  LedgerCheckoutState,
+  LedgerEventPayload,
+} from "@dsrn/demos/ledgerCheckout";
 
 export type GameCapsule = ReplayCapsuleV1<
   MultiplayerGameState,
   GameEventPayload
 >;
+export type LedgerCapsule = ReplayCapsuleV1<
+  LedgerCheckoutState,
+  LedgerEventPayload
+>;
+export type AnyDemoCapsule = GameCapsule | LedgerCapsule;
 export type GameReplayResult = ReplayResult<MultiplayerGameState>;
+export type LedgerReplayResult = ReplayResult<LedgerCheckoutState>;
+export type AnyReplayResult = ReplayResult<JsonObject>;
 
 export interface StudioStatusPayload {
   ok: boolean;
@@ -60,12 +71,29 @@ export interface StudioStatusPayload {
       allConditionsCapturedForExactReplay: boolean;
     };
   };
+  ledgerScenario?: {
+    scenario: {
+      type: string;
+      domain: string;
+      schema: string;
+      name?: string;
+      description?: string;
+    };
+    initialState: LedgerCheckoutState;
+    events: LedgerCapsule["events"];
+    provenance: {
+      observed_fields: string[];
+      reconstructed_fields: string[];
+      assumptions: string[];
+      allConditionsCapturedForExactReplay: boolean;
+    };
+  };
 }
 
 export interface StoredCapsuleEntry {
   capsule: ReplayCapsuleV1;
   capsuleIdBytes32: `0x${string}`;
-  replay?: GameReplayResult;
+  replay?: AnyReplayResult;
   source: "captured" | "imported";
   savedAt: string;
   publishedTxHash?: `0x${string}`;

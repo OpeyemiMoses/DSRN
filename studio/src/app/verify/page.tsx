@@ -66,6 +66,7 @@ interface RegistryVerifyResponse {
 function VerifyPageInner() {
   const searchParams = useSearchParams();
   const capsuleParam = searchParams.get("capsule");
+  const demoParam = searchParams.get("demo");
 
   const {
     capsules,
@@ -131,7 +132,32 @@ function VerifyPageInner() {
     }
   };
 
+  const [loadingDemo, setLoadingDemo] = useState(false);
+
+  const loadPublishedXLayerDemo = async () => {
+    setLoadingDemo(true);
+    setVerifyErr(null);
+    try {
+      const res = await fetch("/api/demo-capsule", { cache: "no-store" });
+      const data = await res.json();
+      if (!res.ok || !data.ok || !data.capsule) {
+        throw new Error(data.error || "Published demo capsule unavailable");
+      }
+      const pretty = JSON.stringify(data.capsule, null, 2);
+      setJsonText(pretty);
+      await runVerifyJson(pretty);
+    } catch (err) {
+      setVerifyErr(err instanceof Error ? err.message : String(err));
+    } finally {
+      setLoadingDemo(false);
+    }
+  };
+
   useEffect(() => {
+    if (demoParam === "published") {
+      void loadPublishedXLayerDemo();
+      return;
+    }
     if (!capsuleParam) return;
     const entry = getCapsuleById(capsuleParam);
     if (entry) {
@@ -139,7 +165,8 @@ function VerifyPageInner() {
       setJsonText(pretty);
       void runVerifyJson(pretty);
     }
-  }, [capsuleParam, getCapsuleById]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [capsuleParam, demoParam, getCapsuleById]);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -341,6 +368,15 @@ function VerifyPageInner() {
           >
             <ShieldCheck className="h-4 w-4" />
             Check File Fingerprint (SHA-256)
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            loading={loadingDemo}
+            onClick={() => void loadPublishedXLayerDemo()}
+          >
+            <XLayerMark size={12} className="text-[#F4F4F8]" />
+            Load Published X Layer Capsule (#77602759)
           </Button>
           {activeCapsule && v?.valid && (
             <Button

@@ -249,11 +249,21 @@ DEPLOYER_PRIVATE_KEY=0x... npm run e2e:xlayer`}
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <CopyButton value={rec.manifestHash} label="Copy Hash" />
-                    <Link href="/verify">
-                      <Button size="sm" variant="secondary">
-                        Verify Offchain JSON
+                    <Link
+                      href={
+                        rec.manifestHash.toLowerCase() ===
+                        "0x9f788c7a2539ff90a33ac2d407327d4d5ce15e9e76009659974490fdabdc3a6f"
+                          ? "/verify?demo=published"
+                          : "/verify"
+                      }
+                    >
+                      <Button size="sm">
+                        {rec.manifestHash.toLowerCase() ===
+                        "0x9f788c7a2539ff90a33ac2d407327d4d5ce15e9e76009659974490fdabdc3a6f"
+                          ? "Load & Verify Live Capsule"
+                          : "Verify Offchain JSON"}
                       </Button>
                     </Link>
                   </div>

@@ -6,6 +6,7 @@ import {
   validateEventSequence,
 } from "../src/core/index.js";
 import { createBuiltinMultiplayerDesyncScenario } from "../src/demos/multiplayerGame.js";
+import { createBuiltinLedgerCheckoutScenario } from "../src/demos/ledgerCheckout.js";
 import { TapeOutXLayerAdapter } from "../src/tapeout/adapter.js";
 import { loadPrimaryAdder8Circuit } from "../src/models/boundedCounterTransition.js";
 
@@ -148,5 +149,28 @@ describe("Gate 2 — Replay core & deterministic multiplayer desynchronization",
         { sequence: 2, event_id: "dup", type: "x", payload: {} },
       ]),
     ).toThrow(/Duplicate event_id/);
+  });
+
+  it("runs the second domain adapter (Checkout & Ledger Double-Charge) on the same Replay Engine & X Layer TapeOut circuit", async () => {
+    const { adapter, initialState, events } =
+      createBuiltinLedgerCheckoutScenario();
+    const xlayer = new TapeOutXLayerAdapter();
+    const loadedAdder8 = await loadPrimaryAdder8Circuit(xlayer);
+
+    const result = await runReplay(adapter, initialState, events, {
+      mode: "local-tap02",
+      adapter: xlayer,
+      loadedAdder8,
+    });
+
+    expect(result.scenario.schema).toBe("dsrn.ledger-checkout.v1");
+    expect(result.divergence.hasDivergence).toBe(true);
+    expect(result.divergence.firstDivergentSequence).toBe(3);
+    expect(result.divergence.firstDivergentEventId).toBe("tx-3");
+    expect(result.divergence.differingFields).toEqual([
+      { path: "nodes.nodeB.settledOrders", expected: 1, observed: 2 },
+      { path: "nodes.nodeB.walletBalance", expected: 85, observed: 50 },
+    ]);
+    expect(result.divergence.reproducibility.level).toBe("model-verified");
   });
 });

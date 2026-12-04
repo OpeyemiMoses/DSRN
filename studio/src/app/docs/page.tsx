@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { TapeOutMark, XLayerMark } from "@/components/PartnerLogos";
+import { TapeOutCircuitLab } from "@/components/TapeOutCircuitLab";
 import {
   Badge,
   Breadcrumbs,
@@ -207,6 +208,7 @@ export default function DocsPage() {
         )}
 
         {section === "tapeout" && (
+          <div className="space-y-6">
           <Card className="p-6 space-y-4">
             <h2 className="inline-flex items-center gap-2 text-lg font-semibold text-[#F4F4F8]">
               <TapeOutMark size={18} className="text-[#C4B5FD]" />
@@ -278,6 +280,8 @@ export default function DocsPage() {
               </ul>
             </div>
           </Card>
+          <TapeOutCircuitLab />
+          </div>
         )}
 
         {section === "registry" && (

@@ -4,11 +4,17 @@ import {
   capsuleIdToBytes32,
 } from "@dsrn/capsule/index";
 import { runReplay } from "@dsrn/core/index";
+import type { NormalizedEvent } from "@dsrn/core/types";
 import {
   createBuiltinMultiplayerDesyncScenario,
   type GameEventPayload,
   type MultiplayerGameState,
 } from "@dsrn/demos/multiplayerGame";
+import {
+  createBuiltinLedgerCheckoutScenario,
+  type LedgerCheckoutState,
+  type LedgerEventPayload,
+} from "@dsrn/demos/ledgerCheckout";
 import { getCachedAdder8Circuit, getXLayerAdapter } from "@/lib/server";
 
 export const dynamic = "force-dynamic";
@@ -16,26 +22,84 @@ export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
   try {
     const body = (await request.json().catch(() => ({}))) as {
+      domain?: "game-state" | "ledger-checkout";
       injectDesyncBug?: boolean;
       mode?: "xlayer-live" | "local-tap02";
       capsuleId?: string;
       parentCapsuleId?: string | null;
+      customEvents?: NormalizedEvent[];
     };
 
+    const domain =
+      body.domain === "ledger-checkout" ? "ledger-checkout" : "game-state";
     const injectDesyncBug = body.injectDesyncBug !== false;
     const mode = body.mode === "local-tap02" ? "local-tap02" : "xlayer-live";
 
-    const { adapter, initialState, events } =
-      createBuiltinMultiplayerDesyncScenario();
-    const scenarioEvents = injectDesyncBug
-      ? events
-      : events.map((e) => ({
-          ...e,
-          payload: { ...e.payload, duplicateDeliveryOnClientB: false },
-        }));
-
     const xlayer = getXLayerAdapter();
     const loadedAdder8 = await getCachedAdder8Circuit(xlayer);
+
+    if (domain === "ledger-checkout") {
+      const { adapter, initialState, events } =
+        createBuiltinLedgerCheckoutScenario();
+
+      const scenarioEvents: NormalizedEvent<LedgerEventPayload>[] =
+        Array.isArray(body.customEvents) && body.customEvents.length > 0
+          ? body.customEvents.map((e, i) => ({
+              sequence: i + 1,
+              event_id: String(e.event_id || `tx-${i + 1}`),
+              type: String(e.type),
+              payload: (e.payload ?? {}) as LedgerEventPayload,
+              provenance: "observed",
+            }))
+          : injectDesyncBug
+            ? events
+            : events.map((e) => ({
+                ...e,
+                payload: { ...e.payload, duplicateDeliveryOnNodeB: false },
+              }));
+
+      const replay = await runReplay(adapter, initialState, scenarioEvents, {
+        mode,
+        adapter: xlayer,
+        loadedAdder8,
+      });
+
+      const capsule = buildCapsuleFromReplay<
+        LedgerCheckoutState,
+        LedgerEventPayload
+      >(replay, {
+        capsuleId: body.capsuleId?.trim() || undefined,
+        parentCapsuleId: body.parentCapsuleId?.trim() || null,
+      });
+
+      return NextResponse.json({
+        ok: true,
+        domain,
+        replay,
+        capsule,
+        capsuleIdBytes32: capsuleIdToBytes32(capsule.capsule_id),
+      });
+    }
+
+    // Default: multiplayer game-state domain
+    const { adapter, initialState, events } =
+      createBuiltinMultiplayerDesyncScenario();
+
+    const scenarioEvents: NormalizedEvent<GameEventPayload>[] =
+      Array.isArray(body.customEvents) && body.customEvents.length > 0
+        ? body.customEvents.map((e, i) => ({
+            sequence: i + 1,
+            event_id: String(e.event_id || `event-${i + 1}`),
+            type: String(e.type),
+            payload: (e.payload ?? {}) as GameEventPayload,
+            provenance: "observed",
+          }))
+        : injectDesyncBug
+          ? events
+          : events.map((e) => ({
+              ...e,
+              payload: { ...e.payload, duplicateDeliveryOnClientB: false },
+            }));
 
     const replay = await runReplay(adapter, initialState, scenarioEvents, {
       mode,
@@ -53,6 +117,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       ok: true,
+      domain,
       replay,
       capsule,
       capsuleIdBytes32: capsuleIdToBytes32(capsule.capsule_id),

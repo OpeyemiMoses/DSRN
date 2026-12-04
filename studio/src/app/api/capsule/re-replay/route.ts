@@ -9,6 +9,11 @@ import {
   type GameEventPayload,
   type MultiplayerGameState,
 } from "@dsrn/demos/multiplayerGame";
+import {
+  LedgerCheckoutAdapter,
+  type LedgerCheckoutState,
+  type LedgerEventPayload,
+} from "@dsrn/demos/ledgerCheckout";
 import { getCachedAdder8Circuit, getXLayerAdapter } from "@/lib/server";
 
 export const dynamic = "force-dynamic";
@@ -31,35 +36,39 @@ export async function POST(request: Request) {
       );
     }
 
-    const capsule = body.capsule as ReplayCapsuleV1<
-      MultiplayerGameState,
-      GameEventPayload
-    >;
-    if (capsule.scenario.schema !== "dsrn.game-state.v1") {
-      return NextResponse.json(
-        {
-          ok: false,
-          error: `Unsupported scenario schema "${capsule.scenario.schema}" in Studio MVP (supported: dsrn.game-state.v1)`,
-        },
-        { status: 400 },
-      );
-    }
-
     const mode = body.mode === "local-tap02" ? "local-tap02" : "xlayer-live";
     const xlayer = getXLayerAdapter();
     const loadedAdder8 = await getCachedAdder8Circuit(xlayer);
-    const adapter = new MultiplayerGameAdapter();
+    const schema = (body.capsule as ReplayCapsuleV1).scenario.schema;
 
-    const report = await verifyAndReplayCapsule(capsule, adapter, {
-      mode,
-      adapter: xlayer,
-      loadedAdder8,
-    });
+    if (schema === "dsrn.game-state.v1") {
+      const report = await verifyAndReplayCapsule(
+        body.capsule as ReplayCapsuleV1<MultiplayerGameState, GameEventPayload>,
+        new MultiplayerGameAdapter(),
+        { mode, adapter: xlayer, loadedAdder8 },
+      );
+      return NextResponse.json({ ok: true, report });
+    }
 
-    return NextResponse.json({
-      ok: true,
-      report,
-    });
+    if (schema === "dsrn.ledger-checkout.v1") {
+      const report = await verifyAndReplayCapsule(
+        body.capsule as ReplayCapsuleV1<
+          LedgerCheckoutState,
+          LedgerEventPayload
+        >,
+        new LedgerCheckoutAdapter(),
+        { mode, adapter: xlayer, loadedAdder8 },
+      );
+      return NextResponse.json({ ok: true, report });
+    }
+
+    return NextResponse.json(
+      {
+        ok: false,
+        error: `Unsupported scenario schema "${schema}" (supported: dsrn.game-state.v1, dsrn.ledger-checkout.v1)`,
+      },
+      { status: 400 },
+    );
   } catch (err) {
     return NextResponse.json(
       {

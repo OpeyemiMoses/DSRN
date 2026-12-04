@@ -5,14 +5,19 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
+  ArrowDown,
+  ArrowUp,
   CheckCircle2,
   Download,
+  Gamepad2,
   Play,
   RefreshCw,
+  RotateCcw,
+  Server,
   ShieldCheck,
+  SlidersHorizontal,
   XCircle,
 } from "lucide-react";
-import { TapeOutMark, XLayerMark } from "@/components/PartnerLogos";
 import {
   Badge,
   Breadcrumbs,
@@ -23,13 +28,25 @@ import {
   Tabs,
   truncateHex,
 } from "@/components/ui";
+import { TapeOutMark, XLayerMark } from "@/components/PartnerLogos";
+import { MultiplayerArena } from "@/components/MultiplayerArena";
+import { LedgerVisualizer } from "@/components/LedgerVisualizer";
+import { TapeOutCircuitLab } from "@/components/TapeOutCircuitLab";
 import { useStudio } from "@/lib/store";
-import type { GameCapsule, GameReplayResult } from "@/lib/studioTypes";
-import type { PlayerViewState } from "@dsrn/demos/multiplayerGame";
+import type { AnyReplayResult } from "@/lib/studioTypes";
+import type { ReplayCapsuleV1 } from "@dsrn/capsule/schema";
+import type {
+  JsonObject,
+  NormalizedEvent,
+  ReplayStepSnapshot,
+} from "@dsrn/core/types";
+import type { MultiplayerGameState } from "@dsrn/demos/multiplayerGame";
+import type { LedgerCheckoutState } from "@dsrn/demos/ledgerCheckout";
 
 type ReplayTab = "trace" | "comparison" | "proofs" | "provenance";
+type DomainId = "game-state" | "ledger-checkout";
 
-function StateFieldsCard({
+function GenericStateCard({
   title,
   badge,
   view,
@@ -37,24 +54,22 @@ function StateFieldsCard({
 }: {
   title: string;
   badge: React.ReactNode;
-  view: PlayerViewState;
-  compareAgainst?: PlayerViewState;
+  view: Record<string, unknown>;
+  compareAgainst?: Record<string, unknown>;
 }) {
-  const fields: Array<keyof PlayerViewState> = [
-    "x",
-    "y",
-    "coins",
-    "potions",
-    "score",
-  ];
+  const keys = Object.keys(view);
   return (
     <div className="rounded-xl border border-[#232334] bg-[#0D0D14] p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
         <div className="text-xs font-semibold text-[#F4F4F8]">{title}</div>
         {badge}
       </div>
-      <dl className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-        {fields.map((field) => {
+      <dl
+        className={`grid grid-cols-2 gap-2 ${
+          keys.length >= 5 ? "sm:grid-cols-5" : "sm:grid-cols-4"
+        }`}
+      >
+        {keys.map((field) => {
           const val = view[field];
           const refVal = compareAgainst ? compareAgainst[field] : val;
           const differs = compareAgainst !== undefined && val !== refVal;
@@ -67,7 +82,9 @@ function StateFieldsCard({
                   : "border-[#1E1E2D] bg-[#13131C] text-[#E2E2EE]"
               }`}
             >
-              <dt className="text-[10px] uppercase text-[#8E8EA3]">{field}</dt>
+              <dt className="truncate text-[10px] uppercase text-[#8E8EA3]">
+                {field}
+              </dt>
               <dd className="mt-0.5 text-sm font-semibold">{String(val)}</dd>
               {differs && (
                 <div className="mt-0.5 text-[10px] text-[#FCA5A5]">
@@ -85,17 +102,24 @@ function StateFieldsCard({
 function ReplayStudioInner() {
   const searchParams = useSearchParams();
   const capsuleParam = searchParams.get("capsule");
+  const domainParam = searchParams.get("domain");
 
   const { status, getCapsuleById, saveCapsule } = useStudio();
 
+  const [domain, setDomain] = useState<DomainId>(
+    domainParam === "ledger-checkout" ? "ledger-checkout" : "game-state",
+  );
   const [tab, setTab] = useState<ReplayTab>("trace");
-  const [injectDesyncBug, setInjectDesyncBug] = useState(true);
   const [mode, setMode] = useState<"xlayer-live" | "local-tap02">(
     "xlayer-live",
   );
+  const [showEditor, setShowEditor] = useState(false);
 
-  const [replay, setReplay] = useState<GameReplayResult | null>(null);
-  const [capsule, setCapsule] = useState<GameCapsule | null>(null);
+  // Editable event sequence so users can inject duplicate delivery or reorder events
+  const [editableEvents, setEditableEvents] = useState<NormalizedEvent[]>([]);
+
+  const [replay, setReplay] = useState<AnyReplayResult | null>(null);
+  const [capsule, setCapsule] = useState<ReplayCapsuleV1 | null>(null);
   const [capsuleIdBytes32, setCapsuleIdBytes32] = useState<`0x${string}` | null>(
     null,
   );
@@ -113,13 +137,36 @@ function ReplayStudioInner() {
     mode: string;
   } | null>(null);
 
+  const dupKey =
+    domain === "ledger-checkout"
+      ? "duplicateDeliveryOnNodeB"
+      : "duplicateDeliveryOnClientB";
+
+  // Sync default events when status loads or domain changes
+  useEffect(() => {
+    if (!status) return;
+    const srcEvents =
+      domain === "ledger-checkout"
+        ? status.ledgerScenario?.events
+        : status.builtinScenario.events;
+    if (srcEvents) {
+      setEditableEvents(structuredClone(srcEvents) as NormalizedEvent[]);
+    }
+  }, [status, domain]);
+
   // Hydrate if opened with ?capsule=<id>
   useEffect(() => {
     if (!capsuleParam) return;
     const found = getCapsuleById(capsuleParam);
     if (found) {
-      setCapsule(found.capsule as GameCapsule);
+      const capDomain: DomainId =
+        found.capsule.scenario.schema === "dsrn.ledger-checkout.v1"
+          ? "ledger-checkout"
+          : "game-state";
+      setDomain(capDomain);
+      setCapsule(found.capsule);
       setCapsuleIdBytes32(found.capsuleIdBytes32);
+      setEditableEvents(structuredClone(found.capsule.events));
       if (found.replay) {
         setReplay(found.replay);
         setSelectedSeq(
@@ -131,25 +178,67 @@ function ReplayStudioInner() {
     }
   }, [capsuleParam, getCapsuleById]);
 
-  const executeReplay = async (overrideBug?: boolean) => {
-    const useBug = overrideBug ?? injectDesyncBug;
+  const resetDefaultEvents = (withBug: boolean) => {
+    if (!status) return;
+    const srcEvents =
+      domain === "ledger-checkout"
+        ? status.ledgerScenario?.events
+        : status.builtinScenario.events;
+    if (!srcEvents) return;
+    const cloned = structuredClone(srcEvents) as NormalizedEvent[];
+    if (!withBug) {
+      for (const e of cloned) {
+        e.payload = { ...e.payload, [dupKey]: false };
+      }
+    }
+    setEditableEvents(cloned);
+  };
+
+  const toggleDuplicateOnEvent = (idx: number) => {
+    setEditableEvents((prev) =>
+      prev.map((evt, i) => {
+        if (i !== idx) return evt;
+        const current = Boolean(evt.payload[dupKey]);
+        return {
+          ...evt,
+          payload: { ...evt.payload, [dupKey]: !current },
+        };
+      }),
+    );
+  };
+
+  const moveEvent = (idx: number, dir: -1 | 1) => {
+    setEditableEvents((prev) => {
+      const target = idx + dir;
+      if (target < 0 || target >= prev.length) return prev;
+      const next = [...prev];
+      const tmp = next[idx]!;
+      next[idx] = next[target]!;
+      next[target] = tmp;
+      return next.map((e, i) => ({ ...e, sequence: i + 1 }));
+    });
+  };
+
+  const executeReplay = async (overrideEvents?: NormalizedEvent[]) => {
     setRunning(true);
     setRunError(null);
     setReReplayStatus(null);
     try {
+      const eventsToSend = overrideEvents ?? editableEvents;
       const res = await fetch("/api/replay", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          injectDesyncBug: useBug,
+          domain,
           mode,
+          customEvents: eventsToSend.length > 0 ? eventsToSend : undefined,
         }),
       });
       const data = (await res.json()) as {
         ok: boolean;
         error?: string;
-        replay?: GameReplayResult;
-        capsule?: GameCapsule;
+        replay?: AnyReplayResult;
+        capsule?: ReplayCapsuleV1;
         capsuleIdBytes32?: `0x${string}`;
       };
       if (
@@ -183,6 +272,15 @@ function ReplayStudioInner() {
     } finally {
       setRunning(false);
     }
+  };
+
+  const handleSwitchDomain = (next: DomainId) => {
+    setDomain(next);
+    setReplay(null);
+    setCapsule(null);
+    setReReplayStatus(null);
+    setRunError(null);
+    setSelectedSeq(1);
   };
 
   const handleDeterministicReReplay = async () => {
@@ -235,6 +333,16 @@ function ReplayStudioInner() {
     replay?.snapshots[0] ??
     null;
 
+  const isGame =
+    (replay?.scenario.schema ??
+      (domain === "game-state"
+        ? "dsrn.game-state.v1"
+        : "dsrn.ledger-checkout.v1")) === "dsrn.game-state.v1";
+
+  const injectedBugCount = editableEvents.filter((e) =>
+    Boolean(e.payload[dupKey]),
+  ).length;
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <Breadcrumbs
@@ -244,11 +352,44 @@ function ReplayStudioInner() {
         ]}
       />
 
+      {/* Domain Switcher — proves universal architecture across two real domains */}
+      <div className="mb-5 flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => handleSwitchDomain("game-state")}
+          className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
+            domain === "game-state"
+              ? "border-[#8B5CF6] bg-[#8B5CF6]/15 text-[#F4F4F8]"
+              : "border-[#232334] bg-transparent text-[#A1A1B5] hover:border-[#34344D] hover:text-white"
+          }`}
+        >
+          <Gamepad2 className="h-3.5 w-3.5 text-[#A855F7]" />
+          Demo 1: Multiplayer Game Desync
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleSwitchDomain("ledger-checkout")}
+          className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
+            domain === "ledger-checkout"
+              ? "border-[#8B5CF6] bg-[#8B5CF6]/15 text-[#F4F4F8]"
+              : "border-[#232334] bg-transparent text-[#A1A1B5] hover:border-[#34344D] hover:text-white"
+          }`}
+        >
+          <Server className="h-3.5 w-3.5 text-[#A855F7]" />
+          Demo 2: Checkout &amp; Ledger Double-Charge
+        </button>
+      </div>
+
       {/* Top Action Header */}
       <div className="flex flex-col justify-between gap-4 border-b border-[#1E1E2D] pb-6 lg:flex-row lg:items-end">
         <div>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-xs text-[#A1A1B5]">
-            <span className="text-[#C4B5FD]">dsrn.game-state.v1</span>
+            <span className="text-[#C4B5FD]">
+              {domain === "game-state"
+                ? "dsrn.game-state.v1"
+                : "dsrn.ledger-checkout.v1"}
+            </span>
             <span className="text-[#44445C]">·</span>
             <span className="inline-flex items-center gap-1.5 text-[#E8E8F2]">
               <TapeOutMark size={14} className="text-[#C4B5FD]" />
@@ -269,37 +410,22 @@ function ReplayStudioInner() {
             Replay Studio
           </h1>
           <p className="mt-1 text-sm text-[#A1A1B5]">
-            Step through a recorded scenario, compare what the app actually did
-            against the live X Layer TapeOut circuit, and pinpoint the exact
-            step where things went wrong.
+            Step through a recorded scenario, inject or reorder bugs yourself,
+            watch the visual simulation diverge, and verify every transition on
+            X Layer TapeOut.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="inline-flex rounded-lg border border-[#232334] bg-[#111118] p-0.5 text-xs">
-            <button
-              type="button"
-              onClick={() => setInjectDesyncBug(true)}
-              className={`rounded-md px-2.5 py-1.5 font-medium cursor-pointer ${
-                injectDesyncBug
-                  ? "bg-[#EF4444]/20 text-[#FECACA]"
-                  : "text-[#8E8EA3] hover:text-white"
-              }`}
-            >
-              Buggy Run (Desync)
-            </button>
-            <button
-              type="button"
-              onClick={() => setInjectDesyncBug(false)}
-              className={`rounded-md px-2.5 py-1.5 font-medium cursor-pointer ${
-                !injectDesyncBug
-                  ? "bg-[#10B981]/20 text-[#A7F3D0]"
-                  : "text-[#8E8EA3] hover:text-white"
-              }`}
-            >
-              Fixed Run
-            </button>
-          </div>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => setShowEditor((s) => !s)}
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+            {showEditor ? "Hide" : "Edit"} Events ({injectedBugCount}{" "}
+            {injectedBugCount === 1 ? "bug" : "bugs"})
+          </Button>
 
           <select
             aria-label="TapeOut Execution Mode"
@@ -320,47 +446,155 @@ function ReplayStudioInner() {
         </div>
       </div>
 
+      {/* Interactive Event Editor & Fault Injector */}
+      {showEditor && editableEvents.length > 0 && (
+        <Card className="mt-5 border-[#8B5CF6]/35 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1E1E2D] pb-3">
+            <div>
+              <h2 className="text-sm font-semibold text-[#F4F4F8]">
+                Interactive Event Sequence &amp; Fault Injector
+              </h2>
+              <p className="mt-0.5 text-xs text-[#8E8EA3]">
+                Toggle duplicate packet delivery on any step (try toggling Step
+                #1 movement in Game Demo to watch Player B split positions on
+                the 2D map!) or reorder events, then click Run Live Replay.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => resetDefaultEvents(true)}
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Default Bug
+              </Button>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => resetDefaultEvents(false)}
+              >
+                Clear All Bugs (Fixed)
+              </Button>
+            </div>
+          </div>
+
+          <div className="mt-3 space-y-2">
+            {editableEvents.map((evt, idx) => {
+              const hasDup = Boolean(evt.payload[dupKey]);
+              return (
+                <div
+                  key={`${evt.event_id}-${idx}`}
+                  className={`flex flex-col gap-2 rounded-lg border px-3 py-2.5 font-mono text-xs sm:flex-row sm:items-center sm:justify-between ${
+                    hasDup
+                      ? "border-[#EF4444]/45 bg-[#EF4444]/10 text-[#FECACA]"
+                      : "border-[#1E1E2D] bg-[#0B0B0F] text-[#D4D4E2]"
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[#8E8EA3]">#{evt.sequence}</span>
+                    <span className="font-semibold text-[#F4F4F8]">
+                      {evt.event_id}
+                    </span>
+                    <span className="text-[#C4B5FD]">{evt.type}</span>
+                    <span className="text-[11px] text-[#8E8EA3]">
+                      {JSON.stringify(
+                        Object.fromEntries(
+                          Object.entries(evt.payload).filter(
+                            ([k]) => k !== dupKey,
+                          ),
+                        ),
+                      )}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => toggleDuplicateOnEvent(idx)}
+                      className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+                        hasDup
+                          ? "border-[#EF4444]/60 bg-[#EF4444]/20 text-[#FECACA]"
+                          : "border-[#2A2A3E] bg-transparent text-[#A1A1B5] hover:border-[#8B5CF6] hover:text-white"
+                      }`}
+                    >
+                      {hasDup ? "Duplicate Bug: ON" : "+ Inject Duplicate"}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={idx === 0}
+                      onClick={() => moveEvent(idx, -1)}
+                      aria-label="Move event up"
+                      className="rounded border border-[#232334] p-1 text-[#A1A1B5] hover:text-white disabled:opacity-30 cursor-pointer"
+                    >
+                      <ArrowUp className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={idx === editableEvents.length - 1}
+                      onClick={() => moveEvent(idx, 1)}
+                      aria-label="Move event down"
+                      className="rounded border border-[#232334] p-1 text-[#A1A1B5] hover:text-white disabled:opacity-30 cursor-pointer"
+                    >
+                      <ArrowDown className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </Card>
+      )}
+
       {runError && (
         <div className="mt-6">
           <ErrorBanner title="Replay error" message={runError} />
         </div>
       )}
 
-      {/* Pre-run Scenario Inspector (Empty / Ready State) */}
+      {/* Pre-run Scenario Card */}
       {!replay && (
         <div className="mt-6 grid gap-6 lg:grid-cols-12">
           <Card className="p-6 lg:col-span-7">
             <h2 className="text-base font-semibold text-[#F4F4F8]">
-              Built-In Demo: Multiplayer Game Desynchronization
+              {domain === "game-state"
+                ? "Built-In Demo 1: Multiplayer Game Desynchronization"
+                : "Built-In Demo 2: Checkout & Ledger Double-Charge Race"}
             </h2>
             <p className="mt-1.5 text-sm leading-6 text-[#A1A1B5]">
-              Two players (<strong>clientA</strong> and <strong>clientB</strong>)
-              start in the exact same spot with the exact same items (position
-              10,10 · 20 coins · 2 potions · 0 score). Six game actions happen
-              in order. When the bug is enabled, <strong>clientB</strong>{" "}
-              accidentally processes action #4 (using a potion) twice—causing
-              its potions and score to split away from both{" "}
-              <strong>clientA</strong> and the live X Layer TapeOut circuit.
+              {domain === "game-state" ? (
+                <>
+                  Two players (<strong>clientA</strong> and{" "}
+                  <strong>clientB</strong>) start at the exact same position
+                  with identical coins and potions. When a duplicate packet
+                  arrives on <strong>clientB</strong> without deduplication, its
+                  view splits away from both <strong>clientA</strong> and the
+                  live X Layer TapeOut circuit.
+                </>
+              ) : (
+                <>
+                  Two backend checkout replicas (<strong>nodeA</strong> and{" "}
+                  <strong>nodeB</strong>) process warehouse restocks, cart
+                  reservations, and wallet charges on the exact same Replay
+                  Engine and X Layer TapeOut <strong>CPU[41] #6</strong>{" "}
+                  circuit. On a retried payment webhook (<code>tx-3</code>),{" "}
+                  <strong>nodeB</strong> double-charges the customer wallet.
+                </>
+              )}
             </p>
 
             <div className="mt-5 flex flex-wrap gap-3">
-              <Button
-                onClick={() => void executeReplay(true)}
-                loading={running}
-              >
+              <Button onClick={() => void executeReplay()} loading={running}>
                 <Play className="h-4 w-4" />
-                Run Desync Scenario on X Layer
+                Run Live Replay on X Layer
               </Button>
-              {capsule && (
-                <Button
-                  variant="secondary"
-                  onClick={() => void handleDeterministicReReplay()}
-                  loading={reReplaying}
-                >
-                  <RefreshCw className="h-4 w-4" />
-                  Re-Replay Loaded Capsule
-                </Button>
-              )}
+              <Button
+                variant="secondary"
+                onClick={() => setShowEditor(true)}
+              >
+                <SlidersHorizontal className="h-4 w-4" />
+                Customize / Inject Own Bug
+              </Button>
             </div>
           </Card>
 
@@ -371,20 +605,19 @@ function ReplayStudioInner() {
               </h3>
               <Badge tone="observed">Observed Input</Badge>
             </div>
-            {status ? (
+            {editableEvents.length > 0 ? (
               <div className="mt-3 space-y-1.5 font-mono text-xs">
-                {status.builtinScenario.events.map((evt) => (
+                {editableEvents.map((evt) => (
                   <div
-                    key={evt.event_id}
+                    key={`${evt.sequence}-${evt.event_id}`}
                     className="flex items-center justify-between rounded-lg border border-[#1E1E2D] bg-[#0B0B0F] px-3 py-2 text-[#C4C4D4]"
                   >
                     <span>
                       #{evt.sequence} {evt.event_id} · {evt.type}
                     </span>
-                    {injectDesyncBug &&
-                      evt.payload.duplicateDeliveryOnClientB && (
-                        <Badge tone="error">dup on clientB</Badge>
-                      )}
+                    {Boolean(evt.payload[dupKey]) && (
+                      <Badge tone="error">dup injected</Badge>
+                    )}
                   </div>
                 ))}
               </div>
@@ -459,7 +692,7 @@ function ReplayStudioInner() {
                   <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#10B981]" />
                   <div>
                     <div className="text-sm font-semibold text-[#A7F3D0]">
-                      Zero Divergence — Observed Clients Match X Layer TapeOut
+                      Zero Divergence — Observed State Matches X Layer TapeOut
                       Reference
                     </div>
                     <p className="mt-1 text-xs text-[#D1FAE5]/85">
@@ -486,7 +719,6 @@ function ReplayStudioInner() {
             </div>
           )}
 
-          {/* Re-Replay Parity Banner */}
           {reReplayStatus && (
             <Card className="border-[#8B5CF6]/40 bg-[#8B5CF6]/[0.08] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -505,12 +737,12 @@ function ReplayStudioInner() {
             </Card>
           )}
 
-          {/* Capsule Commitment Strip — clean divider layout */}
+          {/* Capsule Commitment Strip */}
           <div className="grid divide-y divide-[#1E1E2D] border-y border-[#1E1E2D] py-4 text-xs sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
             <div className="py-2 lg:py-0 lg:pr-4">
               <div className="text-[11px] text-[#6F6F85]">Capsule ID</div>
-              <div className="mt-1 flex items-center gap-1.5 font-mono text-[#F4F4F8]">
-                <span className="truncate">{capsule.capsule_id}</span>
+              <div className="mt-1 truncate font-mono text-[#F4F4F8]">
+                {capsule.capsule_id}
               </div>
             </div>
             <div className="py-2 lg:px-4 lg:py-0">
@@ -525,7 +757,7 @@ function ReplayStudioInner() {
             <div className="py-2 lg:px-4 lg:py-0">
               <div className="flex items-center gap-1.5 text-[11px] text-[#6F6F85]">
                 <TapeOutMark size={12} className="text-[#C4B5FD]" />
-                <span>TapeOut Circuit & Pinned Block</span>
+                <span>TapeOut Circuit &amp; Pinned Block</span>
               </div>
               <div className="mt-1 font-mono text-[#E2E2EE]">
                 CPU[41] #{replay.referenceModel.circuit_id} @ #
@@ -544,7 +776,6 @@ function ReplayStudioInner() {
             </div>
           </div>
 
-          {/* Contextual Workspace Tabs (No Sidebar) */}
           <Tabs<ReplayTab>
             value={tab}
             onChange={setTab}
@@ -561,20 +792,42 @@ function ReplayStudioInner() {
               },
               {
                 id: "proofs",
-                label: "Onchain Circuit Proofs",
+                label: "Onchain Circuit Proofs & Lab",
                 count: replay.tapeoutTraces.length,
               },
               { id: "provenance", label: "Data Trust & Assumptions" },
             ]}
           />
 
-          {/* TAB 1: Replay Trace */}
+          {/* TAB 1: Visual Simulation + Interactive Event Scrubber + Side-by-Side State */}
           {tab === "trace" && activeSnapshot && (
             <div className="space-y-5">
-              {/* Interactive Event Timeline Scrubber */}
+              {/* Interactive 2D Arena (Game) OR Live Ledger Bars (Checkout) */}
+              {isGame ? (
+                <MultiplayerArena
+                  initialState={replay.initialState as MultiplayerGameState}
+                  snapshots={
+                    replay.snapshots as ReplayStepSnapshot<MultiplayerGameState>[]
+                  }
+                  selectedSeq={activeSnapshot.sequence}
+                  firstDivergentSeq={replay.divergence.firstDivergentSequence}
+                  onSelectSeq={setSelectedSeq}
+                />
+              ) : (
+                <LedgerVisualizer
+                  snapshots={
+                    replay.snapshots as ReplayStepSnapshot<LedgerCheckoutState>[]
+                  }
+                  selectedSeq={activeSnapshot.sequence}
+                  firstDivergentSeq={replay.divergence.firstDivergentSequence}
+                  onSelectSeq={setSelectedSeq}
+                />
+              )}
+
+              {/* Event Scrubber */}
               <div>
                 <div className="mb-2 flex items-center justify-between text-xs text-[#8E8EA3]">
-                  <span>Select an event step to inspect normalized states</span>
+                  <span>Click any step to inspect exact expected vs. observed values</span>
                   <span className="font-mono">
                     Step {activeSnapshot.sequence} of {replay.snapshots.length}
                   </span>
@@ -626,7 +879,7 @@ function ReplayStudioInner() {
                 </div>
               </div>
 
-              {/* Side-by-Side Expected (TapeOut) vs Observed (App Clients) */}
+              {/* Exact Expected vs Observed State Diff Panel */}
               <Card className="p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E1E2D] pb-4">
                   <div>
@@ -643,47 +896,65 @@ function ReplayStudioInner() {
                       payload: {JSON.stringify(activeSnapshot.event.payload)}
                     </span>
                     <Badge tone={activeSnapshot.diverged ? "error" : "success"}>
-                      {activeSnapshot.diverged ? "Expected ≠ Observed" : "Expected = Observed"}
+                      {activeSnapshot.diverged
+                        ? "Expected ≠ Observed"
+                        : "Expected = Observed"}
                     </Badge>
                   </div>
                 </div>
 
-                <div className="mt-5 grid gap-4 lg:grid-cols-11 lg:items-center">
-                  <div className="lg:col-span-5">
-                    <StateFieldsCard
-                      title="Expected State (from X Layer TapeOut CPU[41] #6)"
-                      badge={<Badge tone="reconstructed">Reconstructed</Badge>}
-                      view={activeSnapshot.expectedState.authoritative}
-                    />
-                  </div>
+                {(() => {
+                  const expAuth = (activeSnapshot.expectedState as JsonObject)
+                    .authoritative as Record<string, unknown>;
+                  const obsGroup = isGame
+                    ? ((activeSnapshot.observedState as JsonObject)
+                        .clients as Record<string, Record<string, unknown>>)
+                    : ((activeSnapshot.observedState as JsonObject)
+                        .nodes as Record<string, Record<string, unknown>>);
+                  const [firstKey, secondKey] = isGame
+                    ? ["clientA", "clientB"]
+                    : ["nodeA", "nodeB"];
+                  return (
+                    <div className="mt-5 grid gap-4 lg:grid-cols-11 lg:items-center">
+                      <div className="lg:col-span-5">
+                        <GenericStateCard
+                          title="Expected State (X Layer TapeOut CPU[41] #6)"
+                          badge={
+                            <Badge tone="reconstructed">Reconstructed</Badge>
+                          }
+                          view={expAuth}
+                        />
+                      </div>
 
-                  <div className="flex justify-center lg:col-span-1">
-                    <div
-                      className={`flex h-10 w-10 items-center justify-center rounded-full border font-mono text-lg font-bold ${
-                        activeSnapshot.diverged
-                          ? "border-[#EF4444]/50 bg-[#EF4444]/15 text-[#FCA5A5]"
-                          : "border-[#10B981]/50 bg-[#10B981]/15 text-[#6EE7B7]"
-                      }`}
-                    >
-                      {activeSnapshot.diverged ? "≠" : "="}
+                      <div className="flex justify-center lg:col-span-1">
+                        <div
+                          className={`flex h-10 w-10 items-center justify-center rounded-full border font-mono text-lg font-bold ${
+                            activeSnapshot.diverged
+                              ? "border-[#EF4444]/50 bg-[#EF4444]/15 text-[#FCA5A5]"
+                              : "border-[#10B981]/50 bg-[#10B981]/15 text-[#6EE7B7]"
+                          }`}
+                        >
+                          {activeSnapshot.diverged ? "≠" : "="}
+                        </div>
+                      </div>
+
+                      <div className="space-y-3 lg:col-span-5">
+                        <GenericStateCard
+                          title={`Observed State — ${firstKey}`}
+                          badge={<Badge tone="observed">Observed</Badge>}
+                          view={obsGroup[firstKey!]!}
+                          compareAgainst={expAuth}
+                        />
+                        <GenericStateCard
+                          title={`Observed State — ${secondKey}`}
+                          badge={<Badge tone="observed">Observed</Badge>}
+                          view={obsGroup[secondKey!]!}
+                          compareAgainst={expAuth}
+                        />
+                      </div>
                     </div>
-                  </div>
-
-                  <div className="space-y-3 lg:col-span-5">
-                    <StateFieldsCard
-                      title="Observed State — clientA"
-                      badge={<Badge tone="observed">Observed</Badge>}
-                      view={activeSnapshot.observedState.clients.clientA}
-                      compareAgainst={activeSnapshot.expectedState.authoritative}
-                    />
-                    <StateFieldsCard
-                      title="Observed State — clientB"
-                      badge={<Badge tone="observed">Observed</Badge>}
-                      view={activeSnapshot.observedState.clients.clientB}
-                      compareAgainst={activeSnapshot.expectedState.authoritative}
-                    />
-                  </div>
-                </div>
+                  );
+                })()}
               </Card>
             </div>
           )}
@@ -763,70 +1034,76 @@ function ReplayStudioInner() {
             </div>
           )}
 
-          {/* TAB 3: Live TapeOut Circuit Proofs */}
+          {/* TAB 3: Live TapeOut Circuit Proofs + Interactive Circuit Lab */}
           {tab === "proofs" && (
-            <Card className="p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[#F4F4F8]">
-                    <TapeOutMark size={16} className="text-[#C4B5FD]" />
-                    TapeOut Circuit Evaluations — X Layer CPU[41] #6 (8-bit
-                    Adder)
-                  </h2>
-                  <p className="mt-1 text-xs text-[#8E8EA3]">
-                    Processor{" "}
-                    <span className="font-mono">
-                      {replay.referenceModel.processor}
-                    </span>{" "}
-                    · Pinned block #{replay.referenceModel.block_number}
-                  </p>
+            <div className="space-y-6">
+              <Card className="p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[#F4F4F8]">
+                      <TapeOutMark size={16} className="text-[#C4B5FD]" />
+                      TapeOut Circuit Evaluations — X Layer CPU[41] #6 (8-bit
+                      Adder)
+                    </h2>
+                    <p className="mt-1 text-xs text-[#8E8EA3]">
+                      Processor{" "}
+                      <span className="font-mono">
+                        {replay.referenceModel.processor}
+                      </span>{" "}
+                      · Pinned block #{replay.referenceModel.block_number}
+                    </p>
+                  </div>
+                  <Badge tone="success">
+                    {replay.tapeoutTraces.length} Verified Transitions
+                  </Badge>
                 </div>
-                <Badge tone="success">
-                  {replay.tapeoutTraces.length} Verified Transitions
-                </Badge>
-              </div>
 
-              <div className="mt-4 overflow-x-auto">
-                <table className="w-full text-left font-mono text-xs">
-                  <thead>
-                    <tr className="border-b border-[#232334] text-[#8E8EA3]">
-                      <th className="pb-2.5 pr-4">Event</th>
-                      <th className="pb-2.5 pr-4">State Field</th>
-                      <th className="pb-2.5 pr-4">Inputs (LSB-first)</th>
-                      <th className="pb-2.5 pr-4">Onchain X Layer</th>
-                      <th className="pb-2.5 pr-4">Local TAP-02</th>
-                      <th className="pb-2.5">Parity</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#1C1C2B]">
-                    {replay.tapeoutTraces.map((t, idx) => (
-                      <tr key={`${t.eventId}-${t.field}-${idx}`}>
-                        <td className="py-2.5 pr-4 text-[#D4D4E2]">
-                          {t.eventId}
-                        </td>
-                        <td className="py-2.5 pr-4 text-[#C4B5FD]">
-                          {t.field}
-                        </td>
-                        <td className="py-2.5 pr-4 text-[#E2E2EE]">
-                          {t.inputsHex}
-                        </td>
-                        <td className="py-2.5 pr-4 text-[#6EE7B7]">
-                          {t.onChainOutputHex ?? "(local mode)"}
-                        </td>
-                        <td className="py-2.5 pr-4 text-[#E2E2EE]">
-                          {t.localOutputHex}
-                        </td>
-                        <td className="py-2.5">
-                          <Badge tone={t.verifiedBitForBit ? "success" : "error"}>
-                            {t.verifiedBitForBit ? "Match" : "Mismatch"}
-                          </Badge>
-                        </td>
+                <div className="mt-4 overflow-x-auto">
+                  <table className="w-full text-left font-mono text-xs">
+                    <thead>
+                      <tr className="border-b border-[#232334] text-[#8E8EA3]">
+                        <th className="pb-2.5 pr-4">Event</th>
+                        <th className="pb-2.5 pr-4">State Field</th>
+                        <th className="pb-2.5 pr-4">Inputs (LSB-first)</th>
+                        <th className="pb-2.5 pr-4">Onchain X Layer</th>
+                        <th className="pb-2.5 pr-4">Local TAP-02</th>
+                        <th className="pb-2.5">Parity</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </Card>
+                    </thead>
+                    <tbody className="divide-y divide-[#1C1C2B]">
+                      {replay.tapeoutTraces.map((t, idx) => (
+                        <tr key={`${t.eventId}-${t.field}-${idx}`}>
+                          <td className="py-2.5 pr-4 text-[#D4D4E2]">
+                            {t.eventId}
+                          </td>
+                          <td className="py-2.5 pr-4 text-[#C4B5FD]">
+                            {t.field}
+                          </td>
+                          <td className="py-2.5 pr-4 text-[#E2E2EE]">
+                            {t.inputsHex}
+                          </td>
+                          <td className="py-2.5 pr-4 text-[#6EE7B7]">
+                            {t.onChainOutputHex ?? "(local mode)"}
+                          </td>
+                          <td className="py-2.5 pr-4 text-[#E2E2EE]">
+                            {t.localOutputHex}
+                          </td>
+                          <td className="py-2.5">
+                            <Badge
+                              tone={t.verifiedBitForBit ? "success" : "error"}
+                            >
+                              {t.verifiedBitForBit ? "Match" : "Mismatch"}
+                            </Badge>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </Card>
+
+              <TapeOutCircuitLab />
+            </div>
           )}
 
           {/* TAB 4: Provenance & Reproducibility */}
@@ -871,8 +1148,8 @@ function ReplayStudioInner() {
                 <div className="rounded-xl border border-[#F59E0B]/25 bg-[#F59E0B]/[0.05] p-4">
                   <Badge tone="reconstructed">Reconstructed</Badge>
                   <p className="mt-2 text-xs text-[#8E8EA3]">
-                    Recreated deterministically from recorded state, events, and
-                    TapeOut CPU[41] #6.
+                    Calculated deterministically from recorded state, events,
+                    and TapeOut CPU[41] #6.
                   </p>
                   <ul className="mt-3 space-y-1 font-mono text-[11px] text-[#E2E2EE]">
                     {replay.divergence.reproducibility.reconstructed_fields.map(

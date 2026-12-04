@@ -382,18 +382,26 @@ export default function LandingPage() {
           </Reveal>
 
           <Reveal delayMs={150}>
-            <Card className="h-full p-5">
+            <Card className="h-full border-[#8B5CF6]/45 p-5">
               <div className="flex items-center justify-between">
-                <Server className="h-5 w-5 text-[#9A9AB0]" />
-                <Badge tone="neutral">Adapter Interface</Badge>
+                <Server className="h-5 w-5 text-[#A855F7]" />
+                <Badge tone="success">Implemented Demo</Badge>
               </div>
               <h3 className="mt-4 text-sm font-semibold text-[#F4F4F8]">
-                Backend & Event Logs
+                Checkout &amp; Ledger Replicas
               </h3>
-              <p className="mt-1.5 text-xs leading-5 text-[#8E8EA3]">
-                Turn server event logs into repeatable test cases while clearly
-                documenting which parts were captured vs. assumed.
+              <p className="mt-1.5 text-xs leading-5 text-[#A1A1B5]">
+                Two backend checkout services process stock and wallet charges
+                until a retried webhook double-charges Replica B—caught on the
+                exact same TapeOut circuit.
               </p>
+              <Link
+                href="/replay?domain=ledger-checkout"
+                className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-[#C4B5FD] hover:text-white"
+              >
+                Run Ledger Demo
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </Card>
           </Reveal>
 

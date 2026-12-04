@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createBuiltinMultiplayerDesyncScenario } from "@dsrn/demos/multiplayerGame";
+import { createBuiltinLedgerCheckoutScenario } from "@dsrn/demos/ledgerCheckout";
 import { VERIFIED_XLAYER_CIRCUITS } from "@dsrn/tapeout/constants";
 import { getXLayerAdapter, readRegistryConfig } from "@/lib/server";
 
@@ -9,11 +10,8 @@ export async function GET() {
   try {
     const adapter = getXLayerAdapter();
     const deployment = await adapter.inspectDeployment();
-    const {
-      adapter: gameAdapter,
-      initialState,
-      events,
-    } = createBuiltinMultiplayerDesyncScenario();
+    const game = createBuiltinMultiplayerDesyncScenario();
+    const ledger = createBuiltinLedgerCheckoutScenario();
     const registry = readRegistryConfig();
 
     return NextResponse.json({
@@ -41,10 +39,16 @@ export async function GET() {
       },
       registry,
       builtinScenario: {
-        scenario: gameAdapter.scenario,
-        initialState,
-        events,
-        provenance: gameAdapter.describeProvenance(),
+        scenario: game.adapter.scenario,
+        initialState: game.initialState,
+        events: game.events,
+        provenance: game.adapter.describeProvenance(),
+      },
+      ledgerScenario: {
+        scenario: ledger.adapter.scenario,
+        initialState: ledger.initialState,
+        events: ledger.events,
+        provenance: ledger.adapter.describeProvenance(),
       },
     });
   } catch (err) {
@@ -57,4 +61,3 @@ export async function GET() {
     );
   }
 }
-
