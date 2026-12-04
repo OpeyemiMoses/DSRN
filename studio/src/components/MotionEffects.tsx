@@ -88,9 +88,11 @@ export function TypewriterHeadline({
 export function LineRevealQuote({
   children,
   className = "",
+  textClassName = "text-[15px] leading-6 text-[#F5F1E8]",
 }: {
   children: React.ReactNode;
   className?: string;
+  textClassName?: string;
 }) {
   return (
     <div className={`relative flex items-stretch ${className}`}>
@@ -98,8 +100,8 @@ export function LineRevealQuote({
         aria-hidden="true"
         className="w-[2.5px] shrink-0 origin-top rounded-full bg-[#F2A900] dsrn-line-grow"
       />
-      <div className="overflow-hidden pl-4">
-        <p className="text-[15px] leading-6 text-[#F5F1E8] dsrn-emerge-from-line">
+      <div className="overflow-hidden pl-3.5">
+        <p className={`${textClassName} dsrn-emerge-from-line`}>
           {children}
         </p>
       </div>

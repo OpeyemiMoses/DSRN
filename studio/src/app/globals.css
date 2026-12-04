@@ -320,6 +320,38 @@ pre,
   animation: viaBeat 3.6s ease-in-out infinite;
 }
 
+@keyframes mascotHopOff {
+  0% {
+    transform: translate(-50%, 0px) rotate(0deg);
+  }
+  42% {
+    transform: translate(-115%, -34px) rotate(-14deg);
+  }
+  100% {
+    transform: translate(-178%, 52px) rotate(-4deg);
+  }
+}
+
+@keyframes mascotHopBack {
+  0% {
+    transform: translate(-178%, 52px) rotate(-4deg);
+  }
+  48% {
+    transform: translate(-110%, -28px) rotate(10deg);
+  }
+  100% {
+    transform: translate(-50%, 0px) rotate(0deg);
+  }
+}
+
+.dsrn-mascot-hop-off {
+  animation: mascotHopOff 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.dsrn-mascot-hop-back {
+  animation: mascotHopBack 0.54s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 .dsrn-mascot-blink {
   transform-box: fill-box;
   transform-origin: center;
@@ -347,7 +379,9 @@ pre,
   .dsrn-copper-bus-pulse,
   .dsrn-via-beat,
   .dsrn-mascot-blink,
-  .dsrn-mascot-breath {
+  .dsrn-mascot-breath,
+  .dsrn-mascot-hop-off,
+  .dsrn-mascot-hop-back {
     animation: none;
   }
 }

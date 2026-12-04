@@ -61,7 +61,10 @@ npm run dsrn -- regress incident.capsule.json --write-fix fix.capsule.json`;
 
 export default function LandingPage() {
   const { status, effectiveRegistryAddress } = useStudio();
-  const [heroMood, setHeroMood] = useState<MascotMood>("idle");
+  const [mascotJumped, setMascotJumped] = useState(false);
+  const [hasInteracted, setHasInteracted] = useState(false);
+
+  const heroMood: MascotMood = mascotJumped ? "happy" : "idle";
 
   return (
     <div>
@@ -72,58 +75,67 @@ export default function LandingPage() {
           className="pointer-events-none absolute inset-x-0 top-0 h-[540px] bg-[radial-gradient(ellipse_75%_55%_at_50%_0%,rgba(242,169,0,0.11),rgba(184,117,0,0.03)_50%,transparent_80%)]"
         />
 
-        <div className="relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-12 sm:px-6 md:pt-16 lg:px-8">
-          {/* Precisely Left-Aligned Hero Composition + Mascot Companion */}
-          <div className="grid items-center gap-10 lg:grid-cols-12">
-            <div className="space-y-6 lg:col-span-9">
-              <TypewriterHeadline className="text-[clamp(1.75rem,4.6vw,4.25rem)] font-bold leading-[1.05] tracking-[-0.03em] text-[#FFFFFF]" />
+        <div className="relative z-10 mx-auto max-w-6xl px-4 pb-20 pt-16 sm:px-6 md:pt-24 lg:px-8">
+          {/* Monumental Centered Single-Line Hero + Perched Jumping Mascot on Open Studio */}
+          <div className="mx-auto flex max-w-5xl flex-col items-center text-center">
+            <TypewriterHeadline className="text-[clamp(1.85rem,5.25vw,4.85rem)] font-bold leading-[1.05] tracking-[-0.032em] text-[#FFFFFF]" />
 
-              <p className="max-w-2xl text-base leading-7 text-[#D4CFC4] sm:text-lg">
-                Capture complex application-state scenarios as portable Replay
-                Capsules. Replay them, compare behavior, identify divergence,
-                and reuse the evidence.
-              </p>
+            <p className="mt-6 max-w-2xl text-base leading-7 text-[#D4CFC4] sm:text-lg">
+              Capture complex application-state scenarios as portable Replay
+              Capsules. Replay them, compare behavior, identify divergence, and
+              reuse the evidence.
+            </p>
 
-              <LineRevealQuote className="max-w-xl">
+            <div className="mt-5 flex justify-center text-left">
+              <LineRevealQuote textClassName="text-xs leading-5 text-[#A5A195] sm:text-[13px]">
                 A bug report should be something you can execute, not merely
                 something you can read.
               </LineRevealQuote>
+            </div>
 
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <Link
-                  href="/studio"
-                  onMouseEnter={() => setHeroMood("happy")}
-                  onMouseLeave={() => setHeroMood("idle")}
+            {/* Action Row — Mascot perches right on top of Open Studio and leaps off to the left on hover */}
+            <div className="mt-20 flex flex-wrap items-center justify-center gap-4">
+              <div
+                className="relative inline-flex"
+                onMouseEnter={() => {
+                  setHasInteracted(true);
+                  setMascotJumped(true);
+                }}
+                onMouseLeave={() => setMascotJumped(false)}
+              >
+                {/* Perched DSRN Chip Mascot sitting directly on the top edge of Open Studio */}
+                <div
+                  className={`absolute -top-[68px] left-1/2 z-20 ${
+                    mascotJumped ? "pointer-events-none" : "pointer-events-auto"
+                  } ${
+                    !hasInteracted
+                      ? "-translate-x-1/2"
+                      : mascotJumped
+                        ? "dsrn-mascot-hop-off"
+                        : "dsrn-mascot-hop-back"
+                  }`}
                 >
+                  <DsrnMascot mood={heroMood} size={78} />
+                </div>
+
+                <Link href="/studio">
                   <Button size="lg">
                     Open Studio
                     <ArrowRight className="h-4 w-4" />
                   </Button>
                 </Link>
-                <a
-                  href="#interactive-circuit"
-                  onMouseEnter={() => setHeroMood("curious")}
-                  onMouseLeave={() => setHeroMood("idle")}
-                >
-                  <Button size="lg" variant="secondary">
-                    Explore how it works
-                  </Button>
-                </a>
               </div>
-            </div>
 
-            {/* The DSRN Chip Mascot carrying its miniature desktop PC */}
-            <div
-              className="flex items-center justify-center lg:col-span-3 lg:justify-end"
-              onMouseEnter={() => setHeroMood("discovering")}
-              onMouseLeave={() => setHeroMood("idle")}
-            >
-              <DsrnMascot mood={heroMood} size={184} />
+              <a href="#interactive-circuit">
+                <Button size="lg" variant="secondary">
+                  Explore how it works
+                </Button>
+              </a>
             </div>
           </div>
 
-          {/* Live Interactive Oscilloscope & First-Divergence Workbench */}
-          <Reveal delayMs={140} className="mt-14">
+          {/* Live Interactive Oscilloscope pushed down with generous breathing room */}
+          <Reveal delayMs={140} className="mt-28 sm:mt-32">
             <LiveOscilloscopeWorkbench />
           </Reveal>
         </div>
