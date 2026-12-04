@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import {
   getAddress,
+  zeroAddress,
   zeroHash,
   type Address,
   type Hex,
@@ -28,6 +29,15 @@ export interface OnChainCapsuleRecord {
   blockNumber: bigint;
   capsuleVersion: number;
   tapeoutChainId: bigint;
+}
+
+export interface OnChainTapeOutProofRecord {
+  verified: boolean;
+  divergenceProven: boolean;
+  stateful: boolean;
+  inputsHash: `0x${string}`;
+  expectedOutputHash: `0x${string}`;
+  observedOutputHash: `0x${string}`;
 }
 
 export interface PublishCapsuleResult {
@@ -73,6 +83,7 @@ export async function deployDsrnRegistry(
   walletClient: WalletClient,
   publicClient: PublicClient,
   bytecode: Hex = loadCompiledRegistryBytecode(),
+  tapeoutFactory: Address = zeroAddress,
 ): Promise<{ address: Address; txHash: `0x${string}`; blockNumber: bigint }> {
   const account = walletClient.account;
   if (!account) {
@@ -82,6 +93,7 @@ export async function deployDsrnRegistry(
   const txHash = await walletClient.deployContract({
     abi: DSRN_REGISTRY_ABI,
     bytecode,
+    args: [tapeoutFactory],
     account,
     chain: walletClient.chain,
   });
@@ -218,6 +230,36 @@ export class DsrnRegistryClient {
       capsuleVersion: Number(capsuleVersion),
       tapeoutChainId,
     };
+  }
+
+  async getVerificationProofByBytes32(
+    capsuleIdBytes32: `0x${string}`,
+  ): Promise<OnChainTapeOutProofRecord | null> {
+    try {
+      const [
+        verified,
+        divergenceProven,
+        stateful,
+        inputsHash,
+        expectedOutputHash,
+        observedOutputHash,
+      ] = await this.publicClient.readContract({
+        address: this.address,
+        abi: DSRN_REGISTRY_ABI,
+        functionName: "getVerificationProof",
+        args: [capsuleIdBytes32],
+      });
+      return {
+        verified,
+        divergenceProven,
+        stateful,
+        inputsHash,
+        expectedOutputHash,
+        observedOutputHash,
+      };
+    } catch {
+      return null;
+    }
   }
 
   async listCapsuleIds(): Promise<`0x${string}`[]> {

@@ -1,0 +1,133 @@
+{
+  "name": "DSRN 32-bit Ripple-Carry State Transition Circuit",
+  "chainId": 196,
+  "processorIndex": 41,
+  "processor": "0xeab9f1fba310dbfd80cd2090679c80f155257f88",
+  "circuitId": "16",
+  "owner": "0x97A4B585cEAFb8F9945ba5c32516f7951A44e2d3",
+  "txHash": "0xedfbe31ed0fffde7ab58c89e278aa71e16d287380dea67b631ddac989f5bf9fe",
+  "blockNumber": "77621218",
+  "gasUsed": "357489",
+  "tapeoutFeeWei": "1300000000000000",
+  "info": {
+    "nIn": 65,
+    "nOut": 36,
+    "nState": 0,
+    "gateCount": 288
+  },
+  "netlistByteLength": 328,
+  "netlistHex": "0x02eab9f1fba310dbfd80cd2090679c80f155257f880000000000000006110900000200000300000400000500000600000700000800000900002200002300002400002500002600002700002800002900004202eab9f1fba310dbfd80cd2090679c80f155257f880000000000000006110900000a00000b00000c00000d00000e00000f00001000001100002a00002b00002c00002d00002e00002f00003000003100004b02eab9f1fba310dbfd80cd2090679c80f155257f880000000000000006110900001200001300001400001500001600001700001800001900003200003300003400003500003600003700003800003900005402eab9f1fba310dbfd80cd2090679c80f155257f880000000000000006110900001a00001b00001c00001d00001e00001f00002000002100003a00003b00003c00003d00003e00003f00004000004100005d",
+  "reencodedMatches": true,
+  "refClosure": [
+    {
+      "processor": "0xEAB9f1FBa310DBFD80Cd2090679C80f155257f88",
+      "circuitId": "6",
+      "info": {
+        "nIn": 17,
+        "nOut": 9,
+        "nState": 0,
+        "gateCount": 72
+      }
+    }
+  ],
+  "explorerTxUrl": "https://www.oklink.com/xlayer/tx/0xedfbe31ed0fffde7ab58c89e278aa71e16d287380dea67b631ddac989f5bf9fe",
+  "explorerProcessorUrl": "https://www.oklink.com/xlayer/address/0xeab9f1fba310dbfd80cd2090679c80f155257f88",
+  "verifiedVectors": [
+    {
+      "label": "0 + 0",
+      "a": 0,
+      "b": 0,
+      "cin": 0,
+      "inputsHex": "0x000000000000000000",
+      "onChainHex": "0x0000000000",
+      "localHex": "0x0000000000",
+      "sum32": 0,
+      "carryOut": 0,
+      "matchesBitForBit": true
+    },
+    {
+      "label": "$1,499.00 + $250.00 (cents)",
+      "a": 149900,
+      "b": 25000,
+      "cin": 0,
+      "inputsHex": "0x8c490200a861000000",
+      "onChainHex": "0x3457090000",
+      "localHex": "0x3457090000",
+      "sum32": 174900,
+      "carryOut": 0,
+      "matchesBitForBit": true
+    },
+    {
+      "label": "Byte 0->1 ripple (255 + 1)",
+      "a": 255,
+      "b": 1,
+      "cin": 0,
+      "inputsHex": "0xff0000000100000000",
+      "onChainHex": "0x0003000000",
+      "localHex": "0x0003000000",
+      "sum32": 256,
+      "carryOut": 0,
+      "matchesBitForBit": true
+    },
+    {
+      "label": "Byte 1->2 ripple (65535 + 1)",
+      "a": 65535,
+      "b": 1,
+      "cin": 0,
+      "inputsHex": "0xffff00000100000000",
+      "onChainHex": "0x0001060000",
+      "localHex": "0x0001060000",
+      "sum32": 65536,
+      "carryOut": 0,
+      "matchesBitForBit": true
+    },
+    {
+      "label": "Byte 2->3 ripple (16777215 + 1)",
+      "a": 16777215,
+      "b": 1,
+      "cin": 0,
+      "inputsHex": "0xffffff000100000000",
+      "onChainHex": "0x0001020c00",
+      "localHex": "0x0001020c00",
+      "sum32": 16777216,
+      "carryOut": 0,
+      "matchesBitForBit": true
+    },
+    {
+      "label": "32-bit overflow (0xFFFFFFFF + 1)",
+      "a": 4294967295,
+      "b": 1,
+      "cin": 0,
+      "inputsHex": "0xffffffff0100000000",
+      "onChainHex": "0x0001020408",
+      "localHex": "0x0001020408",
+      "sum32": 0,
+      "carryOut": 1,
+      "matchesBitForBit": true
+    },
+    {
+      "label": "Sub 100000 - 35000 (2s comp)",
+      "a": 100000,
+      "b": 4294932295,
+      "cin": 1,
+      "inputsHex": "0xa08601004777ffff01",
+      "onChainHex": "0xe8fa010408",
+      "localHex": "0xe8fa010408",
+      "sum32": 65000,
+      "carryOut": 1,
+      "matchesBitForBit": true
+    },
+    {
+      "label": "Sub underflow 1000 - 2500 (cout=0)",
+      "a": 1000,
+      "b": 4294964795,
+      "cin": 1,
+      "inputsHex": "0xe80300003bf6ffff01",
+      "onChainHex": "0x24f5fdfb07",
+      "localHex": "0x24f5fdfb07",
+      "sum32": 4294965796,
+      "carryOut": 0,
+      "matchesBitForBit": true
+    }
+  ]
+}

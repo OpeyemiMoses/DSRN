@@ -112,4 +112,12 @@ export interface OnChainRecordView {
   blockNumber: string;
   capsuleVersion: number;
   tapeoutChainId: string;
+  onChainProof?: {
+    verified: boolean;
+    divergenceProven: boolean;
+    stateful: boolean;
+    inputsHash: `0x${string}`;
+    expectedOutputHash: `0x${string}`;
+    observedOutputHash: `0x${string}`;
+  } | null;
 }

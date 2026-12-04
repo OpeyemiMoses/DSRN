@@ -216,3 +216,126 @@ export async function loadPrimaryAdder8Circuit(
     { blockNumber },
   );
 }
+
+/**
+ * DSRN 32-bit Ripple-Carry State Transition Circuit (`CPU[41] #16`, 288 NAND gates).
+ * Taped out natively by DSRN on X Layer Mainnet (block #77621218) by composing
+ * 4x REF to CPU[41] #6 with hardware ripple-carry propagation across all 4 bytes.
+ * Supports real production integers up to 2,147,483,647 (e.g. $21.47M in cents).
+ */
+export const MAX_U31_VALUE = 2_147_483_647;
+
+function uint32ToBitsLE(value: number): Bit[] {
+  const u = value >>> 0;
+  const bits: Bit[] = [];
+  for (let i = 0; i < 32; i++) {
+    bits.push(((u >>> i) & 1) as Bit);
+  }
+  return bits;
+}
+
+export function encodeBoundedDeltaForAdder32(
+  currentValue: number,
+  delta: number,
+): EncodedAdderInput {
+  if (
+    !Number.isInteger(currentValue) ||
+    currentValue < 0 ||
+    currentValue > MAX_U31_VALUE
+  ) {
+    throw new RangeError(
+      `currentValue must be an integer in [0, ${MAX_U31_VALUE}], got ${currentValue}`,
+    );
+  }
+  if (
+    !Number.isInteger(delta) ||
+    delta < -MAX_U31_VALUE ||
+    delta > MAX_U31_VALUE
+  ) {
+    throw new RangeError(
+      `delta must be an integer in [-${MAX_U31_VALUE}, ${MAX_U31_VALUE}], got ${delta}`,
+    );
+  }
+
+  const isSubtraction = delta < 0;
+  const a = currentValue >>> 0;
+  const b = isSubtraction ? (~(Math.abs(delta) >>> 0)) >>> 0 : delta >>> 0;
+  const cin: Bit = isSubtraction ? 1 : 0;
+
+  const bits: Bit[] = [...uint32ToBitsLE(a), ...uint32ToBitsLE(b), cin];
+  const inputsHex = packBitsHex(bits);
+
+  return { a, b, cin, isSubtraction, inputsHex };
+}
+
+export function decodeAdder32TransitionOutput(
+  outputHex: `0x${string}`,
+  isSubtraction: boolean,
+): DecodedAdderTransition {
+  const bits = unpackBitsHex(outputHex, 36);
+  // Output layout from 4x REF(adder8): [s0..7, c1, s8..15, c2, s16..23, c3, s24..31, cout]
+  const sumBits: Bit[] = [
+    ...bits.slice(0, 8),
+    ...bits.slice(9, 17),
+    ...bits.slice(18, 26),
+    ...bits.slice(27, 35),
+  ];
+  let sumBig = 0n;
+  for (let i = 0; i < 32; i++) {
+    if (sumBits[i] === 1) sumBig |= 1n << BigInt(i);
+  }
+  const rawSum = Number(sumBig);
+  const carryOut = bits[35]!;
+
+  if (isSubtraction) {
+    const underflow = carryOut === 0;
+    return {
+      rawSum8: rawSum,
+      carryOut,
+      overflow: false,
+      underflow,
+      clamped: underflow,
+      nextValue: underflow ? 0 : Math.min(MAX_U31_VALUE, rawSum),
+    };
+  }
+
+  const overflow = carryOut === 1 || rawSum > MAX_U31_VALUE;
+  return {
+    rawSum8: rawSum,
+    carryOut,
+    overflow,
+    underflow: false,
+    clamped: overflow,
+    nextValue: overflow ? MAX_U31_VALUE : rawSum,
+  };
+}
+
+export function encodeObservedValueAsAdder32Output(
+  observedValue: number,
+  carryOut: Bit = 1,
+): `0x${string}` {
+  const clamped = Math.max(0, Math.min(MAX_U31_VALUE, Math.trunc(observedValue)));
+  const bits = uint32ToBitsLE(clamped);
+  const packed: Bit[] = [
+    ...bits.slice(0, 8),
+    0,
+    ...bits.slice(8, 16),
+    0,
+    ...bits.slice(16, 24),
+    0,
+    ...bits.slice(24, 32),
+    carryOut,
+  ];
+  return packBitsHex(packed);
+}
+
+export async function loadDsrnAdder32Circuit(
+  adapter: TapeOutXLayerAdapter,
+  blockNumber?: bigint,
+): Promise<LoadedOnChainCircuit> {
+  return adapter.loadCircuitFromChain(
+    VERIFIED_XLAYER_CIRCUITS.adder32.processor,
+    VERIFIED_XLAYER_CIRCUITS.adder32.circuitId,
+    { blockNumber },
+  );
+}

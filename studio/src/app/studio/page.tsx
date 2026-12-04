@@ -445,7 +445,7 @@ export default function StudioDashboardPage() {
             onChange={setWorkbenchTab}
             items={[
               { id: "sandbox", label: "Live App Bug-Capture Sandbox" },
-              { id: "circuits", label: "Multi-Circuit TapeOut Lab (3 Circuits)" },
+              { id: "circuits", label: "Multi-Circuit TapeOut Lab (4 Circuits)" },
               { id: "setup", label: "Drop-In Stack & CI Setup" },
             ]}
           />

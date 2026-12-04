@@ -15,7 +15,7 @@ import { TapeOutMark, XLayerMark } from "@/components/PartnerLogos";
 import { useStudio } from "@/lib/store";
 import type { ReplayCapsuleV1 } from "@dsrn/capsule/schema";
 
-type CircuitTab = "adder8" | "alu4" | "statefulRefLatch";
+type CircuitTab = "adder32" | "adder8" | "alu4" | "statefulRefLatch";
 
 interface BeatSample {
   beat: number;
@@ -82,7 +82,11 @@ function BitWireRow({
 export function TapeOutCircuitLab() {
   const router = useRouter();
   const { saveCapsule } = useStudio();
-  const [circuit, setCircuit] = useState<CircuitTab>("adder8");
+  const [circuit, setCircuit] = useState<CircuitTab>("adder32");
+
+  // DSRN 32-bit Ripple-Carry Adder (CPU[41] #16, 288 NAND)
+  const [a32, setA32] = useState(149900);
+  const [delta32, setDelta32] = useState(-35000);
 
   // Adder8 inputs
   const [a8, setA8] = useState(42);
@@ -116,11 +120,13 @@ export function TapeOutCircuitLab() {
     try {
       const prevHex = overrideStateHex ?? latchStateHex;
       const payload =
-        circuit === "adder8"
-          ? { circuit, a: a8, b: b8, cin }
-          : circuit === "alu4"
-            ? { circuit, a: a4, b: b4, op: aluOp }
-            : { circuit, stateHex: prevHex };
+        circuit === "adder32"
+          ? { circuit, a: a32, delta: delta32 }
+          : circuit === "adder8"
+            ? { circuit, a: a8, b: b8, cin }
+            : circuit === "alu4"
+              ? { circuit, a: a4, b: b4, op: aluOp }
+              : { circuit, stateHex: prevHex };
 
       const res = await fetch("/api/tapeout/eval", {
         method: "POST",
@@ -250,7 +256,7 @@ export function TapeOutCircuitLab() {
             </h3>
             <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#25B47A]">
               <XLayerMark size={11} className="text-[#F5F1E8]" />
-              X Layer 196 · 3 Verified Circuits
+              X Layer 196 · 4 Verified Circuits (incl. DSRN #16)
             </span>
           </div>
           <p className="mt-1 text-xs text-[#A5A195]">
@@ -272,6 +278,7 @@ export function TapeOutCircuitLab() {
           setError(null);
         }}
         items={[
+          { id: "adder32", label: "DSRN #16 · 32-bit Adder (288 NAND)" },
           { id: "adder8", label: "CPU[41] #6 · 8-bit Adder (72 NAND)" },
           { id: "alu4", label: "CPU[41] #9 · 4-bit ALU (137 NAND)" },
           { id: "statefulRefLatch", label: "CPU[2] #10 · Stateful LATCH + REF" },
@@ -279,6 +286,150 @@ export function TapeOutCircuitLab() {
       />
 
       <div className="mt-5 space-y-5">
+        {circuit === "adder32" && (
+          <div className="grid gap-5 lg:grid-cols-2">
+            <div className="space-y-4">
+              <div className="rounded-lg border border-[#F2A900]/35 bg-[#F2A900]/[0.06] px-3 py-2 text-xs text-[#E6E1D6]">
+                <strong className="text-[#FFBD45]">
+                  Taped out natively by DSRN on X Layer Mainnet (Block #77621218)
+                </strong>
+                : composes 4× <code className="font-mono">REF(CPU[41] #6)</code>{" "}
+                with ripple-carry propagation into a 288-gate, 32-bit hardware
+                transition engine (<code className="font-mono">0..2,147,483,647</code>).
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-mono text-[11px] text-[#A5A195]">
+                    Current 32-bit Register A
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={2147483647}
+                    value={a32}
+                    onChange={(e) =>
+                      setA32(
+                        Math.max(
+                          0,
+                          Math.min(2_147_483_647, Number(e.target.value) || 0),
+                        ),
+                      )
+                    }
+                    className="mt-1 h-9 w-full rounded-lg border border-[#302D25] bg-[#0A0A09] px-3 font-mono text-sm text-[#F5F1E8]"
+                  />
+                </div>
+                <div>
+                  <label className="block font-mono text-[11px] text-[#A5A195]">
+                    Signed Delta (±2.14B)
+                  </label>
+                  <input
+                    type="number"
+                    min={-2147483647}
+                    max={2147483647}
+                    value={delta32}
+                    onChange={(e) =>
+                      setDelta32(
+                        Math.max(
+                          -2_147_483_647,
+                          Math.min(2_147_483_647, Number(e.target.value) || 0),
+                        ),
+                      )
+                    }
+                    className="mt-1 h-9 w-full rounded-lg border border-[#302D25] bg-[#0A0A09] px-3 font-mono text-sm text-[#FFBD45]"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                <Button onClick={() => void runLiveEval()} loading={loading}>
+                  <Play className="h-4 w-4" />
+                  Evaluate Live on DSRN #16
+                </Button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => {
+                    setA32(149900);
+                    setDelta32(-35000);
+                  }}
+                >
+                  $1,499 − $350 (Cents)
+                </Button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => {
+                    setA32(65535);
+                    setDelta32(1);
+                  }}
+                >
+                  65,535 + 1 (Carry Ripple)
+                </Button>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-[#2A2720] bg-[#0A0A09] p-4">
+              <div className="text-xs font-semibold text-[#F5F1E8]">
+                DSRN CPU[41] #16 Output (36 wires: 4×8 sum + 4 byte carries)
+              </div>
+              {outputs && result?.circuit === "adder32" ? (
+                <div className="mt-4 space-y-4">
+                  <div className="rounded-lg border border-[#25B47A]/35 bg-[#25B47A]/[0.07] p-3 font-mono text-sm text-[#A7F3D0]">
+                    {a32.toLocaleString()}{" "}
+                    {delta32 >= 0
+                      ? `+ ${delta32.toLocaleString()}`
+                      : `− ${Math.abs(delta32).toLocaleString()}`}{" "}
+                    ={" "}
+                    <strong className="text-lg text-white">
+                      {Number(outputs.nextValue).toLocaleString()}
+                    </strong>
+                    <span className="ml-2 text-xs text-[#A5A195]">
+                      (cout={String(outputs.carryOut)})
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 font-mono text-xs">
+                    <div className="rounded-lg border border-[#2A2720] bg-[#12120F] p-2.5">
+                      <div className="text-[10px] text-[#787366]">
+                        ONCHAIN X LAYER (#16)
+                      </div>
+                      <div className="mt-0.5 text-[#6EE7B7]">
+                        {String(outputs.onChainOutputHex)}
+                      </div>
+                    </div>
+                    <div className="rounded-lg border border-[#2A2720] bg-[#12120F] p-2.5">
+                      <div className="text-[10px] text-[#787366]">
+                        LOCAL TAP-02 (288 NAND)
+                      </div>
+                      <div className="mt-0.5 text-[#E2E2EE]">
+                        {String(outputs.localOutputHex)}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="font-mono text-[#A5A195]">
+                      Block #{String(result.blockNumber)} · 288 NAND gates
+                    </span>
+                    <Badge tone="success">
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      Bit-for-Bit Match
+                    </Badge>
+                  </div>
+                </div>
+              ) : (
+                <p className="mt-4 text-xs text-[#787366]">
+                  Click &ldquo;Evaluate Live on DSRN #16&rdquo; to execute{" "}
+                  <span className="font-mono">
+                    {a32.toLocaleString()} {delta32 >= 0 ? "+" : "−"}{" "}
+                    {Math.abs(delta32).toLocaleString()}
+                  </span>{" "}
+                  through DSRN&apos;s own 288-gate 32-bit TapeOut circuit on X
+                  Layer mainnet.
+                </p>
+              )}
+            </div>
+          </div>
+        )}
         {circuit === "adder8" && (
           <div className="grid gap-5 lg:grid-cols-2">
             <div className="space-y-4">

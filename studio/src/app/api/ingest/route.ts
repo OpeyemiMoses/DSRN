@@ -11,7 +11,7 @@ import {
   type GenericRegisterState,
 } from "@dsrn/core/index";
 import { parseRawAppLogTrace } from "@/lib/logParser";
-import { getCachedAdder8Circuit, getXLayerAdapter } from "@/lib/server";
+import { getCachedAdder32Circuit, getXLayerAdapter } from "@/lib/server";
 import {
   buildServerMarkdownReport,
   buildServerShareableReplayUrl,
@@ -74,7 +74,7 @@ export async function POST(request: Request) {
 
     const parsed = parseRawAppLogTrace(rawBody);
     const xlayer = getXLayerAdapter();
-    const loadedAdder8 = await getCachedAdder8Circuit(xlayer);
+    const loadedAdder32 = await getCachedAdder32Circuit(xlayer);
 
     const adapter = new GenericStateAdapter({
       domain: parsed.domain,
@@ -90,7 +90,7 @@ export async function POST(request: Request) {
       {
         mode,
         adapter: xlayer,
-        loadedAdder8,
+        loadedAdder32,
       },
     );
 

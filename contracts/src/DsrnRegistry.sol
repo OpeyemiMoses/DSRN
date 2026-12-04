@@ -1,15 +1,33 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-/// @title DSRN Registry — Deterministic State Replay Network Commitment Registry
-/// @notice Records immutable commitments, TapeOut circuit references, explicit versioning,
-///         and publication provenance for Replay Capsules on X Layer.
-/// @dev Stores ONLY compact commitments and metadata onchain; capsule payloads stay offchain.
-///      IMPORTANT: This contract proves publication/provenance of a commitment; it does NOT
-///      claim that a replay is correct merely because a manifest hash was published.
-///      Independent verifiers must check payload canonical hash and evaluate the TapeOut circuit.
+interface ITapeOutFactory {
+    function isCPU(address cpu) external view returns (bool);
+}
+
+interface ITapeOutProcessor {
+    function eval(uint256 id, bytes calldata inputs) external view returns (bytes memory);
+    function step(uint256 id, bytes calldata state, bytes calldata inputs)
+        external
+        view
+        returns (bytes memory newState, bytes memory outputs);
+}
+
+/// @title DSRN Registry v2 — Onchain TapeOut-Verifying Replay Capsule Registry
+/// @notice Records immutable Replay Capsule commitments, parent->child lineage,
+///         and chain-enforced TapeOut circuit transition & divergence proofs on X Layer.
+/// @dev Two publication modes are cleanly separated:
+///      1. `publishCapsule(...)` — Commitment & lineage provenance only (`verified == false`).
+///      2. `publishVerifiedCapsule(...)` — Verifies `ITapeOutFactory.isCPU(processor)` and
+///         invokes `ITapeOutProcessor.eval()` or `.step()` ONCHAIN inside the transaction,
+///         cryptographically proving expected hardware output and optional observed-vs-expected
+///         divergence (`verified == true`).
+///      Payloads remain offchain; only compact hashes and circuit proofs are stored.
 contract DsrnRegistry {
-    string public constant REGISTRY_VERSION = "1.0.0";
+    string public constant REGISTRY_VERSION = "2.0.0";
+
+    /// @notice Official TapeOut ProcessorFactory on this chain (`0x1f09...0761` on X Layer 196).
+    address public immutable tapeoutFactory;
 
     struct CapsuleRecord {
         address publisher;
@@ -24,7 +42,25 @@ contract DsrnRegistry {
         uint256 tapeoutChainId;
     }
 
+    struct OnChainTapeOutProof {
+        bool verified;
+        bool divergenceProven;
+        bool stateful;
+        bytes32 inputsHash;
+        bytes32 expectedOutputHash;
+        bytes32 observedOutputHash;
+    }
+
+    struct TapeOutProofInput {
+        bytes stateBefore;
+        bytes transitionInputs;
+        bytes claimedExpectedOutput;
+        bytes observedOutput;
+        bool requireDivergence;
+    }
+
     mapping(bytes32 => CapsuleRecord) private _capsules;
+    mapping(bytes32 => OnChainTapeOutProof) private _proofs;
     bytes32[] private _capsuleIds;
 
     event CapsulePublished(
@@ -39,6 +75,19 @@ contract DsrnRegistry {
         uint256 tapeoutChainId
     );
 
+    event VerifiedCapsulePublished(
+        bytes32 indexed capsuleId,
+        bytes32 indexed manifestHash,
+        address indexed publisher,
+        address processor,
+        uint256 circuitId,
+        bool divergenceProven,
+        bool stateful,
+        bytes32 inputsHash,
+        bytes32 expectedOutputHash,
+        bytes32 observedOutputHash
+    );
+
     error InvalidCapsuleId();
     error InvalidManifestHash();
     error InvalidProcessor();
@@ -48,14 +97,15 @@ contract DsrnRegistry {
     error ParentCapsuleNotFound(bytes32 parentCapsuleId);
     error CapsuleNotFound(bytes32 capsuleId);
     error IndexOutOfBounds(uint256 index, uint256 length);
+    error UnregisteredTapeOutProcessor(address processor);
+    error TapeOutOutputMismatch(bytes32 actualHash, bytes32 claimedHash);
+    error DivergenceNotProven();
 
-    /// @notice Publish a Replay Capsule commitment and its TapeOut circuit reference.
-    /// @param capsuleId Deterministic bytes32 identifier (e.g. sha256(capsule_id)).
-    /// @param manifestHash SHA-256 digest of the canonicalized Replay Capsule v1 manifest.
-    /// @param processor TapeOut processor contract address on this chain.
-    /// @param circuitId TapeOut circuit token ID on `processor` (starts at 1 per TAP-02).
-    /// @param modelVersion Explicit positive integer version of the DSRN reference model.
-    /// @param parentCapsuleId Optional parent capsule ID for version lineage (`bytes32(0)` for root).
+    constructor(address _tapeoutFactory) {
+        tapeoutFactory = _tapeoutFactory;
+    }
+
+    /// @notice Publish a commitment-only Replay Capsule record (`proof.verified == false`).
     function publishCapsule(
         bytes32 capsuleId,
         bytes32 manifestHash,
@@ -64,6 +114,126 @@ contract DsrnRegistry {
         uint32 modelVersion,
         bytes32 parentCapsuleId
     ) external {
+        _storeRecord(
+            capsuleId,
+            manifestHash,
+            processor,
+            circuitId,
+            modelVersion,
+            parentCapsuleId
+        );
+    }
+
+    /// @notice Execute the referenced TapeOut circuit ONCHAIN (`eval` or `step`), verify
+    ///         that its hardware output matches `claimedExpectedOutput`, optionally prove
+    ///         that `observedOutput != expectedOutput`, and record an immutable proof.
+    /// @param capsuleId Deterministic bytes32 identifier (e.g. sha256(capsule_id)).
+    /// @param manifestHash SHA-256 digest of the canonicalized Replay Capsule v1 manifest.
+    /// @param processor Registered TapeOut processor contract verified against `tapeoutFactory`.
+    /// @param circuitId TapeOut circuit token ID on `processor` (e.g. DSRN 32-bit #16 or #6).
+    /// @param modelVersion Positive integer version of the DSRN reference model.
+    /// @param parentCapsuleId Parent capsule ID for lineage (`bytes32(0)` for root).
+    /// @param proofInput Packed TapeOut state, inputs, expected/observed outputs, and divergence requirement.
+    function publishVerifiedCapsule(
+        bytes32 capsuleId,
+        bytes32 manifestHash,
+        address processor,
+        uint256 circuitId,
+        uint32 modelVersion,
+        bytes32 parentCapsuleId,
+        TapeOutProofInput calldata proofInput
+    ) external returns (bool divergenceProven) {
+        OnChainTapeOutProof memory proof = _executeAndVerifyTapeOut(
+            processor,
+            circuitId,
+            proofInput
+        );
+        divergenceProven = proof.divergenceProven;
+
+        _storeRecord(
+            capsuleId,
+            manifestHash,
+            processor,
+            circuitId,
+            modelVersion,
+            parentCapsuleId
+        );
+
+        _proofs[capsuleId] = proof;
+
+        emit VerifiedCapsulePublished(
+            capsuleId,
+            manifestHash,
+            msg.sender,
+            processor,
+            circuitId,
+            proof.divergenceProven,
+            proof.stateful,
+            proof.inputsHash,
+            proof.expectedOutputHash,
+            proof.observedOutputHash
+        );
+    }
+
+    function _executeAndVerifyTapeOut(
+        address processor,
+        uint256 circuitId,
+        TapeOutProofInput calldata proofInput
+    ) internal view returns (OnChainTapeOutProof memory proof) {
+        if (processor == address(0)) revert InvalidProcessor();
+        if (tapeoutFactory != address(0)) {
+            if (!ITapeOutFactory(tapeoutFactory).isCPU(processor)) {
+                revert UnregisteredTapeOutProcessor(processor);
+            }
+        }
+
+        bool stateful = proofInput.stateBefore.length > 0;
+        bytes memory actualOutput;
+        if (stateful) {
+            (, actualOutput) = ITapeOutProcessor(processor).step(
+                circuitId,
+                proofInput.stateBefore,
+                proofInput.transitionInputs
+            );
+        } else {
+            actualOutput = ITapeOutProcessor(processor).eval(
+                circuitId,
+                proofInput.transitionInputs
+            );
+        }
+
+        bytes32 actualHash = keccak256(actualOutput);
+        bytes32 claimedHash = keccak256(proofInput.claimedExpectedOutput);
+        if (actualHash != claimedHash) {
+            revert TapeOutOutputMismatch(actualHash, claimedHash);
+        }
+
+        bytes32 observedHash = keccak256(proofInput.observedOutput);
+        bool divergenceProven = (actualHash != observedHash);
+        if (proofInput.requireDivergence && !divergenceProven) {
+            revert DivergenceNotProven();
+        }
+
+        proof = OnChainTapeOutProof({
+            verified: true,
+            divergenceProven: divergenceProven,
+            stateful: stateful,
+            inputsHash: keccak256(
+                abi.encodePacked(proofInput.stateBefore, proofInput.transitionInputs)
+            ),
+            expectedOutputHash: actualHash,
+            observedOutputHash: observedHash
+        });
+    }
+
+    function _storeRecord(
+        bytes32 capsuleId,
+        bytes32 manifestHash,
+        address processor,
+        uint256 circuitId,
+        uint32 modelVersion,
+        bytes32 parentCapsuleId
+    ) internal {
         if (capsuleId == bytes32(0)) revert InvalidCapsuleId();
         if (manifestHash == bytes32(0)) revert InvalidManifestHash();
         if (processor == address(0)) revert InvalidProcessor();
@@ -144,13 +314,39 @@ contract DsrnRegistry {
         );
     }
 
+    /// @notice Read the onchain TapeOut verification proof for a published capsule.
+    function getVerificationProof(bytes32 capsuleId)
+        external
+        view
+        returns (
+            bool verified,
+            bool divergenceProven,
+            bool stateful,
+            bytes32 inputsHash,
+            bytes32 expectedOutputHash,
+            bytes32 observedOutputHash
+        )
+    {
+        if (_capsules[capsuleId].publisher == address(0)) {
+            revert CapsuleNotFound(capsuleId);
+        }
+        OnChainTapeOutProof storage p = _proofs[capsuleId];
+        return (
+            p.verified,
+            p.divergenceProven,
+            p.stateful,
+            p.inputsHash,
+            p.expectedOutputHash,
+            p.observedOutputHash
+        );
+    }
+
     /// @notice Check whether a capsule ID has been published.
     function hasCapsule(bytes32 capsuleId) external view returns (bool) {
         return _capsules[capsuleId].publisher != address(0);
     }
 
-    /// @notice Check whether an offchain capsule's manifest hash and TapeOut reference match
-    ///         the onchain commitment. Does NOT verify replay execution itself.
+    /// @notice Check whether an offchain capsule's manifest hash and TapeOut reference match.
     function verifyCommitment(
         bytes32 capsuleId,
         bytes32 manifestHash,

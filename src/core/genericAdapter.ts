@@ -60,9 +60,11 @@ export interface GenericRegisterState extends JsonObject {
   values: Record<string, number>;
 }
 
-function clampU8(value: number): number {
+const MAX_U31 = 2_147_483_647;
+
+function clampU31(value: number): number {
   if (value < 0) return 0;
-  if (value > 255) return 255;
+  if (value > MAX_U31) return MAX_U31;
   return Math.trunc(value);
 }
 
@@ -73,7 +75,7 @@ function applyMutationsLocal(
   const next = { ...values };
   for (const m of mutations) {
     const current = typeof next[m.field] === "number" ? next[m.field]! : 0;
-    next[m.field] = clampU8(current + m.delta);
+    next[m.field] = clampU31(current + m.delta);
   }
   return next;
 }
@@ -89,9 +91,9 @@ export class GenericStateAdapter
   readonly referenceModel: ReferenceModelDescriptor = {
     kind: "tapeout-circuit",
     chain_id: XLAYER_CHAIN_ID,
-    processor: VERIFIED_XLAYER_CIRCUITS.adder8.processor,
-    circuit_id: Number(VERIFIED_XLAYER_CIRCUITS.adder8.circuitId),
-    model_version: "1",
+    processor: VERIFIED_XLAYER_CIRCUITS.adder32.processor,
+    circuit_id: Number(VERIFIED_XLAYER_CIRCUITS.adder32.circuitId),
+    model_version: "2",
   };
 
   constructor(
@@ -107,7 +109,7 @@ export class GenericStateAdapter
       name: descriptor?.name?.trim() || "Custom Application Scenario",
       description:
         descriptor?.description?.trim() ||
-        "User-defined deterministic state scenario verified against live X Layer TapeOut CPU[41] #6.",
+        "User-defined deterministic 32-bit state scenario verified against DSRN's X Layer TapeOut circuit CPU[41] #16.",
       ...(this.assertionRules.length > 0
         ? { assertion_rules: this.assertionRules }
         : {}),
@@ -148,7 +150,7 @@ export class GenericStateAdapter
     ) {
       for (const [field, val] of Object.entries(event.payload.observed_values)) {
         if (typeof val === "number" && Number.isFinite(val)) {
-          nextValues[field] = clampU8(val);
+          nextValues[field] = clampU31(val);
         }
       }
     }
@@ -174,7 +176,7 @@ export class GenericStateAdapter
       if (typeof m.delta !== "number" || m.delta === 0) continue;
       const current =
         typeof nextValues[m.field] === "number" ? nextValues[m.field]! : 0;
-      const res = await ctx.evaluateAdder8(
+      const res = await ctx.evaluateAdder32(
         event.event_id,
         `values.${m.field}`,
         current,
@@ -209,7 +211,7 @@ export class GenericStateAdapter
     const baseAssertion: AssertionResult = {
       id: "observed-matches-tapeout-reference",
       description:
-        "Observed application state must match the TapeOut CPU[41] #6 reference transition",
+        "Observed application state must match DSRN's 32-bit TapeOut CPU[41] #16 reference transition",
       passed: mismatched.length === 0,
       path: "values",
       message:

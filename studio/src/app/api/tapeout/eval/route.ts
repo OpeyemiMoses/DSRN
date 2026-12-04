@@ -9,6 +9,11 @@ import {
   type Bit,
 } from "@dsrn/tapeout/tap02";
 import {
+  decodeAdder32TransitionOutput,
+  encodeBoundedDeltaForAdder32,
+} from "@dsrn/models/boundedCounterTransition";
+import {
+  getCachedAdder32Circuit,
   getCachedAdder8Circuit,
   getCachedAlu4Circuit,
   getCachedStatefulRefLatchCircuit,
@@ -26,9 +31,10 @@ export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as {
-      circuit: "adder8" | "alu4" | "statefulRefLatch";
+      circuit: "adder32" | "adder8" | "alu4" | "statefulRefLatch";
       a?: number;
       b?: number;
+      delta?: number;
       cin?: number;
       op?: number;
       stateHex?: `0x${string}`;
@@ -36,6 +42,56 @@ export async function POST(request: Request) {
     };
 
     const adapter = getXLayerAdapter();
+
+    if (body.circuit === "adder32") {
+      const a = Math.max(0, Math.min(2_147_483_647, Math.trunc(body.a ?? 149_900)));
+      const delta = Math.max(
+        -2_147_483_647,
+        Math.min(2_147_483_647, Math.trunc(body.delta ?? -35_000)),
+      );
+      const loaded = await getCachedAdder32Circuit(adapter);
+      const encoded = encodeBoundedDeltaForAdder32(a, delta);
+      const onChainOutputHex = await adapter.evalOnChain(
+        loaded.processor,
+        loaded.circuitId,
+        encoded.inputsHex,
+        loaded.blockNumber,
+      );
+      const local = evaluatePackedStep(loaded.circuit, "0x", encoded.inputsHex);
+      const decoded = decodeAdder32TransitionOutput(
+        onChainOutputHex,
+        encoded.isSubtraction,
+      );
+
+      return NextResponse.json({
+        ok: true,
+        circuit: "adder32",
+        chainId: XLAYER_CHAIN_ID,
+        processor: loaded.processor,
+        circuitId: loaded.circuitId.toString(),
+        gateCount: loaded.info.gateCount,
+        blockNumber: loaded.blockNumber.toString(),
+        tapeoutTxHash: VERIFIED_XLAYER_CIRCUITS.adder32.tapeoutTxHash,
+        inputs: {
+          a,
+          delta,
+          isSubtraction: encoded.isSubtraction,
+          cin: encoded.cin,
+          inputsHex: encoded.inputsHex,
+        },
+        outputs: {
+          nextValue: decoded.nextValue,
+          rawSum32: decoded.rawSum8,
+          carryOut: decoded.carryOut,
+          overflow: decoded.overflow,
+          underflow: decoded.underflow,
+          onChainOutputHex,
+          localOutputHex: local.outputsHex,
+          matchesBitForBit:
+            onChainOutputHex.toLowerCase() === local.outputsHex.toLowerCase(),
+        },
+      });
+    }
 
     if (body.circuit === "adder8") {
       const a = Math.max(0, Math.min(255, Math.trunc(body.a ?? 10)));

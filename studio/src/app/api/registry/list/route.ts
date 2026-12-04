@@ -43,7 +43,10 @@ export async function GET(request: Request) {
     const ids = await registry.listCapsuleIds();
     const records = await Promise.all(
       ids.map(async (id) => {
-        const rec = await registry.getCapsule(id);
+        const [rec, proof] = await Promise.all([
+          registry.getCapsule(id),
+          registry.getVerificationProofByBytes32(id),
+        ]);
         return {
           capsuleIdBytes32: rec.capsuleIdBytes32,
           publisher: rec.publisher,
@@ -56,6 +59,7 @@ export async function GET(request: Request) {
           blockNumber: rec.blockNumber.toString(),
           capsuleVersion: rec.capsuleVersion,
           tapeoutChainId: rec.tapeoutChainId.toString(),
+          onChainProof: proof,
         };
       }),
     );

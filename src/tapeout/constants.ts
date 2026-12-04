@@ -55,6 +55,19 @@ export const TAPEOUT_XLAYER = {
  *   (nIn=0, nOut=1, nState=2, gateCount=10), used to verify step() + LATCH + REF semantics.
  */
 export const VERIFIED_XLAYER_CIRCUITS = {
+  adder32: {
+    label: "DSRN 32-bit Ripple-Carry State Transition Circuit (4x REF, 288 NAND)",
+    processorIndex: 41,
+    processor: "0xeab9f1fba310dbfd80cd2090679c80f155257f88" as Address,
+    circuitId: 16n,
+    nIn: 65,
+    nOut: 36,
+    nState: 0,
+    gateCount: 288,
+    tapeoutTxHash:
+      "0xedfbe31ed0fffde7ab58c89e278aa71e16d287380dea67b631ddac989f5bf9fe" as `0x${string}`,
+    tapeoutBlock: 77621218,
+  },
   adder8: {
     label: "8-bit full adder with carry-in (pure NAND)",
     processorIndex: 41,

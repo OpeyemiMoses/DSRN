@@ -22,7 +22,11 @@ import {
   type LedgerCheckoutState,
   type LedgerEventPayload,
 } from "@dsrn/demos/ledgerCheckout";
-import { getCachedAdder8Circuit, getXLayerAdapter } from "@/lib/server";
+import {
+  getCachedAdder32Circuit,
+  getCachedAdder8Circuit,
+  getXLayerAdapter,
+} from "@/lib/server";
 
 export const dynamic = "force-dynamic";
 
@@ -48,9 +52,9 @@ export async function POST(request: Request) {
 
     const mode = body.mode === "local-tap02" ? "local-tap02" : "xlayer-live";
     const xlayer = getXLayerAdapter();
-    const loadedAdder8 = await getCachedAdder8Circuit(xlayer);
 
     if (body.domain === "custom") {
+      const loadedAdder32 = await getCachedAdder32Circuit(xlayer);
       if (
         !body.customScenario ||
         !body.customScenario.initialValues ||
@@ -67,11 +71,12 @@ export async function POST(request: Request) {
         );
       }
 
+      const MAX_U31 = 2_147_483_647;
       const cleanValues: Record<string, number> = {};
       for (const [k, v] of Object.entries(body.customScenario.initialValues)) {
         const key = k.trim();
         if (!key) continue;
-        cleanValues[key] = Math.max(0, Math.min(255, Math.trunc(Number(v) || 0)));
+        cleanValues[key] = Math.max(0, Math.min(MAX_U31, Math.trunc(Number(v) || 0)));
       }
       if (Object.keys(cleanValues).length === 0) {
         return NextResponse.json(
@@ -91,8 +96,8 @@ export async function POST(request: Request) {
               ? e.payload.mutations.map((m) => ({
                   field: String(m.field),
                   delta: Math.max(
-                    -255,
-                    Math.min(255, Math.trunc(Number(m.delta) || 0)),
+                    -MAX_U31,
+                    Math.min(MAX_U31, Math.trunc(Number(m.delta) || 0)),
                   ),
                 }))
               : [],
@@ -122,7 +127,7 @@ export async function POST(request: Request) {
       const replay = await runReplay(adapter, initialState, normalizedEvents, {
         mode,
         adapter: xlayer,
-        loadedAdder8,
+        loadedAdder32,
       });
 
       const capsule = buildCapsuleFromReplay<
@@ -142,6 +147,7 @@ export async function POST(request: Request) {
       });
     }
 
+    const loadedAdder8 = await getCachedAdder8Circuit(xlayer);
     const domain =
       body.domain === "ledger-checkout" ? "ledger-checkout" : "game-state";
     const injectDesyncBug = body.injectDesyncBug !== false;

@@ -3,8 +3,11 @@ import {
   type LoadedOnChainCircuit,
 } from "../tapeout/adapter.js";
 import {
+  decodeAdder32TransitionOutput,
   decodeAdder8TransitionOutput,
+  encodeBoundedDeltaForAdder32,
   encodeBoundedDeltaForAdder8,
+  loadDsrnAdder32Circuit,
   loadPrimaryAdder8Circuit,
 } from "../models/boundedCounterTransition.js";
 import { evaluatePackedStep } from "../tapeout/tap02.js";
@@ -31,6 +34,7 @@ export interface ReplayOptions {
   mode?: "xlayer-live" | "local-tap02";
   adapter?: TapeOutXLayerAdapter;
   loadedAdder8?: LoadedOnChainCircuit;
+  loadedAdder32?: LoadedOnChainCircuit;
   blockNumber?: bigint;
 }
 
@@ -67,16 +71,42 @@ export async function runReplay<
 
   const mode = options.mode ?? "xlayer-live";
   const xlayerAdapter = options.adapter ?? new TapeOutXLayerAdapter();
-  const loadedAdder8 =
-    options.loadedAdder8 ??
-    (await loadPrimaryAdder8Circuit(xlayerAdapter, options.blockNumber));
+  const usesAdder32 = scenarioAdapter.referenceModel.circuit_id === 16;
+
+  let loadedAdder8: LoadedOnChainCircuit | undefined = options.loadedAdder8;
+  let loadedAdder32: LoadedOnChainCircuit | undefined = options.loadedAdder32;
+
+  const ensureAdder8 = async (): Promise<LoadedOnChainCircuit> => {
+    if (!loadedAdder8) {
+      loadedAdder8 = await loadPrimaryAdder8Circuit(
+        xlayerAdapter,
+        options.blockNumber,
+      );
+    }
+    return loadedAdder8;
+  };
+
+  const ensureAdder32 = async (): Promise<LoadedOnChainCircuit> => {
+    if (!loadedAdder32) {
+      loadedAdder32 = await loadDsrnAdder32Circuit(
+        xlayerAdapter,
+        options.blockNumber,
+      );
+    }
+    return loadedAdder32;
+  };
+
+  const primaryLoaded = usesAdder32
+    ? await ensureAdder32()
+    : await ensureAdder8();
 
   const ctx: ReferenceStepContext = {
     mode,
     evaluateAdder8: async (eventId, field, currentValue, delta) => {
+      const circuit8 = await ensureAdder8();
       const encoded = encodeBoundedDeltaForAdder8(currentValue, delta);
       const localEval = evaluatePackedStep(
-        loadedAdder8.circuit,
+        circuit8.circuit,
         "0x",
         encoded.inputsHex,
       );
@@ -86,10 +116,10 @@ export async function runReplay<
 
       if (mode === "xlayer-live") {
         onChainOutputHex = await xlayerAdapter.evalOnChain(
-          loadedAdder8.processor,
-          loadedAdder8.circuitId,
+          circuit8.processor,
+          circuit8.circuitId,
           encoded.inputsHex,
-          loadedAdder8.blockNumber,
+          circuit8.blockNumber,
         );
         verifiedBitForBit =
           onChainOutputHex.toLowerCase() ===
@@ -109,10 +139,65 @@ export async function runReplay<
       const trace: TapeOutEvaluationTrace = {
         eventId,
         field,
-        chainId: loadedAdder8.chainId,
-        processor: loadedAdder8.processor,
-        circuitId: loadedAdder8.circuitId.toString(),
-        blockNumber: loadedAdder8.blockNumber.toString(),
+        chainId: circuit8.chainId,
+        processor: circuit8.processor,
+        circuitId: circuit8.circuitId.toString(),
+        blockNumber: circuit8.blockNumber.toString(),
+        inputsHex: encoded.inputsHex,
+        onChainOutputHex,
+        localOutputHex: localEval.outputsHex,
+        mode,
+        verifiedBitForBit: mode === "xlayer-live" ? verifiedBitForBit : true,
+      };
+
+      return {
+        nextValue: decoded.nextValue,
+        overflow: decoded.overflow,
+        underflow: decoded.underflow,
+        trace,
+      };
+    },
+    evaluateAdder32: async (eventId, field, currentValue, delta) => {
+      const circuit32 = await ensureAdder32();
+      const encoded = encodeBoundedDeltaForAdder32(currentValue, delta);
+      const localEval = evaluatePackedStep(
+        circuit32.circuit,
+        "0x",
+        encoded.inputsHex,
+      );
+
+      let onChainOutputHex: `0x${string}` | undefined;
+      let verifiedBitForBit = false;
+
+      if (mode === "xlayer-live") {
+        onChainOutputHex = await xlayerAdapter.evalOnChain(
+          circuit32.processor,
+          circuit32.circuitId,
+          encoded.inputsHex,
+          circuit32.blockNumber,
+        );
+        verifiedBitForBit =
+          onChainOutputHex.toLowerCase() ===
+          localEval.outputsHex.toLowerCase();
+        if (!verifiedBitForBit) {
+          throw new Error(
+            `TapeOut 32-bit live/local mismatch on ${eventId}.${field}: onchain=${onChainOutputHex} local=${localEval.outputsHex}`,
+          );
+        }
+      }
+
+      const decoded = decodeAdder32TransitionOutput(
+        onChainOutputHex ?? localEval.outputsHex,
+        encoded.isSubtraction,
+      );
+
+      const trace: TapeOutEvaluationTrace = {
+        eventId,
+        field,
+        chainId: circuit32.chainId,
+        processor: circuit32.processor,
+        circuitId: circuit32.circuitId.toString(),
+        blockNumber: circuit32.blockNumber.toString(),
         inputsHex: encoded.inputsHex,
         onChainOutputHex,
         localOutputHex: localEval.outputsHex,
@@ -218,8 +303,8 @@ export async function runReplay<
     },
     referenceModel: {
       ...scenarioAdapter.referenceModel,
-      block_number: loadedAdder8.blockNumber.toString(),
-      circuit_implementation: loadedAdder8.circuitImplementation,
+      block_number: primaryLoaded.blockNumber.toString(),
+      circuit_implementation: primaryLoaded.circuitImplementation,
     },
     initialState: scenarioAdapter.cloneState(initialState),
     events: events.map((e) => ({

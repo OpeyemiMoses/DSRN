@@ -6,7 +6,10 @@ import {
   type LoadedOnChainCircuit,
 } from "@dsrn/tapeout/adapter";
 import { VERIFIED_XLAYER_CIRCUITS } from "@dsrn/tapeout/constants";
-import { loadPrimaryAdder8Circuit } from "@dsrn/models/boundedCounterTransition";
+import {
+  loadDsrnAdder32Circuit,
+  loadPrimaryAdder8Circuit,
+} from "@dsrn/models/boundedCounterTransition";
 
 export interface RegistryConfigInfo {
   deployed: boolean;
@@ -23,6 +26,7 @@ type CachedCircuitEntry = {
 };
 
 let cachedAdder8: CachedCircuitEntry | null = null;
+let cachedAdder32: CachedCircuitEntry | null = null;
 let cachedAlu4: CachedCircuitEntry | null = null;
 let cachedStatefulRefLatch: CachedCircuitEntry | null = null;
 
@@ -46,6 +50,23 @@ export async function getCachedAdder8Circuit(
   }
   const loaded = await loadPrimaryAdder8Circuit(adapter);
   cachedAdder8 = { loaded, fetchedAtMs: now };
+  return loaded;
+}
+
+export async function getCachedAdder32Circuit(
+  adapter: TapeOutXLayerAdapter,
+  forceRefresh = false,
+): Promise<LoadedOnChainCircuit> {
+  const now = Date.now();
+  if (
+    !forceRefresh &&
+    cachedAdder32 &&
+    now - cachedAdder32.fetchedAtMs < CIRCUIT_CACHE_TTL_MS
+  ) {
+    return cachedAdder32.loaded;
+  }
+  const loaded = await loadDsrnAdder32Circuit(adapter);
+  cachedAdder32 = { loaded, fetchedAtMs: now };
   return loaded;
 }
 

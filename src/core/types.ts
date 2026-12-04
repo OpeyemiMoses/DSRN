@@ -134,6 +134,17 @@ export interface ReferenceStepContext {
     underflow: boolean;
     trace: TapeOutEvaluationTrace;
   }>;
+  evaluateAdder32: (
+    eventId: string,
+    field: string,
+    currentValue: number,
+    delta: number,
+  ) => Promise<{
+    nextValue: number;
+    overflow: boolean;
+    underflow: boolean;
+    trace: TapeOutEvaluationTrace;
+  }>;
 }
 
 export interface ScenarioAdapter<

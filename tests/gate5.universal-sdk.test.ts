@@ -10,26 +10,29 @@ import {
   resolveAdapterForCapsule,
   withDsrnCapture,
 } from "../src/sdk/index.js";
-import { loadPrimaryAdder8Circuit } from "../src/models/boundedCounterTransition.js";
+import {
+  loadDsrnAdder32Circuit,
+  loadPrimaryAdder8Circuit,
+} from "../src/models/boundedCounterTransition.js";
 import { TapeOutXLayerAdapter } from "../src/tapeout/adapter.js";
 
 describe("Gate 5 — Universal Capture SDK, Assertions, Cross-Environment Comparison & CLI", () => {
   it("captures any custom domain in 5 lines with user-defined assertions and detects invariant failures live on X Layer", async () => {
     const xlayer = new TapeOutXLayerAdapter();
-    const loadedAdder8 = await loadPrimaryAdder8Circuit(xlayer);
+    const loadedAdder32 = await loadDsrnAdder32Circuit(xlayer);
 
     const recorder = createCapsuleRecorder({
       domain: "billing-engine",
-      name: "Subscription credit ledger",
-      description: "Verifies credit balance never drops below minimum reserve",
-      initialState: { credits: 60, invoices: 0 },
+      name: "Enterprise 32-bit subscription credit ledger (cents)",
+      description: "Verifies real 32-bit dollar-cent balance never drops below $800.00 reserve on DSRN CPU[41] #16",
+      initialState: { creditsCents: 149900, invoices: 0 },
       assertions: [
         {
           id: "reserve-floor",
-          description: "Credits must remain >= 25",
-          field: "credits",
+          description: "Credits must remain >= 80,000 cents ($800.00)",
+          field: "creditsCents",
           op: "gte",
-          value: 25,
+          value: 80000,
         },
       ],
     });
@@ -39,25 +42,26 @@ describe("Gate 5 — Universal Capture SDK, Assertions, Cross-Environment Compar
         event_id: "inv-1",
         type: "invoice.settled",
         mutations: [
-          { field: "credits", delta: -20 },
+          { field: "creditsCents", delta: -20000 },
           { field: "invoices", delta: 1 },
         ],
       })
       .record({
         event_id: "inv-2",
         type: "invoice.settled",
-        mutations: [{ field: "credits", delta: -10 }],
-        // Observed bug: billing worker double-deducted, leaving 20 instead of 30 (violates >= 25 invariant!)
-        observed: { credits: 20 },
+        mutations: [{ field: "creditsCents", delta: -35000 }],
+        // Observed bug: billing worker double-deducted, leaving 59,900 cents ($599) instead of 94,900 cents ($949)
+        observed: { creditsCents: 59900 },
       });
 
     const { capsule, replay } = await recorder.finalize({
       mode: "xlayer-live",
       adapter: xlayer,
-      loadedAdder8,
+      loadedAdder32,
     });
 
     expect(capsule.scenario.schema).toBe("dsrn.custom-state.v1");
+    expect(capsule.reference_model.circuit_id).toBe(16);
     expect(replay.divergence.hasDivergence).toBe(true);
     expect(replay.divergence.firstDivergentSequence).toBe(2);
     expect(
@@ -69,7 +73,7 @@ describe("Gate 5 — Universal Capture SDK, Assertions, Cross-Environment Compar
     const reReplay = await verifyAndReplayCapsule(capsule, adapter, {
       mode: "local-tap02",
       adapter: xlayer,
-      loadedAdder8,
+      loadedAdder32,
     });
     expect(reReplay.deterministicMatch).toBe(true);
     expect(
@@ -86,7 +90,7 @@ describe("Gate 5 — Universal Capture SDK, Assertions, Cross-Environment Compar
       replayOptions: {
         mode: "local-tap02",
         adapter: xlayer,
-        loadedAdder8,
+        loadedAdder32,
       },
     });
 

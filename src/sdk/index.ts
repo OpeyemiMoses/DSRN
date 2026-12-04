@@ -79,12 +79,14 @@ export interface CapsuleRecorder {
   }>;
 }
 
+const MAX_U31 = 2_147_483_647;
+
 export function createCapsuleRecorder(config: RecorderConfig): CapsuleRecorder {
   const cleanInitial: Record<string, number> = {};
   for (const [k, v] of Object.entries(config.initialState)) {
     const key = k.trim();
     if (!key) continue;
-    cleanInitial[key] = Math.max(0, Math.min(255, Math.trunc(Number(v) || 0)));
+    cleanInitial[key] = Math.max(0, Math.min(MAX_U31, Math.trunc(Number(v) || 0)));
   }
   if (Object.keys(cleanInitial).length === 0) {
     throw new Error(
@@ -102,7 +104,7 @@ export function createCapsuleRecorder(config: RecorderConfig): CapsuleRecorder {
       if (step.observed) {
         for (const [k, v] of Object.entries(step.observed)) {
           if (typeof v === "number" && Number.isFinite(v)) {
-            cleanObserved[k] = Math.max(0, Math.min(255, Math.trunc(v)));
+            cleanObserved[k] = Math.max(0, Math.min(MAX_U31, Math.trunc(v)));
           }
         }
       }
@@ -113,7 +115,7 @@ export function createCapsuleRecorder(config: RecorderConfig): CapsuleRecorder {
         payload: {
           mutations: step.mutations.map((m) => ({
             field: m.field.trim(),
-            delta: Math.max(-255, Math.min(255, Math.trunc(Number(m.delta) || 0))),
+            delta: Math.max(-MAX_U31, Math.min(MAX_U31, Math.trunc(Number(m.delta) || 0))),
           })),
           fault:
             step.fault === "duplicate" || step.fault === "drop"

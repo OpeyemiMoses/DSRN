@@ -1,10 +1,22 @@
 export const DSRN_REGISTRY_ABI = [
   {
+    type: "constructor",
+    inputs: [{ name: "_tapeoutFactory", type: "address" }],
+    stateMutability: "nonpayable",
+  },
+  {
     type: "function",
     name: "REGISTRY_VERSION",
     stateMutability: "view",
     inputs: [],
     outputs: [{ name: "", type: "string" }],
+  },
+  {
+    type: "function",
+    name: "tapeoutFactory",
+    stateMutability: "view",
+    inputs: [],
+    outputs: [{ name: "", type: "address" }],
   },
   {
     type: "function",
@@ -22,6 +34,31 @@ export const DSRN_REGISTRY_ABI = [
   },
   {
     type: "function",
+    name: "publishVerifiedCapsule",
+    stateMutability: "nonpayable",
+    inputs: [
+      { name: "capsuleId", type: "bytes32" },
+      { name: "manifestHash", type: "bytes32" },
+      { name: "processor", type: "address" },
+      { name: "circuitId", type: "uint256" },
+      { name: "modelVersion", type: "uint32" },
+      { name: "parentCapsuleId", type: "bytes32" },
+      {
+        name: "proofInput",
+        type: "tuple",
+        components: [
+          { name: "stateBefore", type: "bytes" },
+          { name: "transitionInputs", type: "bytes" },
+          { name: "claimedExpectedOutput", type: "bytes" },
+          { name: "observedOutput", type: "bytes" },
+          { name: "requireDivergence", type: "bool" },
+        ],
+      },
+    ],
+    outputs: [{ name: "divergenceProven", type: "bool" }],
+  },
+  {
+    type: "function",
     name: "getCapsule",
     stateMutability: "view",
     inputs: [{ name: "capsuleId", type: "bytes32" }],
@@ -36,6 +73,20 @@ export const DSRN_REGISTRY_ABI = [
       { name: "blockNumber", type: "uint256" },
       { name: "capsuleVersion", type: "uint32" },
       { name: "tapeoutChainId", type: "uint256" },
+    ],
+  },
+  {
+    type: "function",
+    name: "getVerificationProof",
+    stateMutability: "view",
+    inputs: [{ name: "capsuleId", type: "bytes32" }],
+    outputs: [
+      { name: "verified", type: "bool" },
+      { name: "divergenceProven", type: "bool" },
+      { name: "stateful", type: "bool" },
+      { name: "inputsHash", type: "bytes32" },
+      { name: "expectedOutputHash", type: "bytes32" },
+      { name: "observedOutputHash", type: "bytes32" },
     ],
   },
   {
@@ -85,6 +136,23 @@ export const DSRN_REGISTRY_ABI = [
       { indexed: false, name: "parentCapsuleId", type: "bytes32" },
       { indexed: false, name: "capsuleVersion", type: "uint32" },
       { indexed: false, name: "tapeoutChainId", type: "uint256" },
+    ],
+  },
+  {
+    type: "event",
+    name: "VerifiedCapsulePublished",
+    anonymous: false,
+    inputs: [
+      { indexed: true, name: "capsuleId", type: "bytes32" },
+      { indexed: true, name: "manifestHash", type: "bytes32" },
+      { indexed: true, name: "publisher", type: "address" },
+      { indexed: false, name: "processor", type: "address" },
+      { indexed: false, name: "circuitId", type: "uint256" },
+      { indexed: false, name: "divergenceProven", type: "bool" },
+      { indexed: false, name: "stateful", type: "bool" },
+      { indexed: false, name: "inputsHash", type: "bytes32" },
+      { indexed: false, name: "expectedOutputHash", type: "bytes32" },
+      { indexed: false, name: "observedOutputHash", type: "bytes32" },
     ],
   },
 ] as const;

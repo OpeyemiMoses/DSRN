@@ -68,13 +68,13 @@ interface IngestApiResponse {
 }
 
 const INITIAL_SANDBOX_STATE: SandboxState = {
-  walletBalance: 100,
-  inventoryStock: 20,
+  walletBalance: 149900,
+  inventoryStock: 250,
   ordersCompleted: 0,
 };
 
-function clamp8(v: number): number {
-  return Math.max(0, Math.min(255, v));
+function clamp32(v: number): number {
+  return Math.max(0, Math.min(2_147_483_647, v));
 }
 
 export function LiveBugSandbox() {
@@ -102,7 +102,7 @@ export function LiveBugSandbox() {
     // Apply expected transitions once
     const nextObserved: SandboxState = { ...appState };
     for (const m of mutations) {
-      nextObserved[m.field] = clamp8(nextObserved[m.field] + m.delta);
+      nextObserved[m.field] = clamp32(nextObserved[m.field] + m.delta);
     }
 
     // When the toggleable production race-condition bug is enabled, debits apply TWICE
@@ -110,7 +110,7 @@ export function LiveBugSandbox() {
     if (bugEnabled && allowDoubleDebitBug) {
       for (const m of mutations) {
         if (m.field === "walletBalance" && m.delta < 0) {
-          nextObserved.walletBalance = clamp8(
+          nextObserved.walletBalance = clamp32(
             nextObserved.walletBalance + m.delta,
           );
           bugTriggered = true;
@@ -165,8 +165,8 @@ export function LiveBugSandbox() {
             id: "wallet-reserve-floor",
             field: "walletBalance",
             op: "gte",
-            value: 20,
-            description: "Customer wallet balance must stay >= 20",
+            value: 80000,
+            description: "Customer wallet balance must stay >= 80,000 cents ($800.00)",
           },
           {
             id: "inventory-non-negative",
@@ -202,7 +202,7 @@ export function LiveBugSandbox() {
     }
   };
 
-  const reserveBreached = appState.walletBalance < 20;
+  const reserveBreached = appState.walletBalance < 80000;
 
   return (
     <Card className="p-5 sm:p-6">
@@ -275,7 +275,7 @@ export function LiveBugSandbox() {
               </span>
               <Badge tone={reserveBreached ? "error" : "success"}>
                 {reserveBreached
-                  ? "Invariant Failed: Balance < 20"
+                  ? "Invariant Failed: Balance < $800.00"
                   : "Invariants Passing"}
               </Badge>
             </div>
@@ -290,17 +290,17 @@ export function LiveBugSandbox() {
               >
                 <div className="flex items-center gap-1.5 text-[10px] text-[#8E897C]">
                   <Wallet className="h-3 w-3 text-[#F2A900]" />
-                  WALLET
+                  WALLET (CENTS)
                 </div>
                 <div
-                  className={`mt-1 text-2xl font-bold ${
+                  className={`mt-1 text-xl font-bold ${
                     reserveBreached ? "text-[#FCA5A5]" : "text-[#FFFFFF]"
                   }`}
                 >
-                  {appState.walletBalance}
+                  {appState.walletBalance.toLocaleString()}
                 </div>
                 <div className="mt-0.5 text-[10px] text-[#787366]">
-                  assert ≥ 20
+                  ${(appState.walletBalance / 100).toFixed(2)} · ≥ $800
                 </div>
               </div>
 
@@ -335,15 +335,15 @@ export function LiveBugSandbox() {
                 onClick={() =>
                   performAction(
                     "wallet.topup",
-                    "Deposit +25 Credits",
-                    [{ field: "walletBalance", delta: 25 }],
+                    "Deposit +$250.00 (+25,000¢)",
+                    [{ field: "walletBalance", delta: 25000 }],
                     false,
                   )
                 }
                 className="flex items-center justify-between rounded-lg border border-[#302D25] bg-[#12120F] px-3 py-2.5 text-left text-xs font-medium text-[#F5F1E8] transition-colors hover:border-[#25B47A]/70 hover:bg-[#171612] cursor-pointer"
               >
                 <span>+ Top Up Wallet</span>
-                <span className="font-mono text-[#6EE7B7]">+25</span>
+                <span className="font-mono text-[#6EE7B7]">+$250</span>
               </button>
 
               <button
@@ -351,9 +351,9 @@ export function LiveBugSandbox() {
                 onClick={() =>
                   performAction(
                     "checkout.charged",
-                    "Purchase Pro Plan (−35, stock −2)",
+                    "Enterprise Checkout (−$350.00, stock −2)",
                     [
-                      { field: "walletBalance", delta: -35 },
+                      { field: "walletBalance", delta: -35000 },
                       { field: "inventoryStock", delta: -2 },
                       { field: "ordersCompleted", delta: 1 },
                     ],
@@ -364,7 +364,7 @@ export function LiveBugSandbox() {
               >
                 <span>Charge Checkout</span>
                 <span className="font-mono text-[#FFBD45]">
-                  −35 {bugEnabled ? "(races ×2)" : ""}
+                  −$350 {bugEnabled ? "(races ×2)" : ""}
                 </span>
               </button>
 
@@ -373,9 +373,9 @@ export function LiveBugSandbox() {
                 onClick={() =>
                   performAction(
                     "webhook.retry",
-                    "Stripe Retry Webhook (−30)",
+                    "Stripe Retry Webhook (−$300.00)",
                     [
-                      { field: "walletBalance", delta: -30 },
+                      { field: "walletBalance", delta: -30000 },
                       { field: "ordersCompleted", delta: 1 },
                     ],
                     true,
@@ -385,7 +385,7 @@ export function LiveBugSandbox() {
               >
                 <span>Webhook Retry Debit</span>
                 <span className="font-mono text-[#FCA5A5]">
-                  −30 {bugEnabled ? "(races ×2)" : ""}
+                  −$300 {bugEnabled ? "(races ×2)" : ""}
                 </span>
               </button>
 
@@ -394,9 +394,9 @@ export function LiveBugSandbox() {
                 onClick={() =>
                   performAction(
                     "order.refunded",
-                    "Issue Refund (+15, stock +1)",
+                    "Issue Refund (+$150.00, stock +1)",
                     [
-                      { field: "walletBalance", delta: 15 },
+                      { field: "walletBalance", delta: 15000 },
                       { field: "inventoryStock", delta: 1 },
                     ],
                     false,
@@ -405,7 +405,7 @@ export function LiveBugSandbox() {
                 className="flex items-center justify-between rounded-lg border border-[#302D25] bg-[#12120F] px-3 py-2.5 text-left text-xs font-medium text-[#F5F1E8] transition-colors hover:border-[#6DA9D8]/70 hover:bg-[#171612] cursor-pointer"
               >
                 <span>Issue Refund</span>
-                <span className="font-mono text-[#93C5FD]">+15</span>
+                <span className="font-mono text-[#93C5FD]">+$150</span>
               </button>
             </div>
           </div>
@@ -462,7 +462,7 @@ export function LiveBugSandbox() {
 
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-mono text-[11px] text-[#8E897C]">
-              Evaluates live on X Layer TapeOut CPU[41] #6
+              Evaluates live on DSRN&apos;s 32-bit X Layer TapeOut CPU[41] #16
             </span>
             <Button
               onClick={() => void handleCaptureViaIngest()}

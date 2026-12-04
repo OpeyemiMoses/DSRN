@@ -212,9 +212,15 @@ export function OnChainRegistryLineageTree({
                   {truncateHex(r.capsuleIdBytes32, 14, 10)}
                 </span>
                 <Badge tone="violet">v{r.capsuleVersion}</Badge>
-                <Badge tone="neutral">CPU # {r.circuitId}</Badge>
+                <Badge tone="neutral">CPU #{r.circuitId}</Badge>
+                {r.onChainProof?.verified && (
+                  <Badge tone="success">Onchain TapeOut Verified</Badge>
+                )}
+                {r.onChainProof?.divergenceProven && (
+                  <Badge tone="error">Divergence Proven Onchain</Badge>
+                )}
                 {hasParent && (
-                  <Badge tone="success">
+                  <Badge tone="assumed">
                     Child of {truncateHex(r.parentCapsuleId, 8, 6)}
                   </Badge>
                 )}

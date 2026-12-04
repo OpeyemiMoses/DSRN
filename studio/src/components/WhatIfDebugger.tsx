@@ -168,8 +168,8 @@ export function WhatIfDebugger({
         ) as unknown as GenericEventPayload;
         if (payload.mutations && payload.mutations[mutIdx]) {
           payload.mutations[mutIdx]!.delta = Math.max(
-            -255,
-            Math.min(255, Math.trunc(delta || 0)),
+            -2_147_483_647,
+            Math.min(2_147_483_647, Math.trunc(delta || 0)),
           );
         }
         return {
@@ -402,7 +402,7 @@ export function WhatIfDebugger({
         {isCustom && Object.keys(initialValues).length > 0 && (
           <div className="mt-5 border-t border-[#24221C] pt-4">
             <div className="mb-2.5 font-mono text-[11px] uppercase tracking-wider text-[#8E897C]">
-              Initial State Registers (0–255)
+              Initial State Registers (32-bit · CPU[41] #16)
             </div>
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
               {Object.entries(initialValues).map(([field, val]) => (
@@ -416,14 +416,17 @@ export function WhatIfDebugger({
                   <input
                     type="number"
                     min={0}
-                    max={255}
+                    max={2147483647}
                     value={val}
                     onChange={(e) =>
                       setInitialValues((prev) => ({
                         ...prev,
                         [field]: Math.max(
                           0,
-                          Math.min(255, Math.trunc(Number(e.target.value) || 0)),
+                          Math.min(
+                            2_147_483_647,
+                            Math.trunc(Number(e.target.value) || 0),
+                          ),
                         ),
                       }))
                     }
@@ -501,8 +504,8 @@ export function WhatIfDebugger({
                               <span>{m.field} Δ</span>
                               <input
                                 type="number"
-                                min={-255}
-                                max={255}
+                                min={-2147483647}
+                                max={2147483647}
                                 value={m.delta}
                                 onChange={(e) =>
                                   updateCustomMutationDelta(

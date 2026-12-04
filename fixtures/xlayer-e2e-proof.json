@@ -1,24 +1,36 @@
 {
-  "verifiedAt": "2026-12-04T08:10:04.425Z",
+  "version": "2.0.0",
   "chainId": 196,
-  "registryAddress": "0xbCfc88c7BcC4564C86e717CBC4297ba19652Fc20",
-  "capsuleId": "dsrn-xlayer-demo-1796371789093",
-  "capsuleIdBytes32": "0xae1733d73b6c63eec43c93acfc17a64c92b3a93f15c3a90276f1f7711927c10e",
-  "manifestHash": "0x9f788c7a2539ff90a33ac2d407327d4d5ce15e9e76009659974490fdabdc3a6f",
-  "publishTxHash": "0x6dd943f9eba31f34a79449b08043df83424db4972272e35d11b984ef1a5925c7",
-  "publishBlockNumber": "77602759",
-  "tapeoutProcessor": "0xeab9f1fba310dbfd80cd2090679c80f155257f88",
-  "tapeoutCircuitId": 6,
-  "tapeoutPinnedBlock": "77602727",
-  "registryVerification": {
-    "verified": true,
-    "checks": {
-      "manifestHashMatches": true,
-      "processorMatches": true,
-      "circuitIdMatches": true,
-      "modelVersionMatches": true,
-      "chainIdMatches": true
-    }
+  "registryAddress": "0x7E452B675A9BF990E838019A58C0f553F3826ff6",
+  "processor": "0xeab9f1fba310dbfd80cd2090679c80f155257f88",
+  "circuitId": "16",
+  "incident": {
+    "capsuleId": "dsrn-xlayer-v2-incident-1796390600588",
+    "capsuleIdBytes32": "0xecf867c5d0a06ceb7b5e064ad83869fa372a6f023c0eea23e3aee3b7525b395e",
+    "manifestHash": "0xb4c24fe501487811587d86b676342cd4a95baf60e1ef54b4b63c6821b13f2642",
+    "txHash": "0x89565d6bfd46d044063776ec9243167b930d06b0b5fbcad36063f8146183a537",
+    "blockNumber": "77621572",
+    "gasUsed": "1323041",
+    "explorerTxUrl": "https://www.oklink.com/xlayer/tx/0x89565d6bfd46d044063776ec9243167b930d06b0b5fbcad36063f8146183a537",
+    "verifiedOnChain": true,
+    "divergenceProvenOnChain": true,
+    "inputsHex": "0x8c4902004777ffff01",
+    "expectedOutHex": "0xd480050408",
+    "observedOutHex": "0x1c70040008"
   },
-  "reReplayDeterministicMatch": true
+  "fix": {
+    "capsuleId": "dsrn-xlayer-v2-incident-1796390600588-fix",
+    "capsuleIdBytes32": "0x9adbd43458b5862c270429f9b3e09b3f82797a8be864ca50a9aa43ebeccda44c",
+    "parentCapsuleIdBytes32": "0xecf867c5d0a06ceb7b5e064ad83869fa372a6f023c0eea23e3aee3b7525b395e",
+    "manifestHash": "0xc0ff427edf1ff45b74084bc3cd6f9dcf03660a3b09c0091716004314d3f464ec",
+    "txHash": "0xf370b3c882340be9091c7ba9634ca15cf9d6efd1791664674f7a046249bc3ec7",
+    "blockNumber": "77621577",
+    "gasUsed": "1330629",
+    "explorerTxUrl": "https://www.oklink.com/xlayer/tx/0xf370b3c882340be9091c7ba9634ca15cf9d6efd1791664674f7a046249bc3ec7",
+    "verifiedOnChain": true,
+    "divergenceProvenOnChain": false,
+    "inputsHex": "0x8c4902004777ffff01",
+    "expectedOutHex": "0xd480050408",
+    "observedOutHex": "0xd480050408"
+  }
 }

@@ -306,6 +306,14 @@ DEPLOYER_PRIVATE_KEY=0x... npm run e2e:xlayer`}
                       <Badge tone="neutral">
                         circuit #{rec.circuitId} · model v{rec.modelVersion}
                       </Badge>
+                      {rec.onChainProof?.verified && (
+                        <Badge tone="success">
+                          Onchain TapeOut Verified
+                        </Badge>
+                      )}
+                      {rec.onChainProof?.divergenceProven && (
+                        <Badge tone="error">Divergence Proven Onchain</Badge>
+                      )}
                     </div>
                     <div className="flex flex-wrap gap-x-4 gap-y-1 text-[#A5A195]">
                       <span>

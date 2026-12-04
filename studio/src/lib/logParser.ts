@@ -14,14 +14,16 @@ export interface ParsedAppTrace {
   assertionRules: StateAssertionRule[];
 }
 
+const MAX_U31 = 2_147_483_647;
+
 function clampU8(n: number): number {
   if (!Number.isFinite(n)) return 0;
-  return Math.max(0, Math.min(255, Math.trunc(n)));
+  return Math.max(0, Math.min(MAX_U31, Math.trunc(n)));
 }
 
 function clampDelta(n: number): number {
   if (!Number.isFinite(n)) return 0;
-  return Math.max(-255, Math.min(255, Math.trunc(n)));
+  return Math.max(-MAX_U31, Math.min(MAX_U31, Math.trunc(n)));
 }
 
 function extractNumericRecord(obj: unknown): Record<string, number> {
