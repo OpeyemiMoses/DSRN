@@ -162,10 +162,10 @@ export function LiveOscilloscopeWorkbench() {
         throw new Error(data.error || "X Layer circuit call failed");
       }
       setLiveProof({
-        sum: Number(data.decoded?.sum ?? beat.expected),
-        onChainHex: String(data.onChainOutputHex ?? ""),
+        sum: Number(data.outputs?.sum8 ?? beat.expected),
+        onChainHex: String(data.outputs?.onChainOutputHex ?? ""),
         blockNumber: String(data.blockNumber ?? ""),
-        parity: Boolean(data.parityMatch),
+        parity: Boolean(data.outputs?.matchesBitForBit),
       });
     } catch (err) {
       setLiveError(err instanceof Error ? err.message : String(err));
