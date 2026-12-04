@@ -305,11 +305,11 @@ function VerifyPageInner() {
         ]}
       />
 
-      <div className="border-b border-[#1B2530] pb-6">
-        <h1 className="text-2xl font-bold text-[#EEF2F5] sm:text-3xl">
+      <div className="border-b border-[#2A2720] pb-6">
+        <h1 className="text-2xl font-bold text-[#F5F1E8] sm:text-3xl">
           Verify a Replay Capsule & Publish Proof
         </h1>
-        <p className="mt-1 text-sm text-[#98A6B3]">
+        <p className="mt-1 text-sm text-[#A5A195]">
           Confirm a capsule file hasn&apos;t been altered, re-run it live on X
           Layer TapeOut to verify the exact same outcome, and check or publish
           its permanent fingerprint on X Layer.
@@ -320,7 +320,7 @@ function VerifyPageInner() {
       <Card className="mt-6 p-5">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm font-semibold text-[#EEF2F5]">
+            <span className="text-sm font-semibold text-[#F5F1E8]">
               Capsule Manifest Input
             </span>
             {capsules.length > 0 && (
@@ -335,7 +335,7 @@ function VerifyPageInner() {
                     void runVerifyJson(pretty);
                   }
                 }}
-                className="h-8 rounded-lg border border-[#1E2832] bg-[#070A0D] px-2.5 font-mono text-xs text-[#D4D4E2] focus:border-[#D4A359] focus:outline-none"
+                className="h-8 rounded-lg border border-[#302D25] bg-[#0A0A09] px-2.5 font-mono text-xs text-[#D4D4E2] focus:border-[#F2A900] focus:outline-none"
               >
                 <option value="" disabled>
                   Load from session ({capsules.length})
@@ -352,7 +352,7 @@ function VerifyPageInner() {
             )}
           </div>
 
-          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#263340] bg-[#131B22] px-3 py-1.5 text-xs font-medium text-[#E2E2EE] hover:border-[#3E3E5C]">
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#38342B] bg-[#1B1A16] px-3 py-1.5 text-xs font-medium text-[#E2E2EE] hover:border-[#3E3E5C]">
             <Upload className="h-3.5 w-3.5" />
             Upload .capsule.json
             <input
@@ -369,7 +369,7 @@ function VerifyPageInner() {
           value={jsonText}
           onChange={(e) => setJsonText(e.target.value)}
           placeholder="Paste a Replay Capsule v1 JSON payload, upload a .capsule.json file, or select a session capsule above..."
-          className="mt-3 w-full rounded-lg border border-[#1E2832] bg-[#070A0D] p-3 font-mono text-xs text-[#E2E2EE] placeholder:text-[#5A5A70] focus:border-[#D4A359] focus:outline-none"
+          className="mt-3 w-full rounded-lg border border-[#302D25] bg-[#0A0A09] p-3 font-mono text-xs text-[#E2E2EE] placeholder:text-[#5A5A70] focus:border-[#F2A900] focus:outline-none"
         />
 
         <div className="mt-4 flex flex-wrap items-center gap-2.5">
@@ -387,7 +387,7 @@ function VerifyPageInner() {
             loading={loadingDemo}
             onClick={() => void loadPublishedXLayerDemo()}
           >
-            <XLayerMark size={12} className="text-[#EEF2F5]" />
+            <XLayerMark size={12} className="text-[#F5F1E8]" />
             Load Published X Layer Capsule (#77602759)
           </Button>
           {activeCapsule && v?.valid && (
@@ -422,19 +422,19 @@ function VerifyPageInner() {
           <Card
             className={`p-5 ${
               v.valid
-                ? "border-[#10D996]/40 bg-[#10D996]/[0.06]"
-                : "border-[#F43F5E]/45 bg-[#F43F5E]/[0.07]"
+                ? "border-[#25B47A]/40 bg-[#25B47A]/[0.06]"
+                : "border-[#E65B48]/45 bg-[#E65B48]/[0.07]"
             }`}
           >
             <div className="flex items-start gap-3">
               {v.valid ? (
-                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#10D996]" />
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#25B47A]" />
               ) : (
-                <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#F43F5E]" />
+                <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#E65B48]" />
               )}
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-sm font-semibold text-[#EEF2F5]">
+                  <h2 className="text-sm font-semibold text-[#F5F1E8]">
                     1. File Tamper Check (SHA-256 Fingerprint)
                   </h2>
                   <Badge tone={v.valid ? "success" : "error"}>
@@ -443,16 +443,16 @@ function VerifyPageInner() {
                 </div>
 
                 <div className="mt-3 grid gap-2 font-mono text-xs sm:grid-cols-2">
-                  <div className="rounded-lg border border-[#1B2530] bg-[#070A0D] p-2.5">
-                    <div className="text-[10px] text-[#647482]">
+                  <div className="rounded-lg border border-[#2A2720] bg-[#0A0A09] p-2.5">
+                    <div className="text-[10px] text-[#787366]">
                       DECLARED MANIFEST HASH
                     </div>
                     <div className="mt-1 break-all text-[#D4D4E2]">
                       {v.expectedHash ?? "Missing"}
                     </div>
                   </div>
-                  <div className="rounded-lg border border-[#1B2530] bg-[#070A0D] p-2.5">
-                    <div className="text-[10px] text-[#647482]">
+                  <div className="rounded-lg border border-[#2A2720] bg-[#0A0A09] p-2.5">
+                    <div className="text-[10px] text-[#787366]">
                       RECOMPUTED CANONICAL SHA-256
                     </div>
                     <div
@@ -481,11 +481,11 @@ function VerifyPageInner() {
             <Card className="p-5">
               <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                 <div>
-                  <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[#EEF2F5]">
-                    <TapeOutMark size={15} className="text-[#E6BA73]" />
+                  <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[#F5F1E8]">
+                    <TapeOutMark size={15} className="text-[#FFBD45]" />
                     2. Live Re-Replay Check (TapeOut Circuit on X Layer)
                   </h2>
-                  <p className="mt-0.5 text-xs text-[#8594A2]">
+                  <p className="mt-0.5 text-xs text-[#A5A195]">
                     Re-runs the recorded events against live TapeOut circuit
                     CPU[41] #6 to confirm anyone gets the exact same result.
                   </p>
@@ -505,8 +505,8 @@ function VerifyPageInner() {
                 <div
                   className={`mt-4 rounded-lg border p-3.5 text-xs ${
                     reReplayResult.deterministicMatch
-                      ? "border-[#10D996]/35 bg-[#10D996]/[0.07] text-[#D1FAE5]"
-                      : "border-[#F43F5E]/40 bg-[#F43F5E]/[0.08] text-[#FECACA]"
+                      ? "border-[#25B47A]/35 bg-[#25B47A]/[0.07] text-[#D1FAE5]"
+                      : "border-[#E65B48]/40 bg-[#E65B48]/[0.08] text-[#FECACA]"
                   }`}
                 >
                   <div className="font-semibold">
@@ -532,11 +532,11 @@ function VerifyPageInner() {
             <Card className="p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[#EEF2F5]">
-                    <XLayerMark size={14} className="text-[#EEF2F5]" />
+                  <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[#F5F1E8]">
+                    <XLayerMark size={14} className="text-[#F5F1E8]" />
                     3. X Layer Onchain Proof & Publishing
                   </h2>
-                  <p className="mt-0.5 text-xs text-[#8594A2]">
+                  <p className="mt-0.5 text-xs text-[#A5A195]">
                     Proves when this capsule fingerprint and circuit reference
                     were published on X Layer—while the actual file verification
                     happens independently in Steps 1 & 2 above.
@@ -567,7 +567,7 @@ function VerifyPageInner() {
                 </div>
               ) : (
                 <div className="mt-4 space-y-4">
-                  <div className="rounded-lg border border-[#1B2530] bg-[#070A0D] p-3 font-mono text-xs text-[#C4C4D4]">
+                  <div className="rounded-lg border border-[#2A2720] bg-[#0A0A09] p-3 font-mono text-xs text-[#C4C4D4]">
                     <div>Registry: {effectiveRegistryAddress}</div>
                     <div className="mt-1">
                       capsuleId (bytes32): {verifyRes?.capsuleIdBytes32}
@@ -578,19 +578,19 @@ function VerifyPageInner() {
                   <div
                     className={`rounded-lg border p-3.5 text-xs ${
                       walletAddress && walletChainId === 196
-                        ? "border-[#10D996]/30 bg-[#10D996]/[0.05] text-[#D1FAE5]"
-                        : "border-[#D4A359]/35 bg-[#D4A359]/[0.07] text-[#F2D196]"
+                        ? "border-[#25B47A]/30 bg-[#25B47A]/[0.05] text-[#D1FAE5]"
+                        : "border-[#F2A900]/35 bg-[#F2A900]/[0.07] text-[#FFBD45]"
                     }`}
                   >
                     {!walletAddress ? (
                       <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                         <div>
-                          <div className="font-semibold text-[#EEF2F5]">
+                          <div className="font-semibold text-[#F5F1E8]">
                             Wallet required to anchor on X Layer
                           </div>
                           <p className="mt-0.5 text-[#C4C4D4]">
                             Anchoring a capsule commitment calls{" "}
-                            <span className="font-mono text-[#F2D196]">
+                            <span className="font-mono text-[#FFBD45]">
                               DsrnRegistry.publishCapsule
                             </span>{" "}
                             and requires signing an X Layer (196) transaction
@@ -600,12 +600,12 @@ function VerifyPageInner() {
                       </div>
                     ) : walletChainId !== 196 ? (
                       <div>
-                        <div className="font-semibold text-[#EEF2F5]">
+                        <div className="font-semibold text-[#F5F1E8]">
                           Wrong network (Chain ID {walletChainId ?? "unknown"})
                         </div>
                         <p className="mt-0.5 text-[#C4C4D4]">
                           Connected as{" "}
-                          <span className="font-mono text-[#F2D196]">
+                          <span className="font-mono text-[#FFBD45]">
                             {truncateHex(walletAddress, 8, 6)}
                           </span>
                           . Switch to X Layer Mainnet (Chain ID 196) to sign and
@@ -679,7 +679,7 @@ function VerifyPageInner() {
                   </div>
 
                   {publishTx && (
-                    <div className="rounded-lg border border-[#10D996]/35 bg-[#10D996]/[0.07] p-3.5 font-mono text-xs text-[#D1FAE5]">
+                    <div className="rounded-lg border border-[#25B47A]/35 bg-[#25B47A]/[0.07] p-3.5 font-mono text-xs text-[#D1FAE5]">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span>
                           Published at block #{publishTx.blockNumber}:{" "}
@@ -704,11 +704,11 @@ function VerifyPageInner() {
                     <div
                       className={`rounded-lg border p-4 text-xs ${
                         chainReport.report.verified
-                          ? "border-[#10D996]/40 bg-[#10D996]/[0.07]"
-                          : "border-[#F43F5E]/40 bg-[#F43F5E]/[0.07]"
+                          ? "border-[#25B47A]/40 bg-[#25B47A]/[0.07]"
+                          : "border-[#E65B48]/40 bg-[#E65B48]/[0.07]"
                       }`}
                     >
-                      <div className="font-semibold text-[#EEF2F5]">
+                      <div className="font-semibold text-[#F5F1E8]">
                         {chainReport.report.verified
                           ? "Onchain X Layer Commitment Verified"
                           : "Onchain Commitment Verification Failed"}
@@ -759,7 +759,7 @@ export default function VerifyPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-6xl px-4 py-12 text-sm text-[#8594A2]">
+        <div className="mx-auto max-w-6xl px-4 py-12 text-sm text-[#A5A195]">
           Loading Verifier...
         </div>
       }

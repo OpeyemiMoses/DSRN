@@ -37,7 +37,7 @@ export default function RootLayout({
       lang="en"
       className={`${plusJakarta.variable} ${jetbrainsMono.variable} dark`}
     >
-      <body className="relative flex min-h-screen flex-col bg-[#070A0D] text-[#EEF2F5]">
+      <body className="relative flex min-h-screen flex-col bg-[#0A0A09] text-[#FFFFFF]">
         <LivingCircuitBackdrop />
         <StudioProvider>
           <TopNav />

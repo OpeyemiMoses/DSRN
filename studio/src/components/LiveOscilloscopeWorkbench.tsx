@@ -180,18 +180,18 @@ export function LiveOscilloscopeWorkbench() {
   const beatCenterX = (idx: number) => startX + idx * colWidth + colWidth / 2;
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#222E3A] bg-[#0A0F14]/95 shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
+    <div className="overflow-hidden rounded-2xl border border-[#302D25] bg-[#12120F]/95 shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
       {/* Instrument Bezel Top Bar */}
-      <div className="flex flex-col justify-between gap-3 border-b border-[#1B2530] bg-[#0D1319] px-4 py-3 sm:flex-row sm:items-center sm:px-5">
+      <div className="flex flex-col justify-between gap-3 border-b border-[#2A2720] bg-[#171612] px-4 py-3 sm:flex-row sm:items-center sm:px-5">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#10D996]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#D4A359]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#25B47A]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#F2A900]" />
             <span className="h-2.5 w-2.5 rounded-full bg-[#2A3846]" />
           </div>
           <span className="font-mono text-xs text-[#C9D3DC]">
             DSRN LOGIC ANALYZER ·{" "}
-            <span className="text-[#E6BA73]">CPU[41] #6</span>
+            <span className="text-[#FFBD45]">CPU[41] #6</span>
           </span>
         </div>
 
@@ -212,8 +212,8 @@ export function LiveOscilloscopeWorkbench() {
                 onClick={() => handleSelectIncident(item.id)}
                 className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                   active
-                    ? "bg-[#16202A] text-[#E6BA73]"
-                    : "text-[#8392A0] hover:text-[#EEF2F5]"
+                    ? "bg-[#1F1E19] text-[#FFBD45]"
+                    : "text-[#8392A0] hover:text-[#F5F1E8]"
                 }`}
               >
                 {item.tabLabel}
@@ -224,11 +224,11 @@ export function LiveOscilloscopeWorkbench() {
       </div>
 
       {/* Digital Waveform Oscilloscope Canvas with live sweep beam & animated traces */}
-      <div className="dsrn-scope-grid relative overflow-x-auto overflow-y-hidden border-b border-[#1B2530] px-4 py-5 sm:px-6">
+      <div className="dsrn-scope-grid relative overflow-x-auto overflow-y-hidden border-b border-[#2A2720] px-4 py-5 sm:px-6">
         {/* Live oscilloscope phosphor sweep scanline */}
         <div
           aria-hidden="true"
-          className="dsrn-scope-sweep pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-transparent via-[#10D996]/12 to-transparent"
+          className="dsrn-scope-sweep pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-transparent via-[#25B47A]/12 to-transparent"
         />
 
         <svg
@@ -270,7 +270,7 @@ export function LiveOscilloscopeWorkbench() {
                   y1={6}
                   x2={x}
                   y2={222}
-                  stroke={idx === firstFaultIdx ? "#F43F5E" : "#1C2733"}
+                  stroke={idx === firstFaultIdx ? "#E65B48" : "#1C2733"}
                   strokeWidth={idx === firstFaultIdx ? "1.4" : "1"}
                   strokeDasharray={idx === firstFaultIdx ? "4 3" : "none"}
                 />
@@ -278,7 +278,7 @@ export function LiveOscilloscopeWorkbench() {
                 <text
                   x={x + 12}
                   y={22}
-                  fill={selected ? "#EEF2F5" : "#7D8C9A"}
+                  fill={selected ? "#F5F1E8" : "#7D8C9A"}
                   fontFamily="var(--font-mono), monospace"
                   fontSize="11"
                   fontWeight={selected ? "600" : "500"}
@@ -290,7 +290,7 @@ export function LiveOscilloscopeWorkbench() {
                     x={x + colWidth - 10}
                     y={22}
                     textAnchor="end"
-                    fill="#F43F5E"
+                    fill="#E65B48"
                     fontFamily="var(--font-mono), monospace"
                     fontSize="10"
                     fontWeight="600"
@@ -324,7 +324,7 @@ export function LiveOscilloscopeWorkbench() {
           <text
             x="10"
             y="108"
-            fill="#10D996"
+            fill="#25B47A"
             fontFamily="var(--font-mono), monospace"
             fontSize="11"
             fontWeight="600"
@@ -346,7 +346,7 @@ export function LiveOscilloscopeWorkbench() {
                 <polygon
                   points={poly}
                   fill="rgba(16, 217, 150, 0.08)"
-                  stroke="#10D996"
+                  stroke="#25B47A"
                   strokeWidth={idx === selectedIdx ? "1.8" : "1.1"}
                 />
                 <text
@@ -368,7 +368,7 @@ export function LiveOscilloscopeWorkbench() {
           <text
             x="10"
             y="156"
-            fill="#E6BA73"
+            fill="#FFBD45"
             fontFamily="var(--font-mono), monospace"
             fontSize="11"
             fontWeight="600"
@@ -395,14 +395,14 @@ export function LiveOscilloscopeWorkbench() {
                       ? "rgba(244, 63, 94, 0.14)"
                       : "rgba(212, 163, 89, 0.08)"
                   }
-                  stroke={diverged ? "#F43F5E" : "#D4A359"}
+                  stroke={diverged ? "#E65B48" : "#F2A900"}
                   strokeWidth={idx === selectedIdx ? "1.8" : "1.1"}
                 />
                 <text
                   x={beatCenterX(idx)}
                   y="156"
                   textAnchor="middle"
-                  fill={diverged ? "#FDA4AF" : "#E6BA73"}
+                  fill={diverged ? "#FDA4AF" : "#FFBD45"}
                   fontFamily="var(--font-mono), monospace"
                   fontSize="12"
                   fontWeight="600"
@@ -417,7 +417,7 @@ export function LiveOscilloscopeWorkbench() {
           <text
             x="10"
             y="202"
-            fill="#F43F5E"
+            fill="#E65B48"
             fontFamily="var(--font-mono), monospace"
             fontSize="11"
           >
@@ -426,7 +426,7 @@ export function LiveOscilloscopeWorkbench() {
           <path
             d={`M140 208 H${startX + firstFaultIdx * colWidth} V190 H940`}
             fill="none"
-            stroke="#F43F5E"
+            stroke="#E65B48"
             strokeWidth="1.8"
             className="dsrn-waveform-draw"
           />
@@ -435,7 +435,7 @@ export function LiveOscilloscopeWorkbench() {
             cy="190"
             r="5"
             fill="none"
-            stroke="#F43F5E"
+            stroke="#E65B48"
             strokeWidth="1.5"
             className="dsrn-fault-ping"
           />
@@ -443,35 +443,35 @@ export function LiveOscilloscopeWorkbench() {
             cx={startX + firstFaultIdx * colWidth}
             cy="190"
             r="4"
-            fill="#F43F5E"
+            fill="#E65B48"
           />
         </svg>
       </div>
 
       {/* Bottom Live Hardware Readout & Onchain Circuit Verification Trigger */}
-      <div className="grid gap-4 bg-[#0B1016] px-4 py-4 sm:px-6 lg:grid-cols-12 lg:items-center">
+      <div className="grid gap-4 bg-[#12120F] px-4 py-4 sm:px-6 lg:grid-cols-12 lg:items-center">
         <div className="space-y-1.5 lg:col-span-7">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs">
-            <span className="text-[#EEF2F5] font-semibold">
+            <span className="text-[#F5F1E8] font-semibold">
               {beat.tick} · {incident.register} ({beat.prevVal}{" "}
               {beat.delta >= 0 ? `+ ${beat.delta}` : `- ${Math.abs(beat.delta)}`}
               )
             </span>
             <span className="text-[#3C4C5C]">|</span>
-            <span className="text-[#10D996]">
+            <span className="text-[#25B47A]">
               TapeOut: {toBin8(beat.expected)} ({beat.expected})
             </span>
             <span className="text-[#3C4C5C]">|</span>
-            <span className={isFaultBeat ? "text-[#FDA4AF]" : "text-[#E6BA73]"}>
+            <span className={isFaultBeat ? "text-[#FDA4AF]" : "text-[#FFBD45]"}>
               App: {toBin8(beat.observed)} ({beat.observed})
             </span>
           </div>
-          <p className="text-sm text-[#98A6B3]">
+          <p className="text-sm text-[#A5A195]">
             {isFaultBeat ? incident.faultSummary : beat.note}
           </p>
 
           {liveProof && (
-            <div className="mt-2 inline-flex flex-wrap items-center gap-2 font-mono text-xs text-[#10D996]">
+            <div className="mt-2 inline-flex flex-wrap items-center gap-2 font-mono text-xs text-[#25B47A]">
               <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
               <span>
                 Live X Layer CPU[41] #6 confirmed sum={liveProof.sum} (
@@ -493,7 +493,7 @@ export function LiveOscilloscopeWorkbench() {
             loading={verifyingLive}
             onClick={() => void handleVerifyBeatOnXLayer()}
           >
-            <Radio className="h-3.5 w-3.5 text-[#10D996]" />
+            <Radio className="h-3.5 w-3.5 text-[#25B47A]" />
             Verify {beat.tick} Live on X Layer
           </Button>
           <Link href={incident.href}>
@@ -507,18 +507,18 @@ export function LiveOscilloscopeWorkbench() {
       </div>
 
       {/* Subtle hardware provenance footer strip inside bezel */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#161F28] bg-[#080C10] px-4 py-2 font-mono text-[11px] text-[#647482] sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#161F28] bg-[#0D0D0B] px-4 py-2 font-mono text-[11px] text-[#787366] sm:px-6">
         <span className="inline-flex items-center gap-1.5">
-          <Cpu className="h-3 w-3 text-[#D4A359]" />
+          <Cpu className="h-3 w-3 text-[#F2A900]" />
           Click any beat (T1–T4) to inspect 8-bit state registers
         </span>
         <span className="inline-flex items-center gap-3">
-          <span className="inline-flex items-center gap-1 text-[#98A6B3]">
-            <TapeOutMark size={12} className="text-[#D4A359]" />
+          <span className="inline-flex items-center gap-1 text-[#A5A195]">
+            <TapeOutMark size={12} className="text-[#F2A900]" />
             72-NAND Full Adder
           </span>
-          <span className="inline-flex items-center gap-1 text-[#98A6B3]">
-            <XLayerMark size={11} className="text-[#EEF2F5]" />
+          <span className="inline-flex items-center gap-1 text-[#A5A195]">
+            <XLayerMark size={11} className="text-[#F5F1E8]" />
             X Layer Mainnet 196
           </span>
         </span>

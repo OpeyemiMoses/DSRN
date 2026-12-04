@@ -37,12 +37,12 @@ function ReplicaLedgerCard({
     <div
       className={`rounded-xl border p-4 transition-colors ${
         anyDiff
-          ? "border-[#F43F5E]/55 bg-[#190F16]/90"
-          : "border-[#1E2832] bg-[#0A0F14]"
+          ? "border-[#E65B48]/55 bg-[#190F16]/90"
+          : "border-[#302D25] bg-[#12120F]"
       }`}
     >
       <div className="mb-3 flex items-center justify-between gap-2">
-        <div className="text-xs font-semibold text-[#EEF2F5]">{title}</div>
+        <div className="text-xs font-semibold text-[#F5F1E8]">{title}</div>
         <Badge tone={anyDiff ? "error" : "success"}>
           {anyDiff ? "Balance Drift" : "Matched"}
         </Badge>
@@ -57,25 +57,25 @@ function ReplicaLedgerCard({
           return (
             <div key={f.key}>
               <div className="flex items-center justify-between text-xs">
-                <span className="text-[#98A6B3]">{f.label}</span>
+                <span className="text-[#A5A195]">{f.label}</span>
                 <span
                   className={`font-mono font-semibold ${
-                    diff ? "text-[#FCA5A5]" : "text-[#EEF2F5]"
+                    diff ? "text-[#FCA5A5]" : "text-[#F5F1E8]"
                   }`}
                 >
                   {val} {f.unit}
                   {diff && (
-                    <span className="ml-1.5 text-[11px] text-[#F43F5E]">
+                    <span className="ml-1.5 text-[11px] text-[#E65B48]">
                       (expected {exp})
                     </span>
                   )}
                 </span>
               </div>
-              <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#16202A]">
+              <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#1F1E19]">
                 <div
                   style={{ width: `${pct}%` }}
                   className={`h-full rounded-full transition-all duration-300 ${
-                    diff ? "bg-[#F43F5E]" : "bg-[#D4A359]"
+                    diff ? "bg-[#E65B48]" : "bg-[#F2A900]"
                   }`}
                 />
               </div>
@@ -122,17 +122,17 @@ export function LedgerVisualizer({
   if (!activeSnap) return null;
 
   return (
-    <div className="space-y-4 rounded-xl border border-[#1E2832] bg-[#0D1217]/92 p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1B2530] pb-4">
+    <div className="space-y-4 rounded-xl border border-[#302D25] bg-[#12120F]/92 p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#2A2720] pb-4">
         <div>
-          <div className="flex items-center gap-2 text-xs text-[#98A6B3]">
-            <TapeOutMark size={14} className="text-[#E6BA73]" />
+          <div className="flex items-center gap-2 text-xs text-[#A5A195]">
+            <TapeOutMark size={14} className="text-[#FFBD45]" />
             <span>
               Same Replay Engine &amp; X Layer TapeOut CPU[41] #6 circuit —
               applied to Backend Checkout &amp; Ledger Replicas
             </span>
           </div>
-          <h3 className="mt-1 text-sm font-semibold text-[#EEF2F5]">
+          <h3 className="mt-1 text-sm font-semibold text-[#F5F1E8]">
             Live Ledger Balance Comparison — Step #{activeSnap.sequence} (
             {activeSnap.event.type})
           </h3>

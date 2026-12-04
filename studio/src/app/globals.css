@@ -3,23 +3,23 @@
 @tailwind utilities;
 
 :root {
-  --bg-canvas: #070a0d;
-  --bg-surface: #0d1217;
-  --bg-elevated: #131b22;
-  --bg-subtle: #18222c;
-  --border-subtle: #1e2832;
-  --border-strong: #2f3e4d;
-  --text-primary: #eef2f5;
-  --text-secondary: #98a6b3;
-  --text-muted: #647482;
-  --copper-primary: #d4a359;
-  --copper-bright: #e6ba73;
-  --copper-deep: #8a6327;
-  --signal-emerald: #10d996;
-  --signal-cyan: #22d3ee;
-  --status-success: #10d996;
-  --status-warning: #f59e0b;
-  --status-error: #f43f5e;
+  --bg-canvas: #0a0a09;
+  --bg-surface: #12120f;
+  --bg-elevated: #1b1a16;
+  --bg-subtle: #22201b;
+  --border-subtle: #302d25;
+  --border-strong: #464135;
+  --text-primary: #ffffff;
+  --text-warm: #f5f1e8;
+  --text-secondary: #a5a195;
+  --text-muted: #787366;
+  --accent-orange: #f2a900;
+  --accent-amber: #ffbd45;
+  --accent-deep: #b87500;
+  --status-success: #25b47a;
+  --status-warning: #e9a23b;
+  --status-error: #e65b48;
+  --status-info: #6da9d8;
 }
 
 * {
@@ -43,23 +43,32 @@ pre,
   font-variant-numeric: tabular-nums;
 }
 
-/* Precision PCB solder-mask routing grid */
+/* Precision architectural grid texture in warm ink */
 .dsrn-grid-bg {
   background-image:
-    linear-gradient(to right, rgba(212, 163, 89, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(212, 163, 89, 0.045) 1px, transparent 1px);
-  background-size: 40px 40px;
+    linear-gradient(to right, rgba(242, 169, 0, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(242, 169, 0, 0.04) 1px, transparent 1px);
+  background-size: 44px 44px;
 }
 
-/* Subtle oscilloscope graticule lines */
+/* Oscilloscope graticule in warm amber/emerald */
 .dsrn-scope-grid {
   background-image:
-    linear-gradient(to right, rgba(16, 217, 150, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(16, 217, 150, 0.06) 1px, transparent 1px);
+    linear-gradient(to right, rgba(242, 169, 0, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(242, 169, 0, 0.055) 1px, transparent 1px);
   background-size: 32px 24px;
 }
 
-/* Living deterministic circuit animations */
+/* 3D perspective helpers for interactive circuit & layered capsule */
+.dsrn-perspective {
+  perspective: 1200px;
+}
+
+.dsrn-preserve-3d {
+  transform-style: preserve-3d;
+}
+
+/* Living circuit & hardware signal animations */
 @keyframes circuitSignalFlow {
   0% {
     stroke-dashoffset: 480;
@@ -88,7 +97,6 @@ pre,
   }
 }
 
-/* Typewriter cursor, copper-trace slide-out quote, and page transition */
 @keyframes cursorBlink {
   0%,
   49% {
@@ -128,7 +136,7 @@ pre,
 @keyframes pageEnter {
   0% {
     opacity: 0;
-    transform: translateY(18px) scale(0.992);
+    transform: translateY(16px) scale(0.994);
   }
   100% {
     opacity: 1;
@@ -136,17 +144,16 @@ pre,
   }
 }
 
-/* Bespoke hardware animations: oscilloscope sweep, waveform trace draw, fault beacon, die carry & copper bus */
 @keyframes scopeSweep {
   0% {
     transform: translateX(-12%);
     opacity: 0;
   }
   12% {
-    opacity: 0.75;
+    opacity: 0.72;
   }
   88% {
-    opacity: 0.75;
+    opacity: 0.72;
   }
   100% {
     transform: translateX(112%);
@@ -217,43 +224,33 @@ pre,
 @keyframes viaBeat {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(212, 163, 89, 0);
+    box-shadow: 0 0 0 0 rgba(242, 169, 0, 0);
   }
   50% {
-    box-shadow: 0 0 0 6px rgba(212, 163, 89, 0.22);
+    box-shadow: 0 0 0 6px rgba(242, 169, 0, 0.22);
   }
 }
 
-.dsrn-scope-sweep {
-  animation: scopeSweep 5.6s linear infinite;
+@keyframes mascotBlink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95%,
+  97% {
+    transform: scaleY(0.08);
+  }
 }
 
-.dsrn-waveform-draw {
-  stroke-dasharray: 1200;
-  animation: waveformDraw 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.dsrn-fault-ping {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: faultPing 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-}
-
-.dsrn-carry-ripple {
-  stroke-dasharray: 44 216;
-  animation: carryRipple 3.2s linear infinite;
-}
-
-.dsrn-gate-pulse {
-  animation: gateSlicePulse 2.8s ease-in-out infinite;
-}
-
-.dsrn-copper-bus-pulse {
-  animation: copperBusTravel 4.8s linear infinite;
-}
-
-.dsrn-via-beat {
-  animation: viaBeat 3.6s ease-in-out infinite;
+@keyframes mascotBreath {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
 }
 
 .circuit-trace-flow {
@@ -291,6 +288,48 @@ pre,
   animation: pageEnter 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.dsrn-scope-sweep {
+  animation: scopeSweep 5.6s linear infinite;
+}
+
+.dsrn-waveform-draw {
+  stroke-dasharray: 1200;
+  animation: waveformDraw 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dsrn-fault-ping {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: faultPing 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.dsrn-carry-ripple {
+  stroke-dasharray: 44 216;
+  animation: carryRipple 3.2s linear infinite;
+}
+
+.dsrn-gate-pulse {
+  animation: gateSlicePulse 2.8s ease-in-out infinite;
+}
+
+.dsrn-copper-bus-pulse {
+  animation: copperBusTravel 4.8s linear infinite;
+}
+
+.dsrn-via-beat {
+  animation: viaBeat 3.6s ease-in-out infinite;
+}
+
+.dsrn-mascot-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mascotBlink 4.8s ease-in-out infinite;
+}
+
+.dsrn-mascot-breath {
+  animation: mascotBreath 4.2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .circuit-trace-flow,
   .circuit-trace-flow-slow,
@@ -306,7 +345,9 @@ pre,
   .dsrn-carry-ripple,
   .dsrn-gate-pulse,
   .dsrn-copper-bus-pulse,
-  .dsrn-via-beat {
+  .dsrn-via-beat,
+  .dsrn-mascot-blink,
+  .dsrn-mascot-breath {
     animation: none;
   }
 }
@@ -316,12 +357,12 @@ pre,
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #070a0d;
+  background: #0a0a09;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1e2832;
+  background: #302d25;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #2f3e4d;
+  background: #464135;
 }

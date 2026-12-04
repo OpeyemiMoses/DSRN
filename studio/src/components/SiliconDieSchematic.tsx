@@ -17,7 +17,7 @@ export function SiliconDieSchematic({
 
   return (
     <div
-      className={`relative overflow-hidden rounded-2xl border border-[#1E2832] bg-[#090D12] p-5 ${className}`}
+      className={`relative overflow-hidden rounded-2xl border border-[#302D25] bg-[#090D12] p-5 ${className}`}
     >
       <svg
         viewBox="0 0 560 440"
@@ -29,33 +29,33 @@ export function SiliconDieSchematic({
         <defs>
           <linearGradient id="dieSurface" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#121A22" />
-            <stop offset="100%" stopColor="#080C10" />
+            <stop offset="100%" stopColor="#0D0D0B" />
           </linearGradient>
           <linearGradient id="goldBus" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#8A6327" />
-            <stop offset="50%" stopColor="#E6BA73" />
-            <stop offset="100%" stopColor="#8A6327" />
+            <stop offset="0%" stopColor="#B87500" />
+            <stop offset="50%" stopColor="#FFBD45" />
+            <stop offset="100%" stopColor="#B87500" />
           </linearGradient>
         </defs>
 
         {/* Background FR-4 solder mask fiducials */}
         <g stroke="#18222C" strokeWidth="1">
           <path d="M16 40 H544 M16 400 H544" strokeDasharray="3 6" />
-          <circle cx="32" cy="32" r="6" stroke="#8A6327" strokeWidth="1.2" />
-          <circle cx="32" cy="32" r="2" fill="#D4A359" />
-          <circle cx="528" cy="32" r="6" stroke="#8A6327" strokeWidth="1.2" />
-          <circle cx="528" cy="32" r="2" fill="#D4A359" />
-          <circle cx="32" cy="408" r="6" stroke="#8A6327" strokeWidth="1.2" />
-          <circle cx="32" cy="408" r="2" fill="#D4A359" />
-          <circle cx="528" cy="408" r="6" stroke="#8A6327" strokeWidth="1.2" />
-          <circle cx="528" cy="408" r="2" fill="#D4A359" />
+          <circle cx="32" cy="32" r="6" stroke="#B87500" strokeWidth="1.2" />
+          <circle cx="32" cy="32" r="2" fill="#F2A900" />
+          <circle cx="528" cy="32" r="6" stroke="#B87500" strokeWidth="1.2" />
+          <circle cx="528" cy="32" r="2" fill="#F2A900" />
+          <circle cx="32" cy="408" r="6" stroke="#B87500" strokeWidth="1.2" />
+          <circle cx="32" cy="408" r="2" fill="#F2A900" />
+          <circle cx="528" cy="408" r="6" stroke="#B87500" strokeWidth="1.2" />
+          <circle cx="528" cy="408" r="2" fill="#F2A900" />
         </g>
 
         {/* Silkscreen markings */}
         <text
           x="52"
           y="36"
-          fill="#98A6B3"
+          fill="#A5A195"
           fontFamily="var(--font-mono), monospace"
           fontSize="11"
         >
@@ -65,7 +65,7 @@ export function SiliconDieSchematic({
           x="508"
           y="36"
           textAnchor="end"
-          fill="#10D996"
+          fill="#25B47A"
           fontFamily="var(--font-mono), monospace"
           fontSize="11"
         >
@@ -83,7 +83,7 @@ export function SiliconDieSchematic({
               height="10"
               rx="2"
               fill="#151E27"
-              stroke="#8A6327"
+              stroke="#B87500"
               strokeWidth="1"
             />
             <line
@@ -91,7 +91,7 @@ export function SiliconDieSchematic({
               y1={y}
               x2="112"
               y2={y}
-              stroke="#D4A359"
+              stroke="#F2A900"
               strokeWidth="1.2"
               strokeOpacity="0.8"
             />
@@ -101,7 +101,7 @@ export function SiliconDieSchematic({
               y1={y}
               x2="112"
               y2={y}
-              stroke="#E6BA73"
+              stroke="#FFBD45"
               strokeWidth="1.5"
               className="dsrn-gate-pulse"
               style={{ animationDelay: `${idx * 0.22}s` }}
@@ -110,7 +110,7 @@ export function SiliconDieSchematic({
               x="20"
               y={y + 4}
               textAnchor="end"
-              fill="#647482"
+              fill="#787366"
               fontFamily="var(--font-mono), monospace"
               fontSize="9"
             >
@@ -125,7 +125,7 @@ export function SiliconDieSchematic({
               height="10"
               rx="2"
               fill="#151E27"
-              stroke="#10D996"
+              stroke="#25B47A"
               strokeOpacity="0.65"
               strokeWidth="1"
             />
@@ -134,7 +134,7 @@ export function SiliconDieSchematic({
               y1={y}
               x2="498"
               y2={y}
-              stroke="#10D996"
+              stroke="#25B47A"
               strokeWidth="1.35"
               className="dsrn-gate-pulse"
               style={{ animationDelay: `${idx * 0.22 + 0.35}s` }}
@@ -142,7 +142,7 @@ export function SiliconDieSchematic({
             <text
               x="540"
               y={y + 4}
-              fill="#647482"
+              fill="#787366"
               fontFamily="var(--font-mono), monospace"
               fontSize="9"
             >
@@ -159,7 +159,7 @@ export function SiliconDieSchematic({
           height="312"
           rx="10"
           fill="url(#dieSurface)"
-          stroke="#2F3E4D"
+          stroke="#464135"
           strokeWidth="1.5"
         />
         {/* Inner Etched Silicon Cavity with ENIG Gold Seal Ring */}
@@ -169,14 +169,14 @@ export function SiliconDieSchematic({
           width="332"
           height="276"
           rx="4"
-          fill="#070A0D"
-          stroke="#D4A359"
+          fill="#0A0A09"
+          stroke="#F2A900"
           strokeOpacity="0.55"
           strokeWidth="1.2"
         />
 
         {/* Pin-1 chamfer indicator */}
-        <circle cx="128" cy="96" r="3" fill="#E6BA73" />
+        <circle cx="128" cy="96" r="3" fill="#FFBD45" />
 
         {/* Ripple-Carry Chain Copper Spine + Live Travelling Carry Pulse */}
         <path
@@ -188,7 +188,7 @@ export function SiliconDieSchematic({
         />
         <path
           d="M280 96 V344"
-          stroke="#10D996"
+          stroke="#25B47A"
           strokeWidth="2.4"
           strokeLinecap="round"
           className="dsrn-carry-ripple"
@@ -227,7 +227,7 @@ export function SiliconDieSchematic({
                   height="12"
                   rx="1.5"
                   fill="rgba(16,217,150,0.22)"
-                  stroke="#10D996"
+                  stroke="#25B47A"
                   className="dsrn-gate-pulse"
                   style={{ animationDelay: `${bit * 0.28}s` }}
                 />
@@ -235,7 +235,7 @@ export function SiliconDieSchematic({
               <text
                 x={bx + 8}
                 y={by + 16}
-                fill="#E6BA73"
+                fill="#FFBD45"
                 fontFamily="var(--font-mono), monospace"
                 fontSize="10"
                 fontWeight="600"
@@ -246,7 +246,7 @@ export function SiliconDieSchematic({
                 x={bx + 116}
                 y={by + 16}
                 textAnchor="end"
-                fill="#647482"
+                fill="#787366"
                 fontFamily="var(--font-mono), monospace"
                 fontSize="9"
               >
@@ -258,11 +258,11 @@ export function SiliconDieSchematic({
                 y1={by + 23}
                 x2="280"
                 y2={by + 23}
-                stroke="#D4A359"
+                stroke="#F2A900"
                 strokeOpacity="0.65"
                 strokeWidth="1.2"
               />
-              <circle cx="280" cy={by + 23} r="2.5" fill="#E6BA73" />
+              <circle cx="280" cy={by + 23} r="2.5" fill="#FFBD45" />
             </g>
           );
         })}

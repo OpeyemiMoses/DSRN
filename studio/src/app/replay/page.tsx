@@ -34,6 +34,7 @@ import { TapeOutMark, XLayerMark } from "@/components/PartnerLogos";
 import { MultiplayerArena } from "@/components/MultiplayerArena";
 import { LedgerVisualizer } from "@/components/LedgerVisualizer";
 import { GenericStateVisualizer } from "@/components/GenericStateVisualizer";
+import { Interactive3DCircuit } from "@/components/Interactive3DCircuit";
 import { TapeOutCircuitLab } from "@/components/TapeOutCircuitLab";
 import {
   ForensicSummaryStrip,
@@ -100,9 +101,9 @@ function GenericStateCard({
 }) {
   const keys = Object.keys(view);
   return (
-    <div className="rounded-xl border border-[#1E2832] bg-[#0A0F14] p-4">
+    <div className="rounded-xl border border-[#302D25] bg-[#12120F] p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <div className="text-xs font-semibold text-[#EEF2F5]">{title}</div>
+        <div className="text-xs font-semibold text-[#F5F1E8]">{title}</div>
         {badge}
       </div>
       <dl
@@ -119,11 +120,11 @@ function GenericStateCard({
               key={field}
               className={`rounded-lg border px-2.5 py-2 font-mono ${
                 differs
-                  ? "border-[#F43F5E]/60 bg-[#F43F5E]/15 text-[#FECACA]"
-                  : "border-[#1B2530] bg-[#10171E] text-[#E2E2EE]"
+                  ? "border-[#E65B48]/60 bg-[#E65B48]/15 text-[#FECACA]"
+                  : "border-[#2A2720] bg-[#171612] text-[#E2E2EE]"
               }`}
             >
-              <dt className="truncate text-[10px] uppercase text-[#8594A2]">
+              <dt className="truncate text-[10px] uppercase text-[#A5A195]">
                 {field}
               </dt>
               <dd className="mt-0.5 text-sm font-semibold">{String(val)}</dd>
@@ -535,8 +536,8 @@ function ReplayStudioInner() {
           href="/capsules/new"
           className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors ${
             isCustom
-              ? "border-[#D4A359] bg-[#D4A359]/15 text-[#EEF2F5]"
-              : "border-dashed border-[#D4A359]/55 bg-transparent text-[#F2D196] hover:border-[#D4A359] hover:text-white"
+              ? "border-[#F2A900] bg-[#F2A900]/15 text-[#F5F1E8]"
+              : "border-dashed border-[#F2A900]/55 bg-transparent text-[#FFBD45] hover:border-[#F2A900] hover:text-white"
           }`}
         >
           <Plus className="h-3.5 w-3.5" />
@@ -563,7 +564,7 @@ function ReplayStudioInner() {
                 );
               }
             }}
-            className="h-9 rounded-lg border border-[#1E2832] bg-[#0D1217] px-2.5 font-mono text-xs text-[#D4D4E2] focus:border-[#D4A359] focus:outline-none"
+            className="h-9 rounded-lg border border-[#302D25] bg-[#12120F] px-2.5 font-mono text-xs text-[#D4D4E2] focus:border-[#F2A900] focus:outline-none"
           >
             <option value="" disabled>
               Session Capsules ({capsules.length})
@@ -577,11 +578,11 @@ function ReplayStudioInner() {
         )}
 
         <span
-          className="hidden h-4 w-px bg-[#1E2832] sm:inline-block"
+          className="hidden h-4 w-px bg-[#302D25] sm:inline-block"
           aria-hidden="true"
         />
 
-        <span className="font-mono text-[11px] uppercase tracking-wider text-[#647482]">
+        <span className="font-mono text-[11px] uppercase tracking-wider text-[#787366]">
           Reference Demos:
         </span>
 
@@ -593,11 +594,11 @@ function ReplayStudioInner() {
           }}
           className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
             domain === "ledger-checkout" && !isCustom
-              ? "border-[#D4A359] bg-[#D4A359]/15 text-[#EEF2F5]"
-              : "border-[#1E2832] bg-transparent text-[#98A6B3] hover:border-[#2F3E4D] hover:text-white"
+              ? "border-[#F2A900] bg-[#F2A900]/15 text-[#F5F1E8]"
+              : "border-[#302D25] bg-transparent text-[#A5A195] hover:border-[#464135] hover:text-white"
           }`}
         >
-          <Server className="h-3.5 w-3.5 text-[#D4A359]" />
+          <Server className="h-3.5 w-3.5 text-[#F2A900]" />
           Checkout Ledger
         </button>
 
@@ -609,28 +610,28 @@ function ReplayStudioInner() {
           }}
           className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
             domain === "game-state" && !isCustom
-              ? "border-[#D4A359] bg-[#D4A359]/15 text-[#EEF2F5]"
-              : "border-[#1E2832] bg-transparent text-[#98A6B3] hover:border-[#2F3E4D] hover:text-white"
+              ? "border-[#F2A900] bg-[#F2A900]/15 text-[#F5F1E8]"
+              : "border-[#302D25] bg-transparent text-[#A5A195] hover:border-[#464135] hover:text-white"
           }`}
         >
-          <Gamepad2 className="h-3.5 w-3.5 text-[#D4A359]" />
+          <Gamepad2 className="h-3.5 w-3.5 text-[#F2A900]" />
           Multiplayer State
         </button>
       </div>
 
       {/* Top Action Header */}
-      <div className="flex flex-col justify-between gap-4 border-b border-[#1B2530] pb-6 lg:flex-row lg:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b border-[#2A2720] pb-6 lg:flex-row lg:items-end">
         <div>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-xs text-[#98A6B3]">
-            <span className="text-[#E6BA73]">{activeSchema}</span>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-xs text-[#A5A195]">
+            <span className="text-[#FFBD45]">{activeSchema}</span>
             <span className="text-[#44445C]">·</span>
             <span className="inline-flex items-center gap-1.5 text-[#E8E8F2]">
-              <TapeOutMark size={14} className="text-[#E6BA73]" />
+              <TapeOutMark size={14} className="text-[#FFBD45]" />
               CPU[41] #6 (72 NAND)
             </span>
             <span className="text-[#44445C]">·</span>
             <span className="inline-flex items-center gap-1.5 text-[#E8E8F2]">
-              <XLayerMark size={12} className="text-[#EEF2F5]" />
+              <XLayerMark size={12} className="text-[#F5F1E8]" />
               X Layer 196
             </span>
             {capsule && (
@@ -639,10 +640,10 @@ function ReplayStudioInner() {
               </Badge>
             )}
           </div>
-          <h1 className="mt-2 text-2xl font-bold text-[#EEF2F5] sm:text-3xl">
+          <h1 className="mt-2 text-2xl font-bold text-[#F5F1E8] sm:text-3xl">
             Replay Studio
           </h1>
-          <p className="mt-1 text-sm text-[#98A6B3]">
+          <p className="mt-1 text-sm text-[#A5A195]">
             Step through a recorded scenario, inject or reorder bugs yourself,
             watch the visual simulation diverge, and verify every transition on
             X Layer TapeOut.
@@ -666,7 +667,7 @@ function ReplayStudioInner() {
             onChange={(e) =>
               setMode(e.target.value as "xlayer-live" | "local-tap02")
             }
-            className="h-9 rounded-lg border border-[#1E2832] bg-[#0D1217] px-2.5 font-mono text-xs text-[#E2E2EE] focus:border-[#D4A359] focus:outline-none"
+            className="h-9 rounded-lg border border-[#302D25] bg-[#12120F] px-2.5 font-mono text-xs text-[#E2E2EE] focus:border-[#F2A900] focus:outline-none"
           >
             <option value="xlayer-live">Live X Layer Circuit (Onchain)</option>
             <option value="local-tap02">Fast Local Circuit Check</option>
@@ -681,13 +682,13 @@ function ReplayStudioInner() {
 
       {/* Interactive Event Editor & Fault Injector */}
       {showEditor && editableEvents.length > 0 && (
-        <Card className="mt-5 border-[#D4A359]/35 p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1B2530] pb-3">
+        <Card className="mt-5 border-[#F2A900]/35 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#2A2720] pb-3">
             <div>
-              <h2 className="text-sm font-semibold text-[#EEF2F5]">
+              <h2 className="text-sm font-semibold text-[#F5F1E8]">
                 Interactive Event Sequence &amp; Fault Injector
               </h2>
-              <p className="mt-0.5 text-xs text-[#8594A2]">
+              <p className="mt-0.5 text-xs text-[#A5A195]">
                 Toggle duplicate packet delivery on any step (try toggling Step
                 #1 movement in Game Demo to watch Player B split positions on
                 the 2D map!) or reorder events, then click Run Live Replay.
@@ -720,17 +721,17 @@ function ReplayStudioInner() {
                   key={`${evt.event_id}-${idx}`}
                   className={`flex flex-col gap-2 rounded-lg border px-3 py-2.5 font-mono text-xs sm:flex-row sm:items-center sm:justify-between ${
                     hasDup
-                      ? "border-[#F43F5E]/45 bg-[#F43F5E]/10 text-[#FECACA]"
-                      : "border-[#1B2530] bg-[#070A0D] text-[#D4D4E2]"
+                      ? "border-[#E65B48]/45 bg-[#E65B48]/10 text-[#FECACA]"
+                      : "border-[#2A2720] bg-[#0A0A09] text-[#D4D4E2]"
                   }`}
                 >
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[#8594A2]">#{evt.sequence}</span>
-                    <span className="font-semibold text-[#EEF2F5]">
+                    <span className="text-[#A5A195]">#{evt.sequence}</span>
+                    <span className="font-semibold text-[#F5F1E8]">
                       {evt.event_id}
                     </span>
-                    <span className="text-[#E6BA73]">{evt.type}</span>
-                    <span className="text-[11px] text-[#8594A2]">
+                    <span className="text-[#FFBD45]">{evt.type}</span>
+                    <span className="text-[11px] text-[#A5A195]">
                       {JSON.stringify(
                         Object.fromEntries(
                           Object.entries(evt.payload).filter(
@@ -747,8 +748,8 @@ function ReplayStudioInner() {
                       onClick={() => toggleDuplicateOnEvent(idx)}
                       className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
                         hasDup
-                          ? "border-[#F43F5E]/60 bg-[#F43F5E]/20 text-[#FECACA]"
-                          : "border-[#263340] bg-transparent text-[#98A6B3] hover:border-[#D4A359] hover:text-white"
+                          ? "border-[#E65B48]/60 bg-[#E65B48]/20 text-[#FECACA]"
+                          : "border-[#38342B] bg-transparent text-[#A5A195] hover:border-[#F2A900] hover:text-white"
                       }`}
                     >
                       {hasDup ? "Duplicate Bug: ON" : "+ Inject Duplicate"}
@@ -758,7 +759,7 @@ function ReplayStudioInner() {
                       disabled={idx === 0}
                       onClick={() => moveEvent(idx, -1)}
                       aria-label="Move event up"
-                      className="rounded border border-[#1E2832] p-1 text-[#98A6B3] hover:text-white disabled:opacity-30 cursor-pointer"
+                      className="rounded border border-[#302D25] p-1 text-[#A5A195] hover:text-white disabled:opacity-30 cursor-pointer"
                     >
                       <ArrowUp className="h-3.5 w-3.5" />
                     </button>
@@ -767,7 +768,7 @@ function ReplayStudioInner() {
                       disabled={idx === editableEvents.length - 1}
                       onClick={() => moveEvent(idx, 1)}
                       aria-label="Move event down"
-                      className="rounded border border-[#1E2832] p-1 text-[#98A6B3] hover:text-white disabled:opacity-30 cursor-pointer"
+                      className="rounded border border-[#302D25] p-1 text-[#A5A195] hover:text-white disabled:opacity-30 cursor-pointer"
                     >
                       <ArrowDown className="h-3.5 w-3.5" />
                     </button>
@@ -789,12 +790,12 @@ function ReplayStudioInner() {
       {!replay && (
         <div className="mt-6 grid gap-6 lg:grid-cols-12">
           <Card className="p-6 lg:col-span-7">
-            <h2 className="text-base font-semibold text-[#EEF2F5]">
+            <h2 className="text-base font-semibold text-[#F5F1E8]">
               {domain === "game-state"
                 ? "Built-In Demo 1: Multiplayer Game Desynchronization"
                 : "Built-In Demo 2: Checkout & Ledger Double-Charge Race"}
             </h2>
-            <p className="mt-1.5 text-sm leading-6 text-[#98A6B3]">
+            <p className="mt-1.5 text-sm leading-6 text-[#A5A195]">
               {domain === "game-state" ? (
                 <>
                   Two players (<strong>clientA</strong> and{" "}
@@ -833,7 +834,7 @@ function ReplayStudioInner() {
 
           <Card className="p-5 lg:col-span-5">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-[#EEF2F5]">
+              <h3 className="text-sm font-semibold text-[#F5F1E8]">
                 Ordered Input Events
               </h3>
               <Badge tone="observed">Observed Input</Badge>
@@ -843,7 +844,7 @@ function ReplayStudioInner() {
                 {editableEvents.map((evt) => (
                   <div
                     key={`${evt.sequence}-${evt.event_id}`}
-                    className="flex items-center justify-between rounded-lg border border-[#1B2530] bg-[#070A0D] px-3 py-2 text-[#C4C4D4]"
+                    className="flex items-center justify-between rounded-lg border border-[#2A2720] bg-[#0A0A09] px-3 py-2 text-[#C4C4D4]"
                   >
                     <span>
                       #{evt.sequence} {evt.event_id} · {evt.type}
@@ -855,22 +856,22 @@ function ReplayStudioInner() {
                 ))}
               </div>
             ) : (
-              <div className="mt-3 h-40 animate-pulse rounded-lg bg-[#131B22]" />
+              <div className="mt-3 h-40 animate-pulse rounded-lg bg-[#1B1A16]" />
             )}
           </Card>
         </div>
       )}
 
       {loadingSharedLink && (
-        <div className="mt-6 rounded-xl border border-[#D4A359]/40 bg-[#D4A359]/[0.07] p-4 font-mono text-xs text-[#E6BA73]">
+        <div className="mt-6 rounded-xl border border-[#F2A900]/40 bg-[#F2A900]/[0.07] p-4 font-mono text-xs text-[#FFBD45]">
           Decoding shared executable bug link, verifying SHA-256 integrity, and
           re-executing live on X Layer TapeOut CPU[41] #6...
         </div>
       )}
 
       {sharedLinkBanner && (
-        <div className="mt-6 flex items-center gap-2.5 rounded-xl border border-[#10D996]/40 bg-[#10D996]/[0.07] p-4 text-xs text-[#A7F3D0]">
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#10D996]" />
+        <div className="mt-6 flex items-center gap-2.5 rounded-xl border border-[#25B47A]/40 bg-[#25B47A]/[0.07] p-4 text-xs text-[#A7F3D0]">
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#25B47A]" />
           <span>{sharedLinkBanner}</span>
         </div>
       )}
@@ -881,7 +882,7 @@ function ReplayStudioInner() {
           {/* Instant Forensic Summary Strip + Team Share Bar */}
           <ForensicSummaryStrip capsule={capsule} />
 
-          <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#1E2832] bg-[#0D1217]/90 px-4 py-3 lg:flex-row lg:items-center">
+          <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#302D25] bg-[#12120F]/90 px-4 py-3 lg:flex-row lg:items-center">
             <TeamShareBar capsule={capsule} />
             <Button
               size="sm"
@@ -896,10 +897,10 @@ function ReplayStudioInner() {
 
           {/* First Divergence / Match Banner */}
           {replay.divergence.hasDivergence ? (
-            <div className="rounded-xl border border-[#F43F5E]/45 bg-[#F43F5E]/[0.09] p-5">
+            <div className="rounded-xl border border-[#E65B48]/45 bg-[#E65B48]/[0.09] p-5">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div className="flex items-start gap-3">
-                  <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#F43F5E]" />
+                  <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#E65B48]" />
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-sm font-semibold text-[#FECACA]">
@@ -949,10 +950,10 @@ function ReplayStudioInner() {
               </div>
             </div>
           ) : (
-            <div className="rounded-xl border border-[#10D996]/40 bg-[#10D996]/[0.08] p-5">
+            <div className="rounded-xl border border-[#25B47A]/40 bg-[#25B47A]/[0.08] p-5">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                 <div className="flex items-start gap-3">
-                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#10D996]" />
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#25B47A]" />
                   <div>
                     <div className="text-sm font-semibold text-[#A7F3D0]">
                       Zero Divergence — Observed State Matches X Layer TapeOut
@@ -983,10 +984,10 @@ function ReplayStudioInner() {
           )}
 
           {reReplayStatus && (
-            <Card className="border-[#D4A359]/40 bg-[#D4A359]/[0.08] p-4">
+            <Card className="border-[#F2A900]/40 bg-[#F2A900]/[0.08] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div className="inline-flex items-center gap-2 font-medium text-[#F2D196]">
-                  <CheckCircle2 className="h-4 w-4 text-[#10D996]" />
+                <div className="inline-flex items-center gap-2 font-medium text-[#FFBD45]">
+                  <CheckCircle2 className="h-4 w-4 text-[#25B47A]" />
                   <span>
                     Deterministic Re-Replay{" "}
                     {reReplayStatus.deterministicMatch ? "Confirmed" : "Failed"}
@@ -1001,25 +1002,25 @@ function ReplayStudioInner() {
           )}
 
           {/* Capsule Commitment Strip */}
-          <div className="grid divide-y divide-[#1B2530] border-y border-[#1B2530] py-4 text-xs sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+          <div className="grid divide-y divide-[#2A2720] border-y border-[#2A2720] py-4 text-xs sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
             <div className="py-2 lg:py-0 lg:pr-4">
-              <div className="text-[11px] text-[#647482]">Capsule ID</div>
-              <div className="mt-1 truncate font-mono text-[#EEF2F5]">
+              <div className="text-[11px] text-[#787366]">Capsule ID</div>
+              <div className="mt-1 truncate font-mono text-[#F5F1E8]">
                 {capsule.capsule_id}
               </div>
             </div>
             <div className="py-2 lg:px-4 lg:py-0">
-              <div className="text-[11px] text-[#647482]">
+              <div className="text-[11px] text-[#787366]">
                 Manifest SHA-256
               </div>
-              <div className="mt-1 flex items-center gap-1.5 font-mono text-[#E6BA73]">
+              <div className="mt-1 flex items-center gap-1.5 font-mono text-[#FFBD45]">
                 <span>{truncateHex(capsule.integrity.manifest_hash, 10, 6)}</span>
                 <CopyButton value={capsule.integrity.manifest_hash} label="" />
               </div>
             </div>
             <div className="py-2 lg:px-4 lg:py-0">
-              <div className="flex items-center gap-1.5 text-[11px] text-[#647482]">
-                <TapeOutMark size={12} className="text-[#E6BA73]" />
+              <div className="flex items-center gap-1.5 text-[11px] text-[#787366]">
+                <TapeOutMark size={12} className="text-[#FFBD45]" />
                 <span>TapeOut Circuit &amp; Pinned Block</span>
               </div>
               <div className="mt-1 font-mono text-[#E2E2EE]">
@@ -1028,11 +1029,11 @@ function ReplayStudioInner() {
               </div>
             </div>
             <div className="py-2 lg:pl-4 lg:py-0">
-              <div className="flex items-center gap-1.5 text-[11px] text-[#647482]">
+              <div className="flex items-center gap-1.5 text-[11px] text-[#787366]">
                 <XLayerMark size={11} className="text-[#E2E2EE]" />
                 <span>TapeOut Bit-for-Bit Parity</span>
               </div>
-              <div className="mt-1 font-mono text-[#10D996]">
+              <div className="mt-1 font-mono text-[#25B47A]">
                 {replay.tapeoutTraces.filter((t) => t.verifiedBitForBit).length}
                 /{replay.tapeoutTraces.length} evaluations ({replay.executionMode})
               </div>
@@ -1106,7 +1107,7 @@ function ReplayStudioInner() {
 
               {/* Event Scrubber */}
               <div>
-                <div className="mb-2 flex items-center justify-between text-xs text-[#8594A2]">
+                <div className="mb-2 flex items-center justify-between text-xs text-[#A5A195]">
                   <span>Click any step to inspect exact expected vs. observed values</span>
                   <span className="font-mono">
                     Step {activeSnapshot.sequence} of {replay.snapshots.length}
@@ -1126,31 +1127,31 @@ function ReplayStudioInner() {
                         className={`rounded-xl border p-3 text-left transition-colors cursor-pointer ${
                           isSelected
                             ? snap.diverged
-                              ? "border-[#F43F5E] bg-[#F43F5E]/15"
-                              : "border-[#D4A359] bg-[#D4A359]/15"
+                              ? "border-[#E65B48] bg-[#E65B48]/15"
+                              : "border-[#F2A900] bg-[#F2A900]/15"
                             : snap.diverged
-                              ? "border-[#F43F5E]/35 bg-[#161018] hover:border-[#F43F5E]/60"
-                              : "border-[#1E2832] bg-[#0D1217] hover:border-[#2F3E4D]"
+                              ? "border-[#E65B48]/35 bg-[#161018] hover:border-[#E65B48]/60"
+                              : "border-[#302D25] bg-[#12120F] hover:border-[#464135]"
                         }`}
                       >
                         <div className="flex items-center justify-between font-mono text-[11px]">
-                          <span className="text-[#8594A2]">
+                          <span className="text-[#A5A195]">
                             #{snap.sequence}
                           </span>
                           {isFirstDiv ? (
-                            <span className="rounded bg-[#F43F5E]/25 px-1.5 py-0.5 text-[10px] font-semibold text-[#FCA5A5]">
+                            <span className="rounded bg-[#E65B48]/25 px-1.5 py-0.5 text-[10px] font-semibold text-[#FCA5A5]">
                               1ST DIFF
                             </span>
                           ) : snap.diverged ? (
                             <span className="text-[#FCA5A5]">DRIFT</span>
                           ) : (
-                            <span className="text-[#10D996]">OK</span>
+                            <span className="text-[#25B47A]">OK</span>
                           )}
                         </div>
-                        <div className="mt-1 truncate font-mono text-xs font-semibold text-[#EEF2F5]">
+                        <div className="mt-1 truncate font-mono text-xs font-semibold text-[#F5F1E8]">
                           {snap.event.type}
                         </div>
-                        <div className="mt-0.5 truncate font-mono text-[10px] text-[#8594A2]">
+                        <div className="mt-0.5 truncate font-mono text-[10px] text-[#A5A195]">
                           {snap.event.event_id}
                         </div>
                       </button>
@@ -1161,18 +1162,18 @@ function ReplayStudioInner() {
 
               {/* Exact Expected vs Observed State Diff Panel */}
               <Card className="p-5">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1B2530] pb-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2A2720] pb-4">
                   <div>
-                    <div className="font-mono text-xs text-[#D4A359]">
+                    <div className="font-mono text-xs text-[#F2A900]">
                       EVENT #{activeSnapshot.sequence} ·{" "}
                       {activeSnapshot.event.event_id}
                     </div>
-                    <h2 className="mt-0.5 text-base font-semibold text-[#EEF2F5]">
+                    <h2 className="mt-0.5 text-base font-semibold text-[#F5F1E8]">
                       {activeSnapshot.event.type}
                     </h2>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
-                    <span className="rounded-lg border border-[#1B2530] bg-[#070A0D] px-3 py-1.5 text-[#C4C4D4]">
+                    <span className="rounded-lg border border-[#2A2720] bg-[#0A0A09] px-3 py-1.5 text-[#C4C4D4]">
                       payload: {JSON.stringify(activeSnapshot.event.payload)}
                     </span>
                     <Badge tone={activeSnapshot.diverged ? "error" : "success"}>
@@ -1204,8 +1205,8 @@ function ReplayStudioInner() {
                           <div
                             className={`flex h-10 w-10 items-center justify-center rounded-full border font-mono text-lg font-bold ${
                               activeSnapshot.diverged
-                                ? "border-[#F43F5E]/50 bg-[#F43F5E]/15 text-[#FCA5A5]"
-                                : "border-[#10D996]/50 bg-[#10D996]/15 text-[#6EE7B7]"
+                                ? "border-[#E65B48]/50 bg-[#E65B48]/15 text-[#FCA5A5]"
+                                : "border-[#25B47A]/50 bg-[#25B47A]/15 text-[#6EE7B7]"
                             }`}
                           >
                             {activeSnapshot.diverged ? "≠" : "="}
@@ -1248,8 +1249,8 @@ function ReplayStudioInner() {
                         <div
                           className={`flex h-10 w-10 items-center justify-center rounded-full border font-mono text-lg font-bold ${
                             activeSnapshot.diverged
-                              ? "border-[#F43F5E]/50 bg-[#F43F5E]/15 text-[#FCA5A5]"
-                              : "border-[#10D996]/50 bg-[#10D996]/15 text-[#6EE7B7]"
+                              ? "border-[#E65B48]/50 bg-[#E65B48]/15 text-[#FCA5A5]"
+                              : "border-[#25B47A]/50 bg-[#25B47A]/15 text-[#6EE7B7]"
                           }`}
                         >
                           {activeSnapshot.diverged ? "≠" : "="}
@@ -1281,27 +1282,27 @@ function ReplayStudioInner() {
           {tab === "comparison" && activeSnapshot && (
             <div className="grid gap-6 lg:grid-cols-2">
               <Card className="p-5">
-                <h2 className="text-sm font-semibold text-[#EEF2F5]">
+                <h2 className="text-sm font-semibold text-[#F5F1E8]">
                   Field Diffs at Event #{activeSnapshot.sequence}
                 </h2>
                 {activeSnapshot.diffs.length === 0 ? (
-                  <p className="mt-4 text-sm text-[#10D996]">
+                  <p className="mt-4 text-sm text-[#25B47A]">
                     All fields match the TapeOut reference state at this step.
                   </p>
                 ) : (
                   <div className="mt-4 overflow-x-auto">
                     <table className="w-full text-left font-mono text-xs">
                       <thead>
-                        <tr className="border-b border-[#1E2832] text-[#8594A2]">
+                        <tr className="border-b border-[#302D25] text-[#A5A195]">
                           <th className="pb-2 pr-4">Field Path</th>
                           <th className="pb-2 pr-4">Expected (TapeOut)</th>
                           <th className="pb-2">Observed (App)</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#1B2530]">
+                      <tbody className="divide-y divide-[#2A2720]">
                         {activeSnapshot.diffs.map((d) => (
                           <tr key={d.path}>
-                            <td className="py-2.5 pr-4 text-[#EEF2F5]">
+                            <td className="py-2.5 pr-4 text-[#F5F1E8]">
                               {d.path}
                             </td>
                             <td className="py-2.5 pr-4 text-[#6EE7B7]">
@@ -1319,7 +1320,7 @@ function ReplayStudioInner() {
               </Card>
 
               <Card className="p-5">
-                <h2 className="text-sm font-semibold text-[#EEF2F5]">
+                <h2 className="text-sm font-semibold text-[#F5F1E8]">
                   Assertions at Event #{activeSnapshot.sequence}
                 </h2>
                 <div className="mt-4 space-y-2.5">
@@ -1328,17 +1329,17 @@ function ReplayStudioInner() {
                       key={a.id}
                       className={`flex items-start gap-3 rounded-lg border p-3 text-xs ${
                         a.passed
-                          ? "border-[#10D996]/30 bg-[#10D996]/[0.06]"
-                          : "border-[#F43F5E]/35 bg-[#F43F5E]/[0.08]"
+                          ? "border-[#25B47A]/30 bg-[#25B47A]/[0.06]"
+                          : "border-[#E65B48]/35 bg-[#E65B48]/[0.08]"
                       }`}
                     >
                       {a.passed ? (
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#10D996]" />
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#25B47A]" />
                       ) : (
-                        <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#F43F5E]" />
+                        <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#E65B48]" />
                       )}
                       <div>
-                        <div className="font-mono font-semibold text-[#EEF2F5]">
+                        <div className="font-mono font-semibold text-[#F5F1E8]">
                           {a.id}
                         </div>
                         <p className="mt-0.5 text-[#C4C4D4]">
@@ -1359,13 +1360,13 @@ function ReplayStudioInner() {
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                   <div>
                     <div className="flex items-center gap-2">
-                      <GitCompare className="h-4 w-4 text-[#D4A359]" />
-                      <h2 className="text-sm font-semibold text-[#EEF2F5]">
+                      <GitCompare className="h-4 w-4 text-[#F2A900]" />
+                      <h2 className="text-sm font-semibold text-[#F5F1E8]">
                         Cross-Environment Comparison &amp; Regression Fix Proof
                       </h2>
                       <Badge tone="violet">Level 3 · Reuse</Badge>
                     </div>
-                    <p className="mt-1 text-xs text-[#8594A2]">
+                    <p className="mt-1 text-xs text-[#A5A195]">
                       Replays this capsule&apos;s exact ordered events across{" "}
                       <span className="text-[#E2E2EE]">
                         Environment A (Original Recorded Build)
@@ -1376,7 +1377,7 @@ function ReplayStudioInner() {
                       </span>{" "}
                       against live X Layer TapeOut, then packages a linked child
                       Replay Capsule (
-                      <span className="font-mono text-[#E6BA73]">
+                      <span className="font-mono text-[#FFBD45]">
                         parent_capsule_id
                       </span>
                       ) proving the regression is resolved.
@@ -1406,16 +1407,16 @@ function ReplayStudioInner() {
                     <div
                       className={`rounded-xl border p-4 text-xs ${
                         compareReport.regressionFixed
-                          ? "border-[#10D996]/40 bg-[#10D996]/[0.07]"
-                          : "border-[#F43F5E]/40 bg-[#F43F5E]/[0.07]"
+                          ? "border-[#25B47A]/40 bg-[#25B47A]/[0.07]"
+                          : "border-[#E65B48]/40 bg-[#E65B48]/[0.07]"
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-2 font-semibold text-[#EEF2F5]">
+                        <div className="flex items-center gap-2 font-semibold text-[#F5F1E8]">
                           {compareReport.regressionFixed ? (
-                            <CheckCircle2 className="h-4 w-4 text-[#10D996]" />
+                            <CheckCircle2 className="h-4 w-4 text-[#25B47A]" />
                           ) : (
-                            <XCircle className="h-4 w-4 text-[#F43F5E]" />
+                            <XCircle className="h-4 w-4 text-[#E65B48]" />
                           )}
                           <span>
                             {compareReport.regressionFixed
@@ -1439,7 +1440,7 @@ function ReplayStudioInner() {
                     <div className="overflow-x-auto">
                       <table className="w-full text-left font-mono text-xs">
                         <thead>
-                          <tr className="border-b border-[#1E2832] text-[#8594A2]">
+                          <tr className="border-b border-[#302D25] text-[#A5A195]">
                             <th className="pb-2.5 pr-4">Seq</th>
                             <th className="pb-2.5 pr-4">Event</th>
                             <th className="pb-2.5 pr-4">Env A (Recorded)</th>
@@ -1447,15 +1448,15 @@ function ReplayStudioInner() {
                             <th className="pb-2.5">Env A vs Env B Diffs</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#1B2530]">
+                        <tbody className="divide-y divide-[#2A2720]">
                           {compareReport.stepComparisons.map((row) => (
                             <tr key={row.sequence}>
-                              <td className="py-2.5 pr-4 text-[#8594A2]">
+                              <td className="py-2.5 pr-4 text-[#A5A195]">
                                 #{row.sequence}
                               </td>
-                              <td className="py-2.5 pr-4 text-[#EEF2F5]">
+                              <td className="py-2.5 pr-4 text-[#F5F1E8]">
                                 {row.eventId}{" "}
-                                <span className="text-[#647482]">
+                                <span className="text-[#787366]">
                                   ({row.eventType})
                                 </span>
                               </td>
@@ -1477,7 +1478,7 @@ function ReplayStudioInner() {
                                     : "Fixed / Pass"}
                                 </Badge>
                               </td>
-                              <td className="py-2.5 text-[#E6BA73]">
+                              <td className="py-2.5 text-[#FFBD45]">
                                 {row.envABetweenBDiffs.length === 0
                                   ? "Identical"
                                   : row.envABetweenBDiffs
@@ -1494,25 +1495,25 @@ function ReplayStudioInner() {
                     </div>
 
                     {/* Linked Child Regression Capsule Card */}
-                    <div className="rounded-xl border border-[#263340] bg-[#070A0D] p-4">
+                    <div className="rounded-xl border border-[#38342B] bg-[#0A0A09] p-4">
                       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                         <div className="min-w-0 font-mono text-xs space-y-1">
-                          <div className="font-sans text-xs font-semibold text-[#EEF2F5]">
+                          <div className="font-sans text-xs font-semibold text-[#F5F1E8]">
                             Linked Child Regression Capsule (v1)
                           </div>
-                          <div className="text-[#98A6B3]">
+                          <div className="text-[#A5A195]">
                             child_id:{" "}
-                            <span className="text-[#EEF2F5]">
+                            <span className="text-[#F5F1E8]">
                               {compareReport.childCapsule.capsule_id}
                             </span>
                           </div>
-                          <div className="text-[#98A6B3]">
+                          <div className="text-[#A5A195]">
                             parent_capsule_id:{" "}
-                            <span className="text-[#E6BA73]">
+                            <span className="text-[#FFBD45]">
                               {compareReport.childCapsule.parent_capsule_id}
                             </span>
                           </div>
-                          <div className="break-all text-[#98A6B3]">
+                          <div className="break-all text-[#A5A195]">
                             manifest_sha256:{" "}
                             <span className="text-[#6EE7B7]">
                               {compareReport.childCapsule.integrity.manifest_hash}
@@ -1554,12 +1555,12 @@ function ReplayStudioInner() {
               <Card className="p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[#EEF2F5]">
-                      <TapeOutMark size={16} className="text-[#E6BA73]" />
+                    <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[#F5F1E8]">
+                      <TapeOutMark size={16} className="text-[#FFBD45]" />
                       TapeOut Circuit Evaluations — X Layer CPU[41] #6 (8-bit
                       Adder)
                     </h2>
-                    <p className="mt-1 text-xs text-[#8594A2]">
+                    <p className="mt-1 text-xs text-[#A5A195]">
                       Processor{" "}
                       <span className="font-mono">
                         {replay.referenceModel.processor}
@@ -1575,7 +1576,7 @@ function ReplayStudioInner() {
                 <div className="mt-4 overflow-x-auto">
                   <table className="w-full text-left font-mono text-xs">
                     <thead>
-                      <tr className="border-b border-[#1E2832] text-[#8594A2]">
+                      <tr className="border-b border-[#302D25] text-[#A5A195]">
                         <th className="pb-2.5 pr-4">Event</th>
                         <th className="pb-2.5 pr-4">State Field</th>
                         <th className="pb-2.5 pr-4">Inputs (LSB-first)</th>
@@ -1584,13 +1585,13 @@ function ReplayStudioInner() {
                         <th className="pb-2.5">Parity</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#1B2530]">
+                    <tbody className="divide-y divide-[#2A2720]">
                       {replay.tapeoutTraces.map((t, idx) => (
                         <tr key={`${t.eventId}-${t.field}-${idx}`}>
                           <td className="py-2.5 pr-4 text-[#D4D4E2]">
                             {t.eventId}
                           </td>
-                          <td className="py-2.5 pr-4 text-[#E6BA73]">
+                          <td className="py-2.5 pr-4 text-[#FFBD45]">
                             {t.field}
                           </td>
                           <td className="py-2.5 pr-4 text-[#E2E2EE]">
@@ -1616,6 +1617,8 @@ function ReplayStudioInner() {
                 </div>
               </Card>
 
+              <Interactive3DCircuit />
+
               <TapeOutCircuitLab />
             </div>
           )}
@@ -1625,10 +1628,10 @@ function ReplayStudioInner() {
             <Card className="p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-sm font-semibold text-[#EEF2F5]">
+                  <h2 className="text-sm font-semibold text-[#F5F1E8]">
                     What Was Recorded vs. Calculated vs. Assumed
                   </h2>
-                  <p className="mt-1 text-xs text-[#8594A2]">
+                  <p className="mt-1 text-xs text-[#A5A195]">
                     DSRN stays honest about what it can prove—never calling a
                     model check an &ldquo;exact full-system replay.&rdquo;
                     Because the expected answer is calculated by a TapeOut math
@@ -1645,9 +1648,9 @@ function ReplayStudioInner() {
               </div>
 
               <div className="mt-5 grid gap-4 md:grid-cols-3">
-                <div className="rounded-xl border border-[#10D996]/25 bg-[#10D996]/[0.05] p-4">
+                <div className="rounded-xl border border-[#25B47A]/25 bg-[#25B47A]/[0.05] p-4">
                   <Badge tone="observed">Observed</Badge>
-                  <p className="mt-2 text-xs text-[#8594A2]">
+                  <p className="mt-2 text-xs text-[#A5A195]">
                     Directly captured from the application/runtime.
                   </p>
                   <ul className="mt-3 space-y-1 font-mono text-[11px] text-[#E2E2EE]">
@@ -1659,9 +1662,9 @@ function ReplayStudioInner() {
                   </ul>
                 </div>
 
-                <div className="rounded-xl border border-[#F59E0B]/25 bg-[#F59E0B]/[0.05] p-4">
+                <div className="rounded-xl border border-[#E9A23B]/25 bg-[#E9A23B]/[0.05] p-4">
                   <Badge tone="reconstructed">Reconstructed</Badge>
-                  <p className="mt-2 text-xs text-[#8594A2]">
+                  <p className="mt-2 text-xs text-[#A5A195]">
                     Calculated deterministically from recorded state, events,
                     and TapeOut CPU[41] #6.
                   </p>
@@ -1676,7 +1679,7 @@ function ReplayStudioInner() {
 
                 <div className="rounded-xl border border-[#38BDF8]/25 bg-[#38BDF8]/[0.05] p-4">
                   <Badge tone="assumed">Assumed</Badge>
-                  <p className="mt-2 text-xs text-[#8594A2]">
+                  <p className="mt-2 text-xs text-[#A5A195]">
                     Supplied as explicit environmental conditions.
                   </p>
                   <ul className="mt-3 space-y-1.5 text-xs text-[#E2E2EE]">
@@ -1690,7 +1693,7 @@ function ReplayStudioInner() {
               </div>
 
               {capsuleIdBytes32 && (
-                <div className="mt-5 rounded-lg border border-[#1B2530] bg-[#070A0D] p-3 font-mono text-xs text-[#98A6B3]">
+                <div className="mt-5 rounded-lg border border-[#2A2720] bg-[#0A0A09] p-3 font-mono text-xs text-[#A5A195]">
                   Registry key (bytes32): {capsuleIdBytes32}
                 </div>
               )}
@@ -1706,7 +1709,7 @@ export default function ReplayStudioPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-7xl px-4 py-12 text-sm text-[#8594A2]">
+        <div className="mx-auto max-w-7xl px-4 py-12 text-sm text-[#A5A195]">
           Loading Replay Studio...
         </div>
       }

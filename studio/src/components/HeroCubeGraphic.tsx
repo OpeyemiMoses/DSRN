@@ -4,7 +4,7 @@ import React from "react";
  * Full-scale, borderless, living 3D isometric stacked crystal-cube hero visual.
  * Features multi-plane isometric lighting, translucent crystal faces, living
  * animated circuit signals traversing the floor grid and vertical bus rails
- * into the floating Replay Capsule core, blending cleanly into #070A0D.
+ * into the floating Replay Capsule core, blending cleanly into #0A0A09.
  */
 export function HeroCubeGraphic({ className = "" }: { className?: string }) {
   return (
@@ -18,10 +18,10 @@ export function HeroCubeGraphic({ className = "" }: { className?: string }) {
     >
       <defs>
         <radialGradient id="heroAmbient" cx="50%" cy="46%" r="50%">
-          <stop offset="0%" stopColor="#D4A359" stopOpacity="0.34" />
-          <stop offset="42%" stopColor="#8A6327" stopOpacity="0.14" />
+          <stop offset="0%" stopColor="#F2A900" stopOpacity="0.34" />
+          <stop offset="42%" stopColor="#B87500" stopOpacity="0.14" />
           <stop offset="75%" stopColor="#3B0764" stopOpacity="0.04" />
-          <stop offset="100%" stopColor="#070A0D" stopOpacity="0" />
+          <stop offset="100%" stopColor="#0A0A09" stopOpacity="0" />
         </radialGradient>
 
         <linearGradient id="slab1Top" x1="310" y1="258" x2="310" y2="424" gradientUnits="userSpaceOnUse">
@@ -29,7 +29,7 @@ export function HeroCubeGraphic({ className = "" }: { className?: string }) {
           <stop offset="100%" stopColor="#1E1038" stopOpacity="0.2" />
         </linearGradient>
         <linearGradient id="slab1Left" x1="120" y1="340" x2="310" y2="470" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#8A6327" stopOpacity="0.42" />
+          <stop offset="0%" stopColor="#B87500" stopOpacity="0.42" />
           <stop offset="100%" stopColor="#1A0D33" stopOpacity="0.72" />
         </linearGradient>
         <linearGradient id="slab1Right" x1="500" y1="340" x2="310" y2="470" gradientUnits="userSpaceOnUse">
@@ -38,11 +38,11 @@ export function HeroCubeGraphic({ className = "" }: { className?: string }) {
         </linearGradient>
 
         <linearGradient id="slab2Top" x1="310" y1="184" x2="310" y2="332" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#D4A359" stopOpacity="0.58" />
+          <stop offset="0%" stopColor="#F2A900" stopOpacity="0.58" />
           <stop offset="100%" stopColor="#5B21B6" stopOpacity="0.28" />
         </linearGradient>
         <linearGradient id="slab2Left" x1="158" y1="260" x2="310" y2="365" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#D4A359" stopOpacity="0.68" />
+          <stop offset="0%" stopColor="#F2A900" stopOpacity="0.68" />
           <stop offset="100%" stopColor="#4C1D95" stopOpacity="0.78" />
         </linearGradient>
         <linearGradient id="slab2Right" x1="462" y1="260" x2="310" y2="365" gradientUnits="userSpaceOnUse">
@@ -51,13 +51,13 @@ export function HeroCubeGraphic({ className = "" }: { className?: string }) {
         </linearGradient>
 
         <linearGradient id="cubeTop" x1="310" y1="68" x2="310" y2="196" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#F2D196" stopOpacity="0.96" />
-          <stop offset="45%" stopColor="#D4A359" stopOpacity="0.88" />
+          <stop offset="0%" stopColor="#FFBD45" stopOpacity="0.96" />
+          <stop offset="45%" stopColor="#F2A900" stopOpacity="0.88" />
           <stop offset="100%" stopColor="#B88940" stopOpacity="0.78" />
         </linearGradient>
         <linearGradient id="cubeLeft" x1="200" y1="132" x2="310" y2="288" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#9333EA" stopOpacity="0.92" />
-          <stop offset="60%" stopColor="#8A6327" stopOpacity="0.85" />
+          <stop offset="60%" stopColor="#B87500" stopOpacity="0.85" />
           <stop offset="100%" stopColor="#3B0764" stopOpacity="0.92" />
         </linearGradient>
         <linearGradient id="cubeRight" x1="420" y1="132" x2="310" y2="288" gradientUnits="userSpaceOnUse">
@@ -67,7 +67,7 @@ export function HeroCubeGraphic({ className = "" }: { className?: string }) {
 
         <linearGradient id="rimHighlight" x1="200" y1="68" x2="420" y2="288" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#F5F3FF" stopOpacity="0.95" />
-          <stop offset="50%" stopColor="#D4A359" stopOpacity="0.65" />
+          <stop offset="50%" stopColor="#F2A900" stopOpacity="0.65" />
           <stop offset="100%" stopColor="#4C1D95" stopOpacity="0.25" />
         </linearGradient>
 
@@ -115,7 +115,7 @@ export function HeroCubeGraphic({ className = "" }: { className?: string }) {
       <g mask="url(#floorMask)" strokeWidth="1.8" strokeLinecap="round">
         <path
           d="M64 394 L310 262 L556 394"
-          stroke="#E6BA73"
+          stroke="#FFBD45"
           className="circuit-trace-flow"
         />
         <path
@@ -126,7 +126,7 @@ export function HeroCubeGraphic({ className = "" }: { className?: string }) {
         />
         <path
           d="M187 460 L433 328 L556 394"
-          stroke="#D4A359"
+          stroke="#F2A900"
           className="circuit-trace-flow-slow"
         />
       </g>
@@ -163,14 +163,14 @@ export function HeroCubeGraphic({ className = "" }: { className?: string }) {
         />
         <path
           d="M128 358L310 452L492 358"
-          stroke="#E6BA73"
+          stroke="#FFBD45"
           strokeOpacity="0.42"
           strokeWidth="1.1"
         />
         {/* Animated signal wrapping X Layer slab edge */}
         <path
           d="M128 358L310 452L492 358"
-          stroke="#F2D196"
+          stroke="#FFBD45"
           strokeWidth="1.7"
           className="circuit-trace-flow"
         />
@@ -181,28 +181,28 @@ export function HeroCubeGraphic({ className = "" }: { className?: string }) {
         <path
           d="M310 186L458 262L310 338L162 262L310 186Z"
           fill="url(#slab2Top)"
-          stroke="#D4A359"
+          stroke="#F2A900"
           strokeOpacity="0.7"
           strokeWidth="1.35"
         />
         <path
           d="M162 262L310 338V376L162 300V262Z"
           fill="url(#slab2Left)"
-          stroke="#D4A359"
+          stroke="#F2A900"
           strokeOpacity="0.55"
           strokeWidth="1.25"
         />
         <path
           d="M458 262L310 338V376L458 300V262Z"
           fill="url(#slab2Right)"
-          stroke="#8A6327"
+          stroke="#B87500"
           strokeOpacity="0.55"
           strokeWidth="1.25"
         />
         {/* Live circuit bus traces along the TapeOut slab rim */}
         <path
           d="M162 262L310 338L458 262"
-          stroke="#F2D196"
+          stroke="#FFBD45"
           strokeOpacity="0.55"
           strokeWidth="1.25"
         />
@@ -215,14 +215,14 @@ export function HeroCubeGraphic({ className = "" }: { className?: string }) {
         {/* Pulsing gate pins on left/right faces */}
         <path
           d="M198 298L230 314M246 323L278 339"
-          stroke="#F2D196"
+          stroke="#FFBD45"
           strokeWidth="1.7"
           strokeLinecap="round"
           className="circuit-node-beat"
         />
         <path
           d="M422 298L390 314M374 323L342 339"
-          stroke="#E6BA73"
+          stroke="#FFBD45"
           strokeWidth="1.7"
           strokeLinecap="round"
           className="circuit-node-beat"
@@ -242,14 +242,14 @@ export function HeroCubeGraphic({ className = "" }: { className?: string }) {
           <path
             d="M198 126L310 184V286L198 228V126Z"
             fill="url(#cubeLeft)"
-            stroke="#E6BA73"
+            stroke="#FFBD45"
             strokeOpacity="0.55"
             strokeWidth="1.35"
           />
           <path
             d="M422 126L310 184V286L422 228V126Z"
             fill="url(#cubeRight)"
-            stroke="#D4A359"
+            stroke="#F2A900"
             strokeOpacity="0.55"
             strokeWidth="1.35"
           />
@@ -267,7 +267,7 @@ export function HeroCubeGraphic({ className = "" }: { className?: string }) {
             y1="184"
             x2="310"
             y2="286"
-            stroke="#F2D196"
+            stroke="#FFBD45"
             strokeOpacity="0.68"
             strokeWidth="1.3"
           />
@@ -277,7 +277,7 @@ export function HeroCubeGraphic({ className = "" }: { className?: string }) {
             d="M310 96L364 124L310 152L256 124L310 96Z"
             fill="#140A29"
             fillOpacity="0.8"
-            stroke="#F2D196"
+            stroke="#FFBD45"
             strokeOpacity="0.72"
             strokeWidth="1.2"
           />
@@ -288,26 +288,26 @@ export function HeroCubeGraphic({ className = "" }: { className?: string }) {
             />
             <path
               d="M286 119.5L310 132V144L286 131.5V119.5Z"
-              fill="#D4A359"
+              fill="#F2A900"
             />
             <path
               d="M334 119.5L310 132V144L334 131.5V119.5Z"
-              fill="#8A6327"
+              fill="#B87500"
             />
           </g>
 
           {/* Geometric notches on front faces */}
           <path
             d="M222 162L284 194V212L222 180V162Z"
-            fill="#070A0D"
+            fill="#0A0A09"
             fillOpacity="0.35"
-            stroke="#F2D196"
+            stroke="#FFBD45"
             strokeOpacity="0.4"
             strokeWidth="1"
           />
           <path
             d="M398 162L336 194V212L398 180V162Z"
-            fill="#070A0D"
+            fill="#0A0A09"
             fillOpacity="0.45"
             stroke="#A78BFA"
             strokeOpacity="0.35"
@@ -317,12 +317,12 @@ export function HeroCubeGraphic({ className = "" }: { className?: string }) {
       </g>
 
       {/* Vertical signal bus rails connecting layers */}
-      <g stroke="#E6BA73" strokeOpacity="0.4" strokeWidth="1.2">
+      <g stroke="#FFBD45" strokeOpacity="0.4" strokeWidth="1.2">
         <line x1="310" y1="22" x2="310" y2="62" strokeDasharray="3 4" />
         <line x1="198" y1="234" x2="198" y2="274" className="circuit-trace-flow" />
         <line x1="422" y1="234" x2="422" y2="274" className="circuit-trace-flow-rev" />
       </g>
-      <circle cx="310" cy="20" r="3" fill="#F2D196" className="circuit-node-beat" />
+      <circle cx="310" cy="20" r="3" fill="#FFBD45" className="circuit-node-beat" />
     </svg>
   );
 }

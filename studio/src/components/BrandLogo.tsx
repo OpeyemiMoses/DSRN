@@ -8,6 +8,9 @@ interface BrandLogoProps {
   className?: string;
 }
 
+/**
+ * Original DSRN isometric hexagon-cube mark rendered in Warm Ink & Golden Orange (#F2A900).
+ */
 export function DsrnSymbol({
   size = 28,
   theme = "dark",
@@ -17,8 +20,8 @@ export function DsrnSymbol({
   theme?: "dark" | "light";
   className?: string;
 }) {
-  const innerBg = theme === "dark" ? "#070A0D" : "#FFFFFF";
-  const playFill = theme === "dark" ? "#F2D196" : "#8A6327";
+  const innerBg = theme === "dark" ? "#0A0A09" : "#F5F1E8";
+  const playFill = theme === "dark" ? "#FFBD45" : "#B87500";
 
   return (
     <svg
@@ -31,24 +34,24 @@ export function DsrnSymbol({
     >
       <path
         d="M32 6L55 19.2V44.8L32 58L9 44.8V19.2L32 6Z"
-        stroke="#D4A359"
+        stroke="#F2A900"
         strokeWidth="2.5"
         strokeLinejoin="round"
       />
       <path
         d="M32 6L55 19.2L32 32.4L9 19.2L32 6Z"
-        fill="#E6BA73"
-        fillOpacity="0.32"
+        fill="#FFBD45"
+        fillOpacity="0.34"
       />
       <path
         d="M9 19.2L32 32.4V58L9 44.8V19.2Z"
-        fill="#D4A359"
-        fillOpacity="0.92"
+        fill="#F2A900"
+        fillOpacity="0.94"
       />
       <path
         d="M55 19.2L32 32.4V58L55 44.8V19.2Z"
-        fill="#8A6327"
-        fillOpacity="0.72"
+        fill="#B87500"
+        fillOpacity="0.78"
       />
       <path
         d="M32 18.5L43.5 25.1V38.9L32 45.5L20.5 38.9V25.1L32 18.5Z"
@@ -73,8 +76,8 @@ export function BrandLogo({
       : size === "lg"
         ? "text-2xl tracking-[0.16em]"
         : "text-lg tracking-[0.15em]";
-  const textColor = theme === "dark" ? "text-[#EEF2F5]" : "text-[#070A0D]";
-  const subColor = theme === "dark" ? "text-[#98A6B3]" : "text-[#52606D]";
+  const textColor = theme === "dark" ? "text-[#FFFFFF]" : "text-[#0A0A09]";
+  const subColor = theme === "dark" ? "text-[#A5A195]" : "text-[#5C574D]";
 
   if (variant === "symbol") {
     return <DsrnSymbol size={iconSize} theme={theme} className={className} />;

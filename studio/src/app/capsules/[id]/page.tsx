@@ -80,7 +80,7 @@ export default function CapsuleDetailPage() {
         ]}
       />
 
-      <div className="flex flex-col justify-between gap-4 border-b border-[#1B2530] pb-6 lg:flex-row lg:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b border-[#2A2720] pb-6 lg:flex-row lg:items-end">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone={diverged ? "error" : "success"}>
@@ -93,10 +93,10 @@ export default function CapsuleDetailPage() {
               {c.format} v{c.version}
             </Badge>
           </div>
-          <h1 className="mt-2 break-all font-mono text-xl font-bold text-[#EEF2F5] sm:text-2xl">
+          <h1 className="mt-2 break-all font-mono text-xl font-bold text-[#F5F1E8] sm:text-2xl">
             {c.capsule_id}
           </h1>
-          <p className="mt-1 text-xs text-[#8594A2]">
+          <p className="mt-1 text-xs text-[#A5A195]">
             Created {new Date(c.created_at).toLocaleString()} · Schema{" "}
             <span className="font-mono">{c.scenario.schema}</span>
           </p>
@@ -129,7 +129,7 @@ export default function CapsuleDetailPage() {
       {/* Instant Forensic Incident Summary + One-Click Team Sharing */}
       <ForensicSummaryStrip capsule={c} className="mt-6" />
 
-      <div className="mt-4 rounded-xl border border-[#1E2832] bg-[#0D1217]/90 px-4 py-3">
+      <div className="mt-4 rounded-xl border border-[#302D25] bg-[#12120F]/90 px-4 py-3">
         <TeamShareBar
           capsule={c}
           publishedTxHash={entry.publishedTxHash}
@@ -140,32 +140,32 @@ export default function CapsuleDetailPage() {
       {/* Commitment & Reference Model Grid */}
       <div className="mt-6 grid gap-5 md:grid-cols-2">
         <Card className="p-5">
-          <h2 className="text-sm font-semibold text-[#EEF2F5]">
+          <h2 className="text-sm font-semibold text-[#F5F1E8]">
             Integrity & Commitment Identity
           </h2>
           <dl className="mt-4 space-y-3 text-xs">
             <div>
-              <dt className="text-[#8594A2]">Canonical Manifest Hash (SHA-256)</dt>
-              <dd className="mt-1 flex items-center justify-between gap-2 rounded-lg border border-[#1B2530] bg-[#070A0D] px-3 py-2 font-mono text-[11px] text-[#E6BA73] break-all">
+              <dt className="text-[#A5A195]">Canonical Manifest Hash (SHA-256)</dt>
+              <dd className="mt-1 flex items-center justify-between gap-2 rounded-lg border border-[#2A2720] bg-[#0A0A09] px-3 py-2 font-mono text-[11px] text-[#FFBD45] break-all">
                 <span>{c.integrity.manifest_hash}</span>
                 <CopyButton value={c.integrity.manifest_hash} label="" />
               </dd>
             </div>
             <div>
-              <dt className="text-[#8594A2]">Registry Capsule ID (bytes32)</dt>
-              <dd className="mt-1 flex items-center justify-between gap-2 rounded-lg border border-[#1B2530] bg-[#070A0D] px-3 py-2 font-mono text-[11px] text-[#D4D4E2] break-all">
+              <dt className="text-[#A5A195]">Registry Capsule ID (bytes32)</dt>
+              <dd className="mt-1 flex items-center justify-between gap-2 rounded-lg border border-[#2A2720] bg-[#0A0A09] px-3 py-2 font-mono text-[11px] text-[#D4D4E2] break-all">
                 <span>{entry.capsuleIdBytes32}</span>
                 <CopyButton value={entry.capsuleIdBytes32} label="" />
               </dd>
             </div>
-            <div className="flex justify-between border-t border-[#1B2530] pt-2.5">
-              <dt className="text-[#8594A2]">Canonicalization</dt>
+            <div className="flex justify-between border-t border-[#2A2720] pt-2.5">
+              <dt className="text-[#A5A195]">Canonicalization</dt>
               <dd className="font-mono text-[#E2E2EE]">
                 {c.integrity.canonicalization}
               </dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-[#8594A2]">Parent Capsule</dt>
+              <dt className="text-[#A5A195]">Parent Capsule</dt>
               <dd className="font-mono text-[#E2E2EE]">
                 {c.parent_capsule_id ?? "None (root)"}
               </dd>
@@ -174,41 +174,41 @@ export default function CapsuleDetailPage() {
         </Card>
 
         <Card className="p-5">
-          <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[#EEF2F5]">
-            <TapeOutMark size={15} className="text-[#E6BA73]" />
+          <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[#F5F1E8]">
+            <TapeOutMark size={15} className="text-[#FFBD45]" />
             TapeOut Reference Model
           </h2>
           <dl className="mt-4 space-y-2.5 text-xs">
-            <div className="flex justify-between gap-2 border-b border-[#1B2530] pb-2">
-              <dt className="text-[#8594A2]">Chain ID</dt>
-              <dd className="inline-flex items-center gap-1.5 font-mono text-[#EEF2F5]">
-                <XLayerMark size={12} className="text-[#EEF2F5]" />
+            <div className="flex justify-between gap-2 border-b border-[#2A2720] pb-2">
+              <dt className="text-[#A5A195]">Chain ID</dt>
+              <dd className="inline-flex items-center gap-1.5 font-mono text-[#F5F1E8]">
+                <XLayerMark size={12} className="text-[#F5F1E8]" />
                 {c.reference_model.chain_id} (X Layer Mainnet)
               </dd>
             </div>
-            <div className="flex justify-between gap-2 border-b border-[#1B2530] pb-2">
-              <dt className="text-[#8594A2]">Processor</dt>
-              <dd className="font-mono text-[#E6BA73] break-all text-right">
+            <div className="flex justify-between gap-2 border-b border-[#2A2720] pb-2">
+              <dt className="text-[#A5A195]">Processor</dt>
+              <dd className="font-mono text-[#FFBD45] break-all text-right">
                 {c.reference_model.processor}
               </dd>
             </div>
-            <div className="flex justify-between gap-2 border-b border-[#1B2530] pb-2">
-              <dt className="text-[#8594A2]">Circuit ID / Model Version</dt>
-              <dd className="font-mono text-[#EEF2F5]">
+            <div className="flex justify-between gap-2 border-b border-[#2A2720] pb-2">
+              <dt className="text-[#A5A195]">Circuit ID / Model Version</dt>
+              <dd className="font-mono text-[#F5F1E8]">
                 #{c.reference_model.circuit_id} · v
                 {c.reference_model.model_version}
               </dd>
             </div>
-            <div className="flex justify-between gap-2 border-b border-[#1B2530] pb-2">
-              <dt className="text-[#8594A2]">Pinned Block</dt>
-              <dd className="font-mono text-[#EEF2F5]">
+            <div className="flex justify-between gap-2 border-b border-[#2A2720] pb-2">
+              <dt className="text-[#A5A195]">Pinned Block</dt>
+              <dd className="font-mono text-[#F5F1E8]">
                 {c.reference_model.block_number
                   ? `#${c.reference_model.block_number}`
                   : "Not pinned"}
               </dd>
             </div>
             <div className="flex justify-between gap-2">
-              <dt className="text-[#8594A2]">Runtime Environment</dt>
+              <dt className="text-[#A5A195]">Runtime Environment</dt>
               <dd className="font-mono text-[#D4D4E2]">
                 {c.environment.adapter}@{c.environment.adapter_version} (
                 {c.environment.runtime} {c.environment.runtime_version})
@@ -221,7 +221,7 @@ export default function CapsuleDetailPage() {
       {/* Observed / Reconstructed / Assumed Provenance */}
       <Card className="mt-6 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-[#EEF2F5]">
+          <h2 className="text-sm font-semibold text-[#F5F1E8]">
             Provenance & Reproducibility Classification
           </h2>
           <Badge tone="reconstructed">
@@ -230,7 +230,7 @@ export default function CapsuleDetailPage() {
         </div>
 
         <div className="mt-4 grid gap-4 md:grid-cols-3">
-          <div className="rounded-lg border border-[#10D996]/25 bg-[#10D996]/[0.05] p-3.5">
+          <div className="rounded-lg border border-[#25B47A]/25 bg-[#25B47A]/[0.05] p-3.5">
             <Badge tone="observed">Observed</Badge>
             <ul className="mt-2.5 space-y-1 font-mono text-[11px] text-[#D4D4E2]">
               {c.reproducibility.observed_fields.map((f) => (
@@ -239,7 +239,7 @@ export default function CapsuleDetailPage() {
             </ul>
           </div>
 
-          <div className="rounded-lg border border-[#F59E0B]/25 bg-[#F59E0B]/[0.05] p-3.5">
+          <div className="rounded-lg border border-[#E9A23B]/25 bg-[#E9A23B]/[0.05] p-3.5">
             <Badge tone="reconstructed">Reconstructed</Badge>
             <ul className="mt-2.5 space-y-1 font-mono text-[11px] text-[#D4D4E2]">
               {c.reproducibility.reconstructed_fields.map((f) => (
@@ -262,12 +262,12 @@ export default function CapsuleDetailPage() {
       {/* Canonical Capsule JSON */}
       <Card className="mt-6 p-5">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-[#EEF2F5]">
+          <h2 className="text-sm font-semibold text-[#F5F1E8]">
             Replay Capsule v1 JSON Manifest
           </h2>
           <CopyButton value={jsonPretty} label="Copy JSON" />
         </div>
-        <pre className="mt-3 max-h-[460px] overflow-auto rounded-lg border border-[#1B2530] bg-[#070A0D] p-4 font-mono text-xs text-[#D4D4E2]">
+        <pre className="mt-3 max-h-[460px] overflow-auto rounded-lg border border-[#2A2720] bg-[#0A0A09] p-4 font-mono text-xs text-[#D4D4E2]">
           {jsonPretty}
         </pre>
       </Card>

@@ -55,44 +55,44 @@ export function ForensicSummaryStrip({
 
   return (
     <div
-      className={`grid divide-y divide-[#1B2530] rounded-xl border border-[#1E2832] bg-[#0A0F14]/95 md:grid-cols-3 md:divide-x md:divide-y-0 ${className}`}
+      className={`grid divide-y divide-[#2A2720] rounded-xl border border-[#302D25] bg-[#12120F]/95 md:grid-cols-3 md:divide-x md:divide-y-0 ${className}`}
     >
       <div className="p-4">
-        <div className="font-mono text-[11px] uppercase tracking-wider text-[#647482]">
+        <div className="font-mono text-[11px] uppercase tracking-wider text-[#787366]">
           1. Starting State
         </div>
-        <div className="mt-1.5 font-mono text-xs text-[#EEF2F5]">
+        <div className="mt-1.5 font-mono text-xs text-[#F5F1E8]">
           {summarizeInitialState(capsule.initial_state as Record<string, unknown>)}
         </div>
-        <div className="mt-1 text-xs text-[#8594A2]">
+        <div className="mt-1 text-xs text-[#A5A195]">
           {capsule.events.length} recorded event
           {capsule.events.length === 1 ? "" : "s"} · {capsule.scenario.domain}
         </div>
       </div>
 
       <div className="p-4">
-        <div className="font-mono text-[11px] uppercase tracking-wider text-[#647482]">
+        <div className="font-mono text-[11px] uppercase tracking-wider text-[#787366]">
           2. Exact Breaking Event
         </div>
         {div.has_divergence ? (
           <>
             <div className="mt-1.5 flex items-center gap-1.5 font-mono text-xs font-semibold text-[#FDA4AF]">
-              <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#F43F5E]" />
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#E65B48]" />
               <span>
                 Event #{div.first_divergent_sequence} ({div.first_divergent_event_id})
               </span>
             </div>
-            <div className="mt-1 font-mono text-xs text-[#8594A2]">
+            <div className="mt-1 font-mono text-xs text-[#A5A195]">
               {div.first_divergent_event_type}
             </div>
           </>
         ) : (
           <>
-            <div className="mt-1.5 flex items-center gap-1.5 font-mono text-xs font-semibold text-[#10D996]">
+            <div className="mt-1.5 flex items-center gap-1.5 font-mono text-xs font-semibold text-[#25B47A]">
               <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
               <span>All {capsule.events.length} events matched</span>
             </div>
-            <div className="mt-1 text-xs text-[#8594A2]">
+            <div className="mt-1 text-xs text-[#A5A195]">
               Zero divergence from TapeOut CPU[41] #6
             </div>
           </>
@@ -100,14 +100,14 @@ export function ForensicSummaryStrip({
       </div>
 
       <div className="p-4">
-        <div className="font-mono text-[11px] uppercase tracking-wider text-[#647482]">
+        <div className="font-mono text-[11px] uppercase tracking-wider text-[#787366]">
           3. Observed Drift &amp; Invariants
         </div>
         {firstDiff ? (
           <>
-            <div className="mt-1.5 font-mono text-xs text-[#EEF2F5]">
-              <span className="text-[#E6BA73]">{firstDiff.path}</span>:{" "}
-              <span className="text-[#10D996]">
+            <div className="mt-1.5 font-mono text-xs text-[#F5F1E8]">
+              <span className="text-[#FFBD45]">{firstDiff.path}</span>:{" "}
+              <span className="text-[#25B47A]">
                 exp {JSON.stringify(firstDiff.expected)}
               </span>{" "}
               vs{" "}
@@ -115,7 +115,7 @@ export function ForensicSummaryStrip({
                 obs {JSON.stringify(firstDiff.observed)}
               </span>
             </div>
-            <div className="mt-1 text-xs text-[#8594A2]">
+            <div className="mt-1 text-xs text-[#A5A195]">
               {div.differing_fields.length} differing field
               {div.differing_fields.length === 1 ? "" : "s"} ·{" "}
               {failedAssertions.length} failed assertion
@@ -128,16 +128,16 @@ export function ForensicSummaryStrip({
               {failedAssertions.length} failed assertion
               {failedAssertions.length === 1 ? "" : "s"}
             </div>
-            <div className="mt-1 truncate text-xs text-[#8594A2]">
+            <div className="mt-1 truncate text-xs text-[#A5A195]">
               {failedAssertions[0]?.message || failedAssertions[0]?.description}
             </div>
           </>
         ) : (
           <>
-            <div className="mt-1.5 font-mono text-xs text-[#10D996]">
+            <div className="mt-1.5 font-mono text-xs text-[#25B47A]">
               0 differing fields · 0 failed assertions
             </div>
-            <div className="mt-1 text-xs text-[#8594A2]">
+            <div className="mt-1 text-xs text-[#A5A195]">
               Reproducibility: {capsule.reproducibility.level}
             </div>
           </>
@@ -219,7 +219,7 @@ export function TeamShareBar({
         <Button size="sm" onClick={() => void handleCopyReplayLink()}>
           {linkCopied ? (
             <>
-              <Check className="h-3.5 w-3.5 text-[#070A0D]" />
+              <Check className="h-3.5 w-3.5 text-[#0A0A09]" />
               Executable Link Copied
             </>
           ) : (
@@ -237,7 +237,7 @@ export function TeamShareBar({
         >
           {mdCopied ? (
             <>
-              <Check className="h-3.5 w-3.5 text-[#10D996]" />
+              <Check className="h-3.5 w-3.5 text-[#25B47A]" />
               Issue Markdown Copied
             </>
           ) : (
@@ -262,7 +262,7 @@ export function TeamShareBar({
             href={`/verify?capsule=${encodeURIComponent(capsule.capsule_id)}`}
           >
             <Button size="sm" variant="ghost">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#D4A359]" />
+              <ShieldCheck className="h-3.5 w-3.5 text-[#F2A900]" />
               Verify / Anchor on X Layer
             </Button>
           </Link>

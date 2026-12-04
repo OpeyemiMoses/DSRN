@@ -111,22 +111,22 @@ export default function RegistryExplorerPage() {
         ]}
       />
 
-      <div className="flex flex-col justify-between gap-4 border-b border-[#1B2530] pb-6 lg:flex-row lg:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b border-[#2A2720] pb-6 lg:flex-row lg:items-end">
         <div>
           <div className="flex items-center gap-3 font-mono text-xs">
             <span className="inline-flex items-center gap-1.5 text-[#E8E8F2]">
-              <XLayerMark size={13} className="text-[#EEF2F5]" />
+              <XLayerMark size={13} className="text-[#F5F1E8]" />
               X Layer Mainnet (196)
             </span>
             <span className="text-[#44445C]">·</span>
-            <span className={deployed ? "text-[#10D996]" : "text-[#F59E0B]"}>
+            <span className={deployed ? "text-[#25B47A]" : "text-[#E9A23B]"}>
               {deployed ? "Contract Live" : "Awaiting Mainnet Deploy"}
             </span>
           </div>
-          <h1 className="mt-2 text-2xl font-bold text-[#EEF2F5] sm:text-3xl">
+          <h1 className="mt-2 text-2xl font-bold text-[#F5F1E8] sm:text-3xl">
             X Layer Proof Registry
           </h1>
-          <p className="mt-1 text-sm text-[#98A6B3]">
+          <p className="mt-1 text-sm text-[#A5A195]">
             Public onchain record of Replay Capsule fingerprints, TapeOut
             circuit references, and version history published to X Layer—keeping
             private app files offchain.
@@ -142,7 +142,7 @@ export default function RegistryExplorerPage() {
             value={addressInput}
             onChange={(e) => setAddressInput(e.target.value)}
             placeholder="0x... DsrnRegistry address"
-            className="h-9 w-full rounded-lg border border-[#1E2832] bg-[#0D1217] px-3 font-mono text-xs text-[#EEF2F5] placeholder:text-[#647482] focus:border-[#D4A359] focus:outline-none sm:w-72"
+            className="h-9 w-full rounded-lg border border-[#302D25] bg-[#12120F] px-3 font-mono text-xs text-[#F5F1E8] placeholder:text-[#787366] focus:border-[#F2A900] focus:outline-none sm:w-72"
           />
           <Button type="submit" size="sm" variant="secondary" loading={loading}>
             Load
@@ -172,7 +172,7 @@ export default function RegistryExplorerPage() {
             description="DsrnRegistry.sol is compiled with 0 warnings and verified locally (6/6 Foundry unit & fuzz tests + live-TapeOut Anvil E2E). No synthetic or mocked registry records are displayed. Once you fund a deployer wallet with OKB (~0.000056 OKB estimated gas at 0.021 gwei), deploy and populate it with the commands below."
             action={
               <div className="space-y-3">
-                <pre className="overflow-x-auto rounded-lg border border-[#263340] bg-[#070A0D] p-3 font-mono text-xs text-[#F2D196]">
+                <pre className="overflow-x-auto rounded-lg border border-[#38342B] bg-[#0A0A09] p-3 font-mono text-xs text-[#FFBD45]">
 {`DEPLOYER_PRIVATE_KEY=0x... npm run deploy:xlayer
 DEPLOYER_PRIVATE_KEY=0x... npm run e2e:xlayer`}
                 </pre>
@@ -206,14 +206,14 @@ DEPLOYER_PRIVATE_KEY=0x... npm run e2e:xlayer`}
       ) : deployed ? (
         <div className="mt-6 space-y-4">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-            <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[#98A6B3]">
+            <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[#A5A195]">
               <span>Contract: {activeAddr}</span>
               {activeAddr && (
                 <a
                   href={`https://www.oklink.com/xlayer/address/${activeAddr}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-[#E6BA73] hover:underline"
+                  className="inline-flex items-center gap-1 text-[#FFBD45] hover:underline"
                 >
                   OKLink <ExternalLink className="h-3 w-3" />
                 </a>
@@ -246,13 +246,13 @@ DEPLOYER_PRIVATE_KEY=0x... npm run e2e:xlayer`}
               )}
 
               <div className="relative w-full sm:w-64">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#647482]" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#787366]" />
                 <input
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Filter by hash, ID, publisher..."
-                  className="h-9 w-full rounded-lg border border-[#1E2832] bg-[#0D1217] pl-9 pr-3 text-xs text-[#EEF2F5] placeholder:text-[#647482] focus:border-[#D4A359] focus:outline-none"
+                  className="h-9 w-full rounded-lg border border-[#302D25] bg-[#12120F] pl-9 pr-3 text-xs text-[#F5F1E8] placeholder:text-[#787366] focus:border-[#F2A900] focus:outline-none"
                 />
               </div>
             </div>
@@ -264,8 +264,8 @@ DEPLOYER_PRIVATE_KEY=0x... npm run e2e:xlayer`}
                 <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                   <div className="min-w-0 space-y-1 font-mono text-xs">
                     <div className="flex flex-wrap items-center gap-2">
-                      <ShieldCheck className="h-4 w-4 text-[#10D996]" />
-                      <span className="font-semibold text-[#EEF2F5]">
+                      <ShieldCheck className="h-4 w-4 text-[#25B47A]" />
+                      <span className="font-semibold text-[#F5F1E8]">
                         {truncateHex(rec.capsuleIdBytes32, 14, 10)}
                       </span>
                       <Badge tone="violet">v{rec.capsuleVersion}</Badge>
@@ -273,7 +273,7 @@ DEPLOYER_PRIVATE_KEY=0x... npm run e2e:xlayer`}
                         circuit #{rec.circuitId} · model v{rec.modelVersion}
                       </Badge>
                     </div>
-                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-[#8594A2]">
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-[#A5A195]">
                       <span>
                         manifest: {truncateHex(rec.manifestHash, 12, 8)}
                       </span>

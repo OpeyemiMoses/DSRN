@@ -23,7 +23,7 @@ function BitWireRow({
 
   return (
     <div className="space-y-1.5">
-      <div className="flex items-center justify-between font-mono text-[11px] text-[#8594A2]">
+      <div className="flex items-center justify-between font-mono text-[11px] text-[#A5A195]">
         <span>{label}</span>
         <span>MSB → LSB</span>
       </div>
@@ -39,9 +39,9 @@ function BitWireRow({
             } ${
               v === 1
                 ? highlightColor === "emerald"
-                  ? "border-[#10D996]/60 bg-[#10D996]/20 text-[#A7F3D0]"
-                  : "border-[#D4A359]/70 bg-[#D4A359]/20 text-[#EDE9FE]"
-                : "border-[#1E2832] bg-[#070A0D] text-[#647482]"
+                  ? "border-[#25B47A]/60 bg-[#25B47A]/20 text-[#A7F3D0]"
+                  : "border-[#F2A900]/70 bg-[#F2A900]/20 text-[#EDE9FE]"
+                : "border-[#302D25] bg-[#0A0A09] text-[#787366]"
             }`}
           >
             <span className="font-bold leading-none">{v}</span>
@@ -118,16 +118,16 @@ export function TapeOutCircuitLab() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <TapeOutMark size={16} className="text-[#E6BA73]" />
-            <h3 className="text-sm font-semibold text-[#EEF2F5]">
+            <TapeOutMark size={16} className="text-[#FFBD45]" />
+            <h3 className="text-sm font-semibold text-[#F5F1E8]">
               Interactive Live TapeOut Circuit Lab
             </h3>
-            <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#10D996]">
-              <XLayerMark size={11} className="text-[#EEF2F5]" />
+            <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#25B47A]">
+              <XLayerMark size={11} className="text-[#F5F1E8]" />
               X Layer 196
             </span>
           </div>
-          <p className="mt-1 text-xs text-[#8594A2]">
+          <p className="mt-1 text-xs text-[#A5A195]">
             Toggle individual input bit wires and execute live calls directly
             against TapeOut circuits on X Layer mainnet.
           </p>
@@ -155,7 +155,7 @@ export function TapeOutCircuitLab() {
             <div className="space-y-4">
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block font-mono text-[11px] text-[#8594A2]">
+                  <label className="block font-mono text-[11px] text-[#A5A195]">
                     Input A (0–255)
                   </label>
                   <input
@@ -166,11 +166,11 @@ export function TapeOutCircuitLab() {
                     onChange={(e) =>
                       setA8(Math.max(0, Math.min(255, Number(e.target.value) || 0)))
                     }
-                    className="mt-1 h-9 w-full rounded-lg border border-[#1E2832] bg-[#070A0D] px-3 font-mono text-sm text-[#EEF2F5]"
+                    className="mt-1 h-9 w-full rounded-lg border border-[#302D25] bg-[#0A0A09] px-3 font-mono text-sm text-[#F5F1E8]"
                   />
                 </div>
                 <div>
-                  <label className="block font-mono text-[11px] text-[#8594A2]">
+                  <label className="block font-mono text-[11px] text-[#A5A195]">
                     Input B (0–255)
                   </label>
                   <input
@@ -181,17 +181,17 @@ export function TapeOutCircuitLab() {
                     onChange={(e) =>
                       setB8(Math.max(0, Math.min(255, Number(e.target.value) || 0)))
                     }
-                    className="mt-1 h-9 w-full rounded-lg border border-[#1E2832] bg-[#070A0D] px-3 font-mono text-sm text-[#EEF2F5]"
+                    className="mt-1 h-9 w-full rounded-lg border border-[#302D25] bg-[#0A0A09] px-3 font-mono text-sm text-[#F5F1E8]"
                   />
                 </div>
                 <div>
-                  <label className="block font-mono text-[11px] text-[#8594A2]">
+                  <label className="block font-mono text-[11px] text-[#A5A195]">
                     Carry-In (cin)
                   </label>
                   <button
                     type="button"
                     onClick={() => setCin((c) => (c === 0 ? 1 : 0))}
-                    className="mt-1 h-9 w-full rounded-lg border border-[#1E2832] bg-[#070A0D] font-mono text-sm text-[#E6BA73] hover:border-[#D4A359] cursor-pointer"
+                    className="mt-1 h-9 w-full rounded-lg border border-[#302D25] bg-[#0A0A09] font-mono text-sm text-[#FFBD45] hover:border-[#F2A900] cursor-pointer"
                   >
                     cin = {cin}
                   </button>
@@ -229,8 +229,8 @@ export function TapeOutCircuitLab() {
               </div>
             </div>
 
-            <div className="rounded-xl border border-[#1B2530] bg-[#070A0D] p-4">
-              <div className="text-xs font-semibold text-[#EEF2F5]">
+            <div className="rounded-xl border border-[#2A2720] bg-[#0A0A09] p-4">
+              <div className="text-xs font-semibold text-[#F5F1E8]">
                 Onchain Output Wires (9 bits: sum[7:0] + carryOut)
               </div>
               {outputs && result?.circuit === "adder8" ? (
@@ -241,16 +241,16 @@ export function TapeOutCircuitLab() {
                     highlightColor="emerald"
                   />
                   <div className="grid grid-cols-2 gap-2 font-mono text-xs">
-                    <div className="rounded-lg border border-[#1B2530] bg-[#0D1217] p-2.5">
-                      <div className="text-[10px] text-[#647482]">
+                    <div className="rounded-lg border border-[#2A2720] bg-[#12120F] p-2.5">
+                      <div className="text-[10px] text-[#787366]">
                         ONCHAIN X LAYER
                       </div>
                       <div className="mt-0.5 text-[#6EE7B7]">
                         {String(outputs.onChainOutputHex)}
                       </div>
                     </div>
-                    <div className="rounded-lg border border-[#1B2530] bg-[#0D1217] p-2.5">
-                      <div className="text-[10px] text-[#647482]">
+                    <div className="rounded-lg border border-[#2A2720] bg-[#12120F] p-2.5">
+                      <div className="text-[10px] text-[#787366]">
                         LOCAL TAP-02
                       </div>
                       <div className="mt-0.5 text-[#E2E2EE]">
@@ -259,7 +259,7 @@ export function TapeOutCircuitLab() {
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="font-mono text-[#98A6B3]">
+                    <span className="font-mono text-[#A5A195]">
                       Block #{String(result.blockNumber)} · 72 NAND gates
                     </span>
                     <Badge tone="success">
@@ -269,7 +269,7 @@ export function TapeOutCircuitLab() {
                   </div>
                 </div>
               ) : (
-                <p className="mt-4 text-xs text-[#647482]">
+                <p className="mt-4 text-xs text-[#787366]">
                   Click &ldquo;Evaluate Live on X Layer&rdquo; to execute{" "}
                   <span className="font-mono">
                     {a8} + {b8} + {cin}
@@ -286,7 +286,7 @@ export function TapeOutCircuitLab() {
             <div className="space-y-4">
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block font-mono text-[11px] text-[#8594A2]">
+                  <label className="block font-mono text-[11px] text-[#A5A195]">
                     A (0–15)
                   </label>
                   <input
@@ -297,11 +297,11 @@ export function TapeOutCircuitLab() {
                     onChange={(e) =>
                       setA4(Math.max(0, Math.min(15, Number(e.target.value) || 0)))
                     }
-                    className="mt-1 h-9 w-full rounded-lg border border-[#1E2832] bg-[#070A0D] px-3 font-mono text-sm text-[#EEF2F5]"
+                    className="mt-1 h-9 w-full rounded-lg border border-[#302D25] bg-[#0A0A09] px-3 font-mono text-sm text-[#F5F1E8]"
                   />
                 </div>
                 <div>
-                  <label className="block font-mono text-[11px] text-[#8594A2]">
+                  <label className="block font-mono text-[11px] text-[#A5A195]">
                     B (0–15)
                   </label>
                   <input
@@ -312,17 +312,17 @@ export function TapeOutCircuitLab() {
                     onChange={(e) =>
                       setB4(Math.max(0, Math.min(15, Number(e.target.value) || 0)))
                     }
-                    className="mt-1 h-9 w-full rounded-lg border border-[#1E2832] bg-[#070A0D] px-3 font-mono text-sm text-[#EEF2F5]"
+                    className="mt-1 h-9 w-full rounded-lg border border-[#302D25] bg-[#0A0A09] px-3 font-mono text-sm text-[#F5F1E8]"
                   />
                 </div>
                 <div>
-                  <label className="block font-mono text-[11px] text-[#8594A2]">
+                  <label className="block font-mono text-[11px] text-[#A5A195]">
                     Operation
                   </label>
                   <select
                     value={aluOp}
                     onChange={(e) => setAluOp(Number(e.target.value))}
-                    className="mt-1 h-9 w-full rounded-lg border border-[#1E2832] bg-[#070A0D] px-2.5 font-mono text-xs text-[#E6BA73]"
+                    className="mt-1 h-9 w-full rounded-lg border border-[#302D25] bg-[#0A0A09] px-2.5 font-mono text-xs text-[#FFBD45]"
                   >
                     <option value={0}>0: AND</option>
                     <option value={1}>1: OR</option>
@@ -349,8 +349,8 @@ export function TapeOutCircuitLab() {
               </Button>
             </div>
 
-            <div className="rounded-xl border border-[#1B2530] bg-[#070A0D] p-4">
-              <div className="text-xs font-semibold text-[#EEF2F5]">
+            <div className="rounded-xl border border-[#2A2720] bg-[#0A0A09] p-4">
+              <div className="text-xs font-semibold text-[#F5F1E8]">
                 4-bit ALU Output (137 NAND gates)
               </div>
               {outputs && result?.circuit === "alu4" ? (
@@ -368,7 +368,7 @@ export function TapeOutCircuitLab() {
                   </div>
                 </div>
               ) : (
-                <p className="mt-4 text-xs text-[#647482]">
+                <p className="mt-4 text-xs text-[#787366]">
                   Run CPU[41] #9 live on X Layer to evaluate bitwise AND, OR,
                   XOR, or 4-bit ADD.
                 </p>
@@ -380,14 +380,14 @@ export function TapeOutCircuitLab() {
         {circuit === "statefulRefLatch" && (
           <div className="grid gap-5 lg:grid-cols-2">
             <div className="space-y-4">
-              <p className="text-xs leading-5 text-[#98A6B3]">
+              <p className="text-xs leading-5 text-[#A5A195]">
                 <strong>CPU[2] #10</strong> is a live 31-byte{" "}
-                <span className="font-mono text-[#E6BA73]">REF</span> circuit
+                <span className="font-mono text-[#FFBD45]">REF</span> circuit
                 referencing a 2-latch sequential oscillator on X Layer. Click
                 below to advance one hardware clock beat via{" "}
                 <span className="font-mono">step()</span> onchain.
               </p>
-              <div className="rounded-lg border border-[#1B2530] bg-[#070A0D] p-3 font-mono text-xs text-[#D4D4E2]">
+              <div className="rounded-lg border border-[#2A2720] bg-[#0A0A09] p-3 font-mono text-xs text-[#D4D4E2]">
                 Current LATCH State: {latchStateHex} · Beats Clocked: {beatCount}
               </div>
               <div className="flex flex-wrap gap-2">
@@ -410,8 +410,8 @@ export function TapeOutCircuitLab() {
               </div>
             </div>
 
-            <div className="rounded-xl border border-[#1B2530] bg-[#070A0D] p-4">
-              <div className="text-xs font-semibold text-[#EEF2F5]">
+            <div className="rounded-xl border border-[#2A2720] bg-[#0A0A09] p-4">
+              <div className="text-xs font-semibold text-[#F5F1E8]">
                 Sequential Beat Output (REF + 2 LATCH bits)
               </div>
               {outputs && result?.circuit === "statefulRefLatch" ? (
@@ -427,14 +427,14 @@ export function TapeOutCircuitLab() {
                     highlightColor="emerald"
                   />
                   <div className="flex items-center justify-between pt-1">
-                    <span className="text-[#8594A2]">
+                    <span className="text-[#A5A195]">
                       Block #{String(result.blockNumber)}
                     </span>
                     <Badge tone="success">Onchain = Local TAP-02</Badge>
                   </div>
                 </div>
               ) : (
-                <p className="mt-4 text-xs text-[#647482]">
+                <p className="mt-4 text-xs text-[#787366]">
                   Click &ldquo;Clock Next Beat&rdquo; to step the stateful LATCH
                   circuit live on X Layer mainnet.
                 </p>

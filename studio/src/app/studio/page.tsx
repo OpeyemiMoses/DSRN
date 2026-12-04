@@ -12,6 +12,7 @@ import {
   RefreshCw,
   Upload,
 } from "lucide-react";
+import { DsrnMascot } from "@/components/DsrnMascot";
 import { TapeOutMark, XLayerMark } from "@/components/PartnerLogos";
 import { Reveal } from "@/components/MotionEffects";
 import {
@@ -89,15 +90,28 @@ export default function StudioDashboardPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 border-b border-[#1E2832] pb-6 md:flex-row md:items-end">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-[-0.02em] text-[#EEF2F5] sm:text-3xl">
-            DSRN Studio
-          </h1>
-          <p className="mt-1.5 text-sm text-[#98A6B3]">
-            Run live scenarios, pinpoint the exact step where app behavior went
-            wrong, and package tamper-proof Replay Capsules verified on X Layer.
-          </p>
+      <div className="flex flex-col justify-between gap-4 border-b border-[#302D25] pb-6 md:flex-row md:items-end">
+        <div className="flex items-center gap-4 min-w-0">
+          <DsrnMascot
+            mood={
+              totalCapsules === 0
+                ? "curious"
+                : divergedCount > 0
+                  ? "discovering"
+                  : "happy"
+            }
+            size={64}
+            className="hidden shrink-0 sm:inline-flex"
+          />
+          <div className="min-w-0">
+            <h1 className="text-2xl font-bold tracking-[-0.02em] text-[#F5F1E8] sm:text-3xl">
+              DSRN Studio
+            </h1>
+            <p className="mt-1.5 text-sm text-[#A5A195]">
+              Run live scenarios, pinpoint the exact step where app behavior went
+              wrong, and package tamper-proof Replay Capsules verified on X Layer.
+            </p>
+          </div>
         </div>
 
         <div className="flex shrink-0 flex-nowrap items-center gap-2.5">
@@ -134,39 +148,39 @@ export default function StudioDashboardPage() {
 
       {/* Real Session Metrics — clean borderless divider bar (no clunky mini-modals) */}
       <Reveal delayMs={60}>
-      <div className="mt-6 grid divide-y divide-[#1B2530] border-b border-[#1B2530] pb-6 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      <div className="mt-6 grid divide-y divide-[#2A2720] border-b border-[#2A2720] pb-6 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         <div className="py-3 sm:py-0 sm:pr-6">
-          <div className="text-xs font-medium text-[#8594A2]">
+          <div className="text-xs font-medium text-[#A5A195]">
             Session Capsules
           </div>
-          <div className="mt-1.5 font-mono text-3xl font-bold text-[#EEF2F5]">
+          <div className="mt-1.5 font-mono text-3xl font-bold text-[#F5F1E8]">
             {totalCapsules}
           </div>
-          <p className="mt-1 text-xs text-[#647482]">
+          <p className="mt-1 text-xs text-[#787366]">
             Capsules saved in this browser session
           </p>
         </div>
 
         <div className="py-3 sm:px-6 sm:py-0">
-          <div className="text-xs font-medium text-[#8594A2]">
+          <div className="text-xs font-medium text-[#A5A195]">
             Matched Replays
           </div>
-          <div className="mt-1.5 font-mono text-3xl font-bold text-[#10D996]">
+          <div className="mt-1.5 font-mono text-3xl font-bold text-[#25B47A]">
             {matchedCount}
           </div>
-          <p className="mt-1 text-xs text-[#647482]">
+          <p className="mt-1 text-xs text-[#787366]">
             Runs where app behavior matched expected rules
           </p>
         </div>
 
         <div className="py-3 sm:pl-6 sm:py-0">
-          <div className="text-xs font-medium text-[#8594A2]">
+          <div className="text-xs font-medium text-[#A5A195]">
             Detected Divergences
           </div>
-          <div className="mt-1.5 font-mono text-3xl font-bold text-[#F43F5E]">
+          <div className="mt-1.5 font-mono text-3xl font-bold text-[#E65B48]">
             {divergedCount}
           </div>
-          <p className="mt-1 text-xs text-[#647482]">
+          <p className="mt-1 text-xs text-[#787366]">
             Bugs caught and traced to their first bad step
           </p>
         </div>
@@ -178,12 +192,12 @@ export default function StudioDashboardPage() {
       <div className="mt-8 grid gap-6 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-7">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-[#EEF2F5]">
+            <h2 className="text-base font-semibold text-[#F5F1E8]">
               Recent Session Capsules
             </h2>
             <Link
               href="/capsules"
-              className="inline-flex items-center gap-1 text-xs font-medium text-[#E6BA73] hover:text-white"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#FFBD45] hover:text-white"
             >
               View all
               <ArrowRight className="h-3.5 w-3.5" />
@@ -229,14 +243,14 @@ export default function StudioDashboardPage() {
                 return (
                   <Card
                     key={c.capsule_id}
-                    className="p-4 transition-colors hover:border-[#2F3E4D]"
+                    className="p-4 transition-colors hover:border-[#464135]"
                   >
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <Link
                             href={`/capsules/${encodeURIComponent(c.capsule_id)}`}
-                            className="truncate font-mono text-sm font-semibold text-[#EEF2F5] hover:text-[#E6BA73]"
+                            className="truncate font-mono text-sm font-semibold text-[#F5F1E8] hover:text-[#FFBD45]"
                           >
                             {c.capsule_id}
                           </Link>
@@ -249,7 +263,7 @@ export default function StudioDashboardPage() {
                             {c.reproducibility.level}
                           </Badge>
                         </div>
-                        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-[#8594A2]">
+                        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-[#A5A195]">
                           <span>{c.scenario.schema}</span>
                           <span>
                             SHA-256: {truncateHex(c.integrity.manifest_hash, 10, 6)}
@@ -285,7 +299,7 @@ export default function StudioDashboardPage() {
         {/* Live X Layer & TapeOut Infrastructure Column */}
         <div className="space-y-4 lg:col-span-5">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-[#EEF2F5]">
+            <h2 className="text-base font-semibold text-[#F5F1E8]">
               Live X Layer Infrastructure
             </h2>
             <Button
@@ -301,60 +315,60 @@ export default function StudioDashboardPage() {
 
           <Card className="p-5">
             <div className="flex items-center justify-between">
-              <div className="inline-flex items-center gap-2 text-sm font-semibold text-[#EEF2F5]">
-                <TapeOutMark size={16} className="text-[#E6BA73]" />
+              <div className="inline-flex items-center gap-2 text-sm font-semibold text-[#F5F1E8]">
+                <TapeOutMark size={16} className="text-[#FFBD45]" />
                 TapeOut Reference Circuit
               </div>
-              <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#10D996]">
-                <XLayerMark size={12} className="text-[#EEF2F5]" />
+              <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#25B47A]">
+                <XLayerMark size={12} className="text-[#F5F1E8]" />
                 {status ? "X Layer 196" : "Loading..."}
               </span>
             </div>
 
             {status ? (
               <dl className="mt-4 space-y-2.5 text-xs">
-                <div className="flex justify-between gap-2 border-b border-[#1B2530] pb-2">
-                  <dt className="text-[#8594A2]">Pinned Block</dt>
-                  <dd className="font-mono text-[#EEF2F5]">
+                <div className="flex justify-between gap-2 border-b border-[#2A2720] pb-2">
+                  <dt className="text-[#A5A195]">Pinned Block</dt>
+                  <dd className="font-mono text-[#F5F1E8]">
                     #{status.network.blockNumber}
                   </dd>
                 </div>
-                <div className="flex justify-between gap-2 border-b border-[#1B2530] pb-2">
-                  <dt className="text-[#8594A2]">Processors on X Layer</dt>
-                  <dd className="font-mono text-[#EEF2F5]">
+                <div className="flex justify-between gap-2 border-b border-[#2A2720] pb-2">
+                  <dt className="text-[#A5A195]">Processors on X Layer</dt>
+                  <dd className="font-mono text-[#F5F1E8]">
                     {status.network.cpuCount}
                   </dd>
                 </div>
-                <div className="flex justify-between gap-2 border-b border-[#1B2530] pb-2">
-                  <dt className="text-[#8594A2]">Active Circuit</dt>
-                  <dd className="font-mono text-[#E6BA73]">
+                <div className="flex justify-between gap-2 border-b border-[#2A2720] pb-2">
+                  <dt className="text-[#A5A195]">Active Circuit</dt>
+                  <dd className="font-mono text-[#FFBD45]">
                     CPU[41] #{status.primaryCircuit.circuitId} (
                     {status.primaryCircuit.gateCount} NAND)
                   </dd>
                 </div>
-                <div className="flex justify-between gap-2 border-b border-[#1B2530] pb-2">
-                  <dt className="text-[#8594A2]">Processor Contract</dt>
+                <div className="flex justify-between gap-2 border-b border-[#2A2720] pb-2">
+                  <dt className="text-[#A5A195]">Processor Contract</dt>
                   <dd className="font-mono text-[#D4D4E2]">
                     {truncateHex(status.primaryCircuit.processor, 10, 6)}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <dt className="text-[#8594A2]">Factory Seal Status</dt>
-                  <dd className="font-mono text-[#F59E0B]">
+                  <dt className="text-[#A5A195]">Factory Seal Status</dt>
+                  <dd className="font-mono text-[#E9A23B]">
                     {status.network.factoryIsSealed ? "Sealed" : "Not sealed"}
                   </dd>
                 </div>
               </dl>
             ) : (
-              <div className="mt-4 h-32 animate-pulse rounded-lg bg-[#131B22]" />
+              <div className="mt-4 h-32 animate-pulse rounded-lg bg-[#1B1A16]" />
             )}
           </Card>
 
           {effectiveRegistryAddress ? (
             <Card className="p-5">
               <div className="flex items-center justify-between">
-                <div className="inline-flex items-center gap-2 text-sm font-semibold text-[#EEF2F5]">
-                  <XLayerMark size={15} className="text-[#EEF2F5]" />
+                <div className="inline-flex items-center gap-2 text-sm font-semibold text-[#F5F1E8]">
+                  <XLayerMark size={15} className="text-[#F5F1E8]" />
                   X Layer DSRN Registry
                 </div>
                 <Badge tone="success">Configured</Badge>
@@ -372,7 +386,7 @@ export default function StudioDashboardPage() {
                   href={`https://www.oklink.com/xlayer/address/${effectiveRegistryAddress}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#263340] bg-[#131B22] px-3 py-1.5 text-xs text-[#C4C4D4] hover:text-white"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#38342B] bg-[#1B1A16] px-3 py-1.5 text-xs text-[#C4C4D4] hover:text-white"
                 >
                   OKLink
                   <ExternalLink className="h-3 w-3" />
