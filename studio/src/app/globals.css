@@ -3,6 +3,8 @@
 @tailwind utilities;
 
 :root {
+  --font-sans: "Plus Jakarta Sans";
+  --font-mono: "JetBrains Mono";
   --bg-canvas: #0a0a09;
   --bg-surface: #12120f;
   --bg-elevated: #1b1a16;
