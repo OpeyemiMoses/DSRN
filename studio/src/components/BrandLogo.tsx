@@ -17,11 +17,8 @@ export function DsrnSymbol({
   theme?: "dark" | "light";
   className?: string;
 }) {
-  const dieBg = theme === "dark" ? "#0D1217" : "#F8FAFC";
-  const coreBg = theme === "dark" ? "#070A0D" : "#FFFFFF";
-  const pinColor = theme === "dark" ? "#8A6327" : "#A67C37";
-  const frameColor = "#D4A359";
-  const playFill = "#10D996";
+  const innerBg = theme === "dark" ? "#070A0D" : "#FFFFFF";
+  const playFill = theme === "dark" ? "#F2D196" : "#8A6327";
 
   return (
     <svg
@@ -32,39 +29,32 @@ export function DsrnSymbol({
       aria-hidden="true"
       className={className}
     >
-      {/* QFN / IC perimeter copper leads */}
       <path
-        d="M22 7V14M32 7V14M42 7V14M22 50V57M32 50V57M42 50V57M7 22H14M7 32H14M7 42H14M50 22H57M50 32H57M50 42H57"
-        stroke={pinColor}
-        strokeWidth="2.4"
-        strokeLinecap="round"
+        d="M32 6L55 19.2V44.8L32 58L9 44.8V19.2L32 6Z"
+        stroke="#D4A359"
+        strokeWidth="2.5"
+        strokeLinejoin="round"
       />
-      {/* ENIG Gold silicon package frame */}
-      <rect
-        x="14"
-        y="14"
-        width="36"
-        height="36"
-        rx="5"
-        fill={dieBg}
-        stroke={frameColor}
-        strokeWidth="2.4"
+      <path
+        d="M32 6L55 19.2L32 32.4L9 19.2L32 6Z"
+        fill="#E6BA73"
+        fillOpacity="0.32"
       />
-      {/* Inner etched die cavity */}
-      <rect
-        x="20"
-        y="20"
-        width="24"
-        height="24"
-        rx="2.5"
-        fill={coreBg}
-        stroke="#2F3E4D"
-        strokeWidth="1.2"
+      <path
+        d="M9 19.2L32 32.4V58L9 44.8V19.2Z"
+        fill="#D4A359"
+        fillOpacity="0.92"
       />
-      {/* Pin-1 orientation gold fiducial dot */}
-      <circle cx="18" cy="18" r="1.5" fill="#E6BA73" />
-      {/* Deterministic replay trigger */}
-      <path d="M27.5 26.5L39 32L27.5 37.5V26.5Z" fill={playFill} />
+      <path
+        d="M55 19.2L32 32.4V58L55 44.8V19.2Z"
+        fill="#8A6327"
+        fillOpacity="0.72"
+      />
+      <path
+        d="M32 18.5L43.5 25.1V38.9L32 45.5L20.5 38.9V25.1L32 18.5Z"
+        fill={innerBg}
+      />
+      <path d="M27.5 27.5L38.5 32L27.5 36.5V27.5Z" fill={playFill} />
     </svg>
   );
 }

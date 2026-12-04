@@ -95,6 +95,17 @@ export function SiliconDieSchematic({
               strokeWidth="1.2"
               strokeOpacity="0.8"
             />
+            {/* Live copper input pulse travelling into silicon die */}
+            <line
+              x1="62"
+              y1={y}
+              x2="112"
+              y2={y}
+              stroke="#E6BA73"
+              strokeWidth="1.5"
+              className="dsrn-gate-pulse"
+              style={{ animationDelay: `${idx * 0.22}s` }}
+            />
             <text
               x="20"
               y={y + 4}
@@ -124,8 +135,9 @@ export function SiliconDieSchematic({
               x2="498"
               y2={y}
               stroke="#10D996"
-              strokeWidth="1.2"
-              strokeOpacity="0.8"
+              strokeWidth="1.35"
+              className="dsrn-gate-pulse"
+              style={{ animationDelay: `${idx * 0.22 + 0.35}s` }}
             />
             <text
               x="540"
@@ -166,12 +178,20 @@ export function SiliconDieSchematic({
         {/* Pin-1 chamfer indicator */}
         <circle cx="128" cy="96" r="3" fill="#E6BA73" />
 
-        {/* Ripple-Carry Chain Copper Spine */}
+        {/* Ripple-Carry Chain Copper Spine + Live Travelling Carry Pulse */}
         <path
           d="M280 96 V344"
           stroke="url(#goldBus)"
-          strokeWidth="2"
+          strokeWidth="1.8"
           strokeDasharray="6 4"
+          strokeOpacity="0.5"
+        />
+        <path
+          d="M280 96 V344"
+          stroke="#10D996"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          className="dsrn-carry-ripple"
         />
 
         {/* 8 Full-Adder Bit-Slice Gate Blocks (9 NAND gates each = 72 NAND total) */}
@@ -206,8 +226,10 @@ export function SiliconDieSchematic({
                   width="12"
                   height="12"
                   rx="1.5"
-                  fill="rgba(16,217,150,0.16)"
+                  fill="rgba(16,217,150,0.22)"
                   stroke="#10D996"
+                  className="dsrn-gate-pulse"
+                  style={{ animationDelay: `${bit * 0.28}s` }}
                 />
               </g>
               <text

@@ -92,9 +92,9 @@ export default function LandingPage() {
         />
 
         <div className="relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-6 md:pt-20 lg:px-8">
-          {/* Monumental Centered Typographic Opening */}
-          <div className="mx-auto max-w-4xl text-center">
-            <TypewriterHeadline className="text-[clamp(2.85rem,6.5vw,5.25rem)] font-bold leading-[1.03] tracking-[-0.035em] text-[#EEF2F5]" />
+          {/* Monumental Single-Line Centered Typographic Opening */}
+          <div className="mx-auto max-w-6xl text-center">
+            <TypewriterHeadline className="text-[clamp(1.65rem,4.55vw,4.25rem)] font-bold leading-[1.06] tracking-[-0.03em] text-[#EEF2F5]" />
 
             <p className="mx-auto mt-5 max-w-2xl text-[15px] leading-7 text-[#98A6B3] sm:text-base">
               Package any software failure into an executable Replay Capsule,
@@ -127,9 +127,9 @@ export default function LandingPage() {
           </div>
 
           {/* Wide Interactive Digital Logic Analyzer & 8-Bit Circuit Stage */}
-          <div className="mt-12">
+          <Reveal delayMs={140} className="mt-12">
             <LiveOscilloscopeWorkbench />
-          </div>
+          </Reveal>
         </div>
       </section>
 
@@ -225,21 +225,27 @@ export default function LandingPage() {
             </div>
           </Reveal>
 
-          {/* Copper Trace Bus Rail */}
+          {/* Copper Trace Bus Rail with travelling copper-to-emerald signal beam */}
           <div className="relative mt-12">
-            {/* Horizontal plated copper bus line on desktop */}
+            {/* Horizontal plated copper bus line + live travelling pulse on desktop */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute left-0 right-0 top-[11px] hidden h-[2px] bg-gradient-to-r from-[#8A6327]/30 via-[#D4A359] to-[#10D996]/70 lg:block"
-            />
+              className="pointer-events-none absolute left-0 right-0 top-[11px] hidden h-[2px] overflow-hidden bg-[#26323F] lg:block"
+            >
+              <div className="h-full w-full bg-gradient-to-r from-[#8A6327]/35 via-[#D4A359]/70 to-[#10D996]/55" />
+              <div className="dsrn-copper-bus-pulse absolute inset-y-0 left-0 w-44 bg-gradient-to-r from-transparent via-[#F5D79E] to-[#10D996]" />
+            </div>
 
             <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-6 lg:gap-5">
               {PIPELINE_NODES.map((node, idx) => (
-                <Reveal key={node.step} delayMs={idx * 55}>
+                <Reveal key={node.step} delayMs={idx * 75}>
                   <div className="relative">
-                    {/* Plated ENIG via pad */}
+                    {/* Plated ENIG via pad with sequential signal pulse */}
                     <div className="flex items-center gap-3">
-                      <span className="relative z-10 flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#D4A359] bg-[#070A0D]">
+                      <span
+                        className="dsrn-via-beat relative z-10 flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#D4A359] bg-[#070A0D]"
+                        style={{ animationDelay: `${idx * 0.55}s` }}
+                      >
                         <span
                           className={`h-2 w-2 rounded-full ${
                             idx >= 4 ? "bg-[#10D996]" : "bg-[#E6BA73]"

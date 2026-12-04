@@ -1,11 +1,9 @@
 <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
   <rect width="64" height="64" rx="14" fill="#070A0D"/>
-  <!-- Precision IC pin leads -->
-  <path d="M22 8V14M32 8V14M42 8V14M22 50V56M32 50V56M42 50V56M8 22H14M8 32H14M8 42H14M50 22H56M50 32H56M50 42H56" stroke="#8A6327" stroke-width="2" stroke-linecap="round"/>
-  <!-- Silicon die frame -->
-  <rect x="14" y="14" width="36" height="36" rx="5" fill="#0D1217" stroke="#D4A359" stroke-width="2.2"/>
-  <rect x="20" y="20" width="24" height="24" rx="2.5" fill="#070A0D" stroke="#2F3E4D" stroke-width="1.2"/>
-  <!-- Replay waveform / deterministic arrow -->
-  <path d="M27.5 26.5L39 32L27.5 37.5V26.5Z" fill="#10D996"/>
-  <circle cx="18" cy="18" r="1.5" fill="#E6BA73"/>
+  <path d="M32 6L55 19.2V44.8L32 58L9 44.8V19.2L32 6Z" stroke="#D4A359" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M32 6L55 19.2L32 32.4L9 19.2L32 6Z" fill="#E6BA73" fill-opacity="0.32"/>
+  <path d="M9 19.2L32 32.4V58L9 44.8V19.2Z" fill="#D4A359" fill-opacity="0.92"/>
+  <path d="M55 19.2L32 32.4V58L55 44.8V19.2Z" fill="#8A6327" fill-opacity="0.72"/>
+  <path d="M32 18.5L43.5 25.1V38.9L32 45.5L20.5 38.9V25.1L32 18.5Z" fill="#070A0D"/>
+  <path d="M27.5 27.5L38.5 32L27.5 36.5V27.5Z" fill="#F2D196"/>
 </svg>

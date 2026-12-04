@@ -128,12 +128,132 @@ pre,
 @keyframes pageEnter {
   0% {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(18px) scale(0.992);
   }
   100% {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
+}
+
+/* Bespoke hardware animations: oscilloscope sweep, waveform trace draw, fault beacon, die carry & copper bus */
+@keyframes scopeSweep {
+  0% {
+    transform: translateX(-12%);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.75;
+  }
+  88% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateX(112%);
+    opacity: 0;
+  }
+}
+
+@keyframes waveformDraw {
+  0% {
+    stroke-dashoffset: 1200;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes faultPing {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.85;
+  }
+  70% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@keyframes carryRipple {
+  0% {
+    stroke-dashoffset: 260;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes gateSlicePulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  45% {
+    opacity: 1;
+  }
+}
+
+@keyframes copperBusTravel {
+  0% {
+    transform: translateX(-18%);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(108%);
+    opacity: 0;
+  }
+}
+
+@keyframes viaBeat {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(212, 163, 89, 0);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(212, 163, 89, 0.22);
+  }
+}
+
+.dsrn-scope-sweep {
+  animation: scopeSweep 5.6s linear infinite;
+}
+
+.dsrn-waveform-draw {
+  stroke-dasharray: 1200;
+  animation: waveformDraw 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dsrn-fault-ping {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: faultPing 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.dsrn-carry-ripple {
+  stroke-dasharray: 44 216;
+  animation: carryRipple 3.2s linear infinite;
+}
+
+.dsrn-gate-pulse {
+  animation: gateSlicePulse 2.8s ease-in-out infinite;
+}
+
+.dsrn-copper-bus-pulse {
+  animation: copperBusTravel 4.8s linear infinite;
+}
+
+.dsrn-via-beat {
+  animation: viaBeat 3.6s ease-in-out infinite;
 }
 
 .circuit-trace-flow {
@@ -168,7 +288,7 @@ pre,
 }
 
 .dsrn-page-enter {
-  animation: pageEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pageEnter 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -179,7 +299,14 @@ pre,
   .dsrn-cursor-blink,
   .dsrn-line-grow,
   .dsrn-emerge-from-line,
-  .dsrn-page-enter {
+  .dsrn-page-enter,
+  .dsrn-scope-sweep,
+  .dsrn-waveform-draw,
+  .dsrn-fault-ping,
+  .dsrn-carry-ripple,
+  .dsrn-gate-pulse,
+  .dsrn-copper-bus-pulse,
+  .dsrn-via-beat {
     animation: none;
   }
 }

@@ -66,7 +66,7 @@ export function TypewriterHeadline({
 
   return (
     <h1
-      className={`min-h-[1.15em] ${className}`}
+      className={`min-h-[1.12em] whitespace-nowrap ${className}`}
       aria-label={fullText}
     >
       <span>{basePart}</span>
@@ -153,17 +153,19 @@ export function Reveal({
 
   const hiddenTransform =
     direction === "up"
-      ? "translate-y-4"
+      ? "translate-y-6"
       : direction === "left"
-        ? "-translate-x-4"
+        ? "-translate-x-5"
         : "";
 
   return (
     <div
       ref={ref}
       style={{ transitionDelay: `${delayMs}ms` }}
-      className={`transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${
-        visible ? "translate-x-0 translate-y-0 opacity-100" : `${hiddenTransform} opacity-0`
+      className={`transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
+        visible
+          ? "translate-x-0 translate-y-0 opacity-100"
+          : `${hiddenTransform} opacity-0`
       } ${className}`}
     >
       {children}

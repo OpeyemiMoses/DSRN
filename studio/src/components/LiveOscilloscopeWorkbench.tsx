@@ -223,11 +223,18 @@ export function LiveOscilloscopeWorkbench() {
         </div>
       </div>
 
-      {/* Digital Waveform Oscilloscope Canvas */}
-      <div className="dsrn-scope-grid relative overflow-x-auto border-b border-[#1B2530] px-4 py-5 sm:px-6">
+      {/* Digital Waveform Oscilloscope Canvas with live sweep beam & animated traces */}
+      <div className="dsrn-scope-grid relative overflow-x-auto overflow-y-hidden border-b border-[#1B2530] px-4 py-5 sm:px-6">
+        {/* Live oscilloscope phosphor sweep scanline */}
+        <div
+          aria-hidden="true"
+          className="dsrn-scope-sweep pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-transparent via-[#10D996]/12 to-transparent"
+        />
+
         <svg
+          key={incident.id}
           viewBox="0 0 960 230"
-          className="h-auto w-full min-w-[640px] select-none"
+          className="relative z-10 h-auto w-full min-w-[640px] select-none"
           role="img"
           aria-label="Digital timing diagram comparing TapeOut reference output against observed application state"
         >
@@ -310,6 +317,7 @@ export function LiveOscilloscopeWorkbench() {
             fill="none"
             stroke="#3B4D5E"
             strokeWidth="1.5"
+            className="dsrn-waveform-draw"
           />
 
           {/* Channel 2: TapeOut Reference Bus (8-bit hex polygon cells) */}
@@ -420,6 +428,16 @@ export function LiveOscilloscopeWorkbench() {
             fill="none"
             stroke="#F43F5E"
             strokeWidth="1.8"
+            className="dsrn-waveform-draw"
+          />
+          <circle
+            cx={startX + firstFaultIdx * colWidth}
+            cy="190"
+            r="5"
+            fill="none"
+            stroke="#F43F5E"
+            strokeWidth="1.5"
+            className="dsrn-fault-ping"
           />
           <circle
             cx={startX + firstFaultIdx * colWidth}
