@@ -7,6 +7,10 @@ import {
 } from "../src/core/index.js";
 import { createBuiltinMultiplayerDesyncScenario } from "../src/demos/multiplayerGame.js";
 import { createBuiltinLedgerCheckoutScenario } from "../src/demos/ledgerCheckout.js";
+import {
+  GenericStateAdapter,
+  UNIVERSAL_SCENARIO_PRESETS,
+} from "../src/core/genericAdapter.js";
 import { TapeOutXLayerAdapter } from "../src/tapeout/adapter.js";
 import { loadPrimaryAdder8Circuit } from "../src/models/boundedCounterTransition.js";
 
@@ -172,5 +176,48 @@ describe("Gate 2 — Replay core & deterministic multiplayer desynchronization",
       { path: "nodes.nodeB.walletBalance", expected: 85, observed: 50 },
     ]);
     expect(result.divergence.reproducibility.level).toBe("model-verified");
+  });
+
+  it("runs arbitrary user-defined domains via GenericStateAdapter (dropped event & explicit observed app override)", async () => {
+    const xlayer = new TapeOutXLayerAdapter();
+    const loadedAdder8 = await loadPrimaryAdder8Circuit(xlayer);
+
+    // Preset 1: API Rate Limiter with dropped refill event at step 2
+    const rateLimiter = UNIVERSAL_SCENARIO_PRESETS[0]!;
+    const rlAdapter = new GenericStateAdapter({
+      domain: rateLimiter.domain,
+      name: rateLimiter.name,
+    });
+    const rlRes = await runReplay(
+      rlAdapter,
+      rateLimiter.initialState,
+      rateLimiter.events,
+      { mode: "local-tap02", adapter: xlayer, loadedAdder8 },
+    );
+    expect(rlRes.scenario.schema).toBe("dsrn.custom-state.v1");
+    expect(rlRes.divergence.hasDivergence).toBe(true);
+    expect(rlRes.divergence.firstDivergentSequence).toBe(2);
+    expect(rlRes.divergence.differingFields).toEqual([
+      { path: "values.quota", expected: 65, observed: 35 },
+    ]);
+
+    // Preset 2: IoT Drone Thermal sensor bug with explicit observed_values override at step 2
+    const iot = UNIVERSAL_SCENARIO_PRESETS[1]!;
+    const iotAdapter = new GenericStateAdapter({
+      domain: iot.domain,
+      name: iot.name,
+    });
+    const iotRes = await runReplay(
+      iotAdapter,
+      iot.initialState,
+      iot.events,
+      { mode: "local-tap02", adapter: xlayer, loadedAdder8 },
+    );
+    expect(iotRes.divergence.hasDivergence).toBe(true);
+    expect(iotRes.divergence.firstDivergentSequence).toBe(2);
+    expect(iotRes.divergence.differingFields).toEqual([
+      { path: "values.tempC", expected: 64, observed: 78 },
+      { path: "values.warnings", expected: 0, observed: 1 },
+    ]);
   });
 });

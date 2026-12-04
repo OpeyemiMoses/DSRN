@@ -1,16 +1,17 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   CheckCircle2,
   FileJson,
   Play,
+  Plus,
   ShieldAlert,
+  Trash2,
   Upload,
 } from "lucide-react";
-import { TapeOutMark, XLayerMark } from "@/components/PartnerLogos";
 import {
   Badge,
   Breadcrumbs,
@@ -20,32 +21,115 @@ import {
   Tabs,
   truncateHex,
 } from "@/components/ui";
+import { TapeOutMark, XLayerMark } from "@/components/PartnerLogos";
 import { useStudio } from "@/lib/store";
-import type { GameCapsule, GameReplayResult } from "@/lib/studioTypes";
+import type { AnyReplayResult } from "@/lib/studioTypes";
 import type { ReplayCapsuleV1 } from "@dsrn/capsule/schema";
+import {
+  UNIVERSAL_SCENARIO_PRESETS,
+  type GenericEventPayload,
+} from "@dsrn/core/genericAdapter";
+import type { NormalizedEvent } from "@dsrn/core/types";
 
-type WizardTab = "capture" | "import";
+type WizardTab = "custom" | "demos" | "import";
+
+interface FieldDraft {
+  name: string;
+  initial: number;
+}
+
+interface EventDraft {
+  event_id: string;
+  type: string;
+  field: string;
+  delta: number;
+  fault: "none" | "duplicate" | "drop";
+  overrideField: string;
+  overrideValue: string;
+}
+
+function presetToDrafts(presetId: string): {
+  domain: string;
+  name: string;
+  description: string;
+  fields: FieldDraft[];
+  events: EventDraft[];
+} {
+  const found =
+    UNIVERSAL_SCENARIO_PRESETS.find((p) => p.id === presetId) ??
+    UNIVERSAL_SCENARIO_PRESETS[0]!;
+  const fields: FieldDraft[] = Object.entries(found.initialState.values).map(
+    ([name, initial]) => ({ name, initial }),
+  );
+  const events: EventDraft[] = found.events.map((e) => {
+    const firstMut = e.payload.mutations[0] ?? {
+      field: fields[0]?.name ?? "counter",
+      delta: 0,
+    };
+    const ovEntries = e.payload.observed_values
+      ? Object.entries(e.payload.observed_values)
+      : [];
+    return {
+      event_id: e.event_id,
+      type: e.type,
+      field: firstMut.field,
+      delta: firstMut.delta,
+      fault: e.payload.fault ?? "none",
+      overrideField: ovEntries[0]?.[0] ?? "",
+      overrideValue:
+        ovEntries[0]?.[1] !== undefined ? String(ovEntries[0][1]) : "",
+    };
+  });
+  return {
+    domain: found.domain,
+    name: found.name,
+    description: found.description,
+    fields,
+    events,
+  };
+}
 
 function NewCapsuleWizardInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const tabParam = searchParams.get("tab");
+  const presetParam = searchParams.get("preset");
+
   const initialTab: WizardTab =
-    searchParams.get("tab") === "import" ? "import" : "capture";
+    tabParam === "import"
+      ? "import"
+      : tabParam === "demos"
+        ? "demos"
+        : "custom";
 
-  const { status, capsules, saveCapsule } = useStudio();
-
+  const { capsules, saveCapsule } = useStudio();
   const [tab, setTab] = useState<WizardTab>(initialTab);
-  const [injectDesyncBug, setInjectDesyncBug] = useState(true);
+
+  // Universal Custom Scenario Builder state
+  const initPreset = presetToDrafts(presetParam || "rate-limiter");
+  const [customDomain, setCustomDomain] = useState(initPreset.domain);
+  const [customName, setCustomName] = useState(initPreset.name);
+  const [customDesc, setCustomDesc] = useState(initPreset.description);
+  const [fields, setFields] = useState<FieldDraft[]>(initPreset.fields);
+  const [events, setEvents] = useState<EventDraft[]>(initPreset.events);
+
+  // Shared capture options
   const [mode, setMode] = useState<"xlayer-live" | "local-tap02">(
     "xlayer-live",
   );
   const [customId, setCustomId] = useState("");
   const [parentId, setParentId] = useState("");
 
+  // Built-in demo tab options
+  const [demoDomain, setDemoDomain] = useState<
+    "game-state" | "ledger-checkout"
+  >("game-state");
+  const [injectDesyncBug, setInjectDesyncBug] = useState(true);
+
   const [running, setRunning] = useState(false);
   const [captureError, setCaptureError] = useState<string | null>(null);
   const [capturedResult, setCapturedResult] = useState<{
-    capsule: GameCapsule;
+    capsule: ReplayCapsuleV1;
     capsuleIdBytes32: `0x${string}`;
   } | null>(null);
 
@@ -66,14 +150,147 @@ function NewCapsuleWizardInner() {
   } | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
 
-  const handleCapture = async () => {
+  useEffect(() => {
+    if (!presetParam) return;
+    const p = presetToDrafts(presetParam);
+    setCustomDomain(p.domain);
+    setCustomName(p.name);
+    setCustomDesc(p.description);
+    setFields(p.fields);
+    setEvents(p.events);
+  }, [presetParam]);
+
+  const loadPreset = (id: string) => {
+    const p = presetToDrafts(id);
+    setCustomDomain(p.domain);
+    setCustomName(p.name);
+    setCustomDesc(p.description);
+    setFields(p.fields);
+    setEvents(p.events);
+    setCapturedResult(null);
+    setCaptureError(null);
+  };
+
+  const loadBlank = () => {
+    setCustomDomain("my-app");
+    setCustomName("My Custom State Scenario");
+    setCustomDesc("Custom application state checked on X Layer TapeOut.");
+    setFields([
+      { name: "balance", initial: 50 },
+      { name: "count", initial: 0 },
+    ]);
+    setEvents([
+      {
+        event_id: "step-1",
+        type: "app.action",
+        field: "balance",
+        delta: -15,
+        fault: "none",
+        overrideField: "",
+        overrideValue: "",
+      },
+      {
+        event_id: "step-2",
+        type: "app.action",
+        field: "balance",
+        delta: 10,
+        fault: "none",
+        overrideField: "balance",
+        overrideValue: "40",
+      },
+    ]);
+    setCapturedResult(null);
+    setCaptureError(null);
+  };
+
+  const handleRunCustomCapture = async () => {
     setRunning(true);
     setCaptureError(null);
+    setCapturedResult(null);
+    try {
+      const initialValues: Record<string, number> = {};
+      for (const f of fields) {
+        const key = f.name.trim();
+        if (key) initialValues[key] = f.initial;
+      }
+
+      const normalizedEvents: NormalizedEvent<GenericEventPayload>[] =
+        events.map((e, i) => {
+          const observed_values: Record<string, number> = {};
+          if (e.overrideField.trim() && e.overrideValue.trim() !== "") {
+            observed_values[e.overrideField.trim()] = Number(e.overrideValue);
+          }
+          return {
+            sequence: i + 1,
+            event_id: e.event_id.trim() || `step-${i + 1}`,
+            type: e.type.trim() || "state.updated",
+            payload: {
+              mutations: [{ field: e.field, delta: Number(e.delta) || 0 }],
+              fault: e.fault,
+              ...(Object.keys(observed_values).length > 0
+                ? { observed_values }
+                : {}),
+            },
+            provenance: "observed",
+          };
+        });
+
+      const res = await fetch("/api/replay", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          domain: "custom",
+          mode,
+          capsuleId: customId.trim() || undefined,
+          parentCapsuleId: parentId.trim() || null,
+          customScenario: {
+            domain: customDomain,
+            name: customName,
+            description: customDesc,
+            initialValues,
+            events: normalizedEvents,
+          },
+        }),
+      });
+      const data = (await res.json()) as {
+        ok: boolean;
+        error?: string;
+        replay?: AnyReplayResult;
+        capsule?: ReplayCapsuleV1;
+        capsuleIdBytes32?: `0x${string}`;
+      };
+      if (!res.ok || !data.ok || !data.capsule || !data.capsuleIdBytes32) {
+        throw new Error(data.error || "Failed to capture custom scenario");
+      }
+
+      saveCapsule({
+        capsule: data.capsule,
+        capsuleIdBytes32: data.capsuleIdBytes32,
+        replay: data.replay,
+        source: "captured",
+        savedAt: new Date().toISOString(),
+      });
+      setCapturedResult({
+        capsule: data.capsule,
+        capsuleIdBytes32: data.capsuleIdBytes32,
+      });
+    } catch (err) {
+      setCaptureError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setRunning(false);
+    }
+  };
+
+  const handleRunBuiltinDemo = async () => {
+    setRunning(true);
+    setCaptureError(null);
+    setCapturedResult(null);
     try {
       const res = await fetch("/api/replay", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
+          domain: demoDomain,
           injectDesyncBug,
           mode,
           capsuleId: customId.trim() || undefined,
@@ -83,12 +300,12 @@ function NewCapsuleWizardInner() {
       const data = (await res.json()) as {
         ok: boolean;
         error?: string;
-        replay?: GameReplayResult;
-        capsule?: GameCapsule;
+        replay?: AnyReplayResult;
+        capsule?: ReplayCapsuleV1;
         capsuleIdBytes32?: `0x${string}`;
       };
       if (!res.ok || !data.ok || !data.capsule || !data.capsuleIdBytes32) {
-        throw new Error(data.error || "Failed to capture scenario");
+        throw new Error(data.error || "Failed to capture built-in demo");
       }
 
       saveCapsule({
@@ -141,7 +358,11 @@ function NewCapsuleWizardInner() {
   };
 
   const handleSaveImported = () => {
-    if (!importReport?.verification.valid || !importReport.capsule || !importReport.capsuleIdBytes32) {
+    if (
+      !importReport?.verification.valid ||
+      !importReport.capsule ||
+      !importReport.capsuleIdBytes32
+    ) {
       return;
     }
     saveCapsule({
@@ -155,8 +376,10 @@ function NewCapsuleWizardInner() {
     );
   };
 
+  const fieldNames = fields.map((f) => f.name).filter(Boolean);
+
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
       <Breadcrumbs
         items={[
           { label: "Studio", href: "/studio" },
@@ -169,9 +392,9 @@ function NewCapsuleWizardInner() {
         Create or Import a Replay Capsule
       </h1>
       <p className="mt-1 text-sm text-[#A1A1B5]">
-        Run the built-in multiplayer bug demo against a live TapeOut circuit on
-        X Layer to generate a new capsule, or upload an existing `.capsule.json`
-        file to inspect and verify it.
+        Build a custom scenario for any application domain (API rate limiters,
+        IoT sensors, vaults, games, ledgers), run a built-in demo, or import an
+        existing `.capsule.json` file.
       </p>
 
       <Tabs<WizardTab>
@@ -179,289 +402,561 @@ function NewCapsuleWizardInner() {
         value={tab}
         onChange={setTab}
         items={[
-          { id: "capture", label: "Capture Scenario" },
+          { id: "custom", label: "Custom Scenario Builder (Any App)" },
+          { id: "demos", label: "Built-In Demos" },
           { id: "import", label: "Import Capsule JSON" },
         ]}
       />
 
-      {tab === "capture" ? (
-        <div className="mt-6 grid gap-6 lg:grid-cols-12">
-          <div className="space-y-5 lg:col-span-7">
-            <Card className="p-5">
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-[#F4F4F8]">
-                  Scenario Configuration
-                </h2>
-                <Badge tone="violet">dsrn.game-state.v1</Badge>
-              </div>
+      {/* TAB 1: UNIVERSAL CUSTOM SCENARIO BUILDER */}
+      {tab === "custom" && (
+        <div className="mt-6 space-y-6">
+          {/* Cross-Industry Starter Presets */}
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs text-[#8E8EA3]">Starter templates:</span>
+            {UNIVERSAL_SCENARIO_PRESETS.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => loadPreset(p.id)}
+                className="rounded-lg border border-[#232334] bg-[#111118] px-3 py-1.5 text-xs text-[#D4D4E2] transition-colors hover:border-[#8B5CF6] hover:text-white cursor-pointer"
+              >
+                {p.label}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={loadBlank}
+              className="rounded-lg border border-dashed border-[#34344D] bg-transparent px-3 py-1.5 text-xs text-[#A1A1B5] hover:border-[#8B5CF6] hover:text-white cursor-pointer"
+            >
+              + Start Blank
+            </button>
+          </div>
 
-              <div className="mt-4 space-y-4">
-                <div>
-                  <label className="block text-xs font-medium text-[#C4C4D4]">
-                    Client Behavior Variant
-                  </label>
-                  <div className="mt-2 grid gap-2.5 sm:grid-cols-2">
-                    <button
-                      type="button"
-                      onClick={() => setInjectDesyncBug(true)}
-                      className={`rounded-lg border p-3 text-left transition-colors cursor-pointer ${
-                        injectDesyncBug
-                          ? "border-[#8B5CF6] bg-[#8B5CF6]/12"
-                          : "border-[#232334] bg-[#161620] hover:border-[#34344D]"
-                      }`}
-                    >
-                      <div className="text-xs font-semibold text-[#F4F4F8]">
-                        Desync Bug Active
-                      </div>
-                      <p className="mt-1 text-[11px] text-[#A1A1B5]">
-                        clientB applies duplicate event-4 (inventory.used)
-                        without deduplication.
-                      </p>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setInjectDesyncBug(false)}
-                      className={`rounded-lg border p-3 text-left transition-colors cursor-pointer ${
-                        !injectDesyncBug
-                          ? "border-[#10B981] bg-[#10B981]/10"
-                          : "border-[#232334] bg-[#161620] hover:border-[#34344D]"
-                      }`}
-                    >
-                      <div className="text-xs font-semibold text-[#F4F4F8]">
-                        Fixed Regression
-                      </div>
-                      <p className="mt-1 text-[11px] text-[#A1A1B5]">
-                        Both clients deduplicate events; expected and observed
-                        match cleanly.
-                      </p>
-                    </button>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-[#C4C4D4]">
-                    TapeOut Reference Evaluation Mode
-                  </label>
-                  <div className="mt-2 grid gap-2.5 sm:grid-cols-2">
-                    <button
-                      type="button"
-                      onClick={() => setMode("xlayer-live")}
-                      className={`rounded-lg border p-3 text-left transition-colors cursor-pointer ${
-                        mode === "xlayer-live"
-                          ? "border-[#8B5CF6] bg-[#8B5CF6]/12"
-                          : "border-[#232334] bg-[#161620] hover:border-[#34344D]"
-                      }`}
-                    >
-                      <div className="flex items-center gap-1.5 text-xs font-semibold text-[#F4F4F8]">
-                        <XLayerMark size={13} className="text-[#F4F4F8]" />
-                        Live X Layer Circuit (Onchain)
-                      </div>
-                      <p className="mt-1 text-[11px] text-[#A1A1B5]">
-                        Evaluates every step directly on X Layer TapeOut CPU[41]
-                        #6 and double-checks locally.
-                      </p>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setMode("local-tap02")}
-                      className={`rounded-lg border p-3 text-left transition-colors cursor-pointer ${
-                        mode === "local-tap02"
-                          ? "border-[#8B5CF6] bg-[#8B5CF6]/12"
-                          : "border-[#232334] bg-[#161620] hover:border-[#34344D]"
-                      }`}
-                    >
-                      <div className="flex items-center gap-1.5 text-xs font-semibold text-[#F4F4F8]">
-                        <TapeOutMark size={14} className="text-[#C4B5FD]" />
-                        Fast Local Circuit Check
-                      </div>
-                      <p className="mt-1 text-[11px] text-[#A1A1B5]">
-                        Runs the exact circuit blueprint fetched from X Layer
-                        locally for rapid testing.
-                      </p>
-                    </button>
-                  </div>
+          <div className="grid gap-6 lg:grid-cols-12">
+            {/* Left: Domain Metadata + Arbitrary Initial State Fields */}
+            <div className="space-y-5 lg:col-span-5">
+              <Card className="p-5 space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-sm font-semibold text-[#F4F4F8]">
+                    1. Your App &amp; Initial State
+                  </h2>
+                  <Badge tone="violet">dsrn.custom-state.v1</Badge>
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
-                    <label
-                      htmlFor="capsule-id-input"
-                      className="block text-xs font-medium text-[#C4C4D4]"
-                    >
-                      Capsule ID (optional)
+                    <label className="block text-xs text-[#A1A1B5]">
+                      Domain Tag
                     </label>
                     <input
-                      id="capsule-id-input"
+                      type="text"
+                      value={customDomain}
+                      onChange={(e) => setCustomDomain(e.target.value)}
+                      className="mt-1 h-9 w-full rounded-lg border border-[#232334] bg-[#0B0B0F] px-3 font-mono text-xs text-[#F4F4F8] focus:border-[#8B5CF6] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-[#A1A1B5]">
+                      Scenario Title
+                    </label>
+                    <input
+                      type="text"
+                      value={customName}
+                      onChange={(e) => setCustomName(e.target.value)}
+                      className="mt-1 h-9 w-full rounded-lg border border-[#232334] bg-[#0B0B0F] px-3 text-xs text-[#F4F4F8] focus:border-[#8B5CF6] focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <span className="text-xs font-medium text-[#C4C4D4]">
+                      State Fields (0–255 per register)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setFields((prev) => [
+                          ...prev,
+                          { name: `field${prev.length + 1}`, initial: 0 },
+                        ])
+                      }
+                      className="inline-flex items-center gap-1 text-xs text-[#C4B5FD] hover:text-white cursor-pointer"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      Add Field
+                    </button>
+                  </div>
+
+                  <div className="space-y-2">
+                    {fields.map((f, idx) => (
+                      <div key={idx} className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          value={f.name}
+                          onChange={(e) =>
+                            setFields((prev) =>
+                              prev.map((item, i) =>
+                                i === idx
+                                  ? { ...item, name: e.target.value }
+                                  : item,
+                              ),
+                            )
+                          }
+                          placeholder="field name"
+                          className="h-8 flex-1 rounded-lg border border-[#232334] bg-[#0B0B0F] px-2.5 font-mono text-xs text-[#F4F4F8]"
+                        />
+                        <input
+                          type="number"
+                          min={0}
+                          max={255}
+                          value={f.initial}
+                          onChange={(e) =>
+                            setFields((prev) =>
+                              prev.map((item, i) =>
+                                i === idx
+                                  ? {
+                                      ...item,
+                                      initial: Math.max(
+                                        0,
+                                        Math.min(
+                                          255,
+                                          Number(e.target.value) || 0,
+                                        ),
+                                      ),
+                                    }
+                                  : item,
+                              ),
+                            )
+                          }
+                          className="h-8 w-20 rounded-lg border border-[#232334] bg-[#0B0B0F] px-2.5 font-mono text-xs text-[#F4F4F8]"
+                        />
+                        <button
+                          type="button"
+                          disabled={fields.length <= 1}
+                          onClick={() =>
+                            setFields((prev) =>
+                              prev.filter((_, i) => i !== idx),
+                            )
+                          }
+                          aria-label="Remove field"
+                          className="p-1.5 text-[#8E8EA3] hover:text-[#EF4444] disabled:opacity-30 cursor-pointer"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Execution Mode & Optional Lineage */}
+                <div className="border-t border-[#1E1E2D] pt-4 space-y-3">
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setMode("xlayer-live")}
+                      className={`rounded-lg border p-2.5 text-left text-xs cursor-pointer ${
+                        mode === "xlayer-live"
+                          ? "border-[#8B5CF6] bg-[#8B5CF6]/12 text-[#F4F4F8]"
+                          : "border-[#232334] bg-[#0B0B0F] text-[#A1A1B5]"
+                      }`}
+                    >
+                      <div className="flex items-center gap-1.5 font-medium">
+                        <XLayerMark size={12} />
+                        Live X Layer (196)
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMode("local-tap02")}
+                      className={`rounded-lg border p-2.5 text-left text-xs cursor-pointer ${
+                        mode === "local-tap02"
+                          ? "border-[#8B5CF6] bg-[#8B5CF6]/12 text-[#F4F4F8]"
+                          : "border-[#232334] bg-[#0B0B0F] text-[#A1A1B5]"
+                      }`}
+                    >
+                      <div className="flex items-center gap-1.5 font-medium">
+                        <TapeOutMark size={13} />
+                        Fast Local Check
+                      </div>
+                    </button>
+                  </div>
+
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <input
                       type="text"
                       value={customId}
                       onChange={(e) => setCustomId(e.target.value)}
-                      placeholder="Auto-generated UUID"
-                      className="mt-1.5 h-9 w-full rounded-lg border border-[#232334] bg-[#0E0E15] px-3 font-mono text-xs text-[#F4F4F8] placeholder:text-[#6F6F85] focus:border-[#8B5CF6] focus:outline-none"
+                      placeholder="Capsule ID (auto UUID)"
+                      className="h-8 rounded-lg border border-[#232334] bg-[#0B0B0F] px-2.5 font-mono text-xs text-[#F4F4F8] placeholder:text-[#6F6F85]"
                     />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="parent-id-select"
-                      className="block text-xs font-medium text-[#C4C4D4]"
-                    >
-                      Parent Capsule (optional lineage)
-                    </label>
                     <select
-                      id="parent-id-select"
                       value={parentId}
                       onChange={(e) => setParentId(e.target.value)}
-                      className="mt-1.5 h-9 w-full rounded-lg border border-[#232334] bg-[#0E0E15] px-3 font-mono text-xs text-[#F4F4F8] focus:border-[#8B5CF6] focus:outline-none"
+                      className="h-8 rounded-lg border border-[#232334] bg-[#0B0B0F] px-2.5 font-mono text-xs text-[#F4F4F8]"
                     >
-                      <option value="">None (Root Capsule v1)</option>
+                      <option value="">Root Capsule (no parent)</option>
                       {capsules.map((c) => (
                         <option
                           key={c.capsule.capsule_id}
                           value={c.capsule.capsule_id}
                         >
-                          {c.capsule.capsule_id}
+                          Parent: {c.capsule.capsule_id}
                         </option>
                       ))}
                     </select>
                   </div>
                 </div>
-              </div>
+              </Card>
+            </div>
 
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                <Button
-                  onClick={() => void handleCapture()}
-                  loading={running}
-                >
-                  <Play className="h-4 w-4" />
-                  {mode === "xlayer-live"
-                    ? "Capture & Run Live on X Layer"
-                    : "Capture & Run Locally"}
-                </Button>
-              </div>
-            </Card>
-
-            {captureError && (
-              <ErrorBanner title="Capture failed" message={captureError} />
-            )}
-
-            {capturedResult && (
-              <Card className="border-[#10B981]/40 bg-[#10B981]/[0.06] p-5">
-                <div className="flex items-start gap-3">
-                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#10B981]" />
-                  <div className="min-w-0 flex-1">
-                    <div className="text-sm font-semibold text-[#A7F3D0]">
-                      Replay Capsule v1 Created & Saved
-                    </div>
-                    <div className="mt-2 space-y-1 font-mono text-xs text-[#D4D4E2]">
-                      <div>
-                        ID: {capturedResult.capsule.capsule_id}
-                      </div>
-                      <div className="break-all">
-                        Manifest SHA-256:{" "}
-                        {capturedResult.capsule.integrity.manifest_hash}
-                      </div>
-                      <div>
-                        Result:{" "}
-                        {capturedResult.capsule.divergence_summary.has_divergence
-                          ? `First divergence at event #${capturedResult.capsule.divergence_summary.first_divergent_sequence} (${capturedResult.capsule.divergence_summary.first_divergent_event_id})`
-                          : "No divergence detected"}
-                      </div>
-                    </div>
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      <Link
-                        href={`/replay?capsule=${encodeURIComponent(capturedResult.capsule.capsule_id)}`}
-                      >
-                        <Button size="sm">Open in Replay Studio</Button>
-                      </Link>
-                      <Link
-                        href={`/capsules/${encodeURIComponent(capturedResult.capsule.capsule_id)}`}
-                      >
-                        <Button size="sm" variant="secondary">
-                          View Capsule Detail
-                        </Button>
-                      </Link>
-                      <Link
-                        href={`/verify?capsule=${encodeURIComponent(capturedResult.capsule.capsule_id)}`}
-                      >
-                        <Button size="sm" variant="ghost">
-                          Verify / Publish
-                        </Button>
-                      </Link>
-                    </div>
+            {/* Right: Custom Events & Observed App Outputs */}
+            <div className="space-y-4 lg:col-span-7">
+              <Card className="p-5">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="text-sm font-semibold text-[#F4F4F8]">
+                      2. Ordered Events &amp; Observed App Behavior
+                    </h2>
+                    <p className="mt-0.5 text-xs text-[#8E8EA3]">
+                      Define what each event should change, and optionally enter
+                      what your app actually produced (or inject a dropped /
+                      duplicate event).
+                    </p>
                   </div>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() =>
+                      setEvents((prev) => [
+                        ...prev,
+                        {
+                          event_id: `step-${prev.length + 1}`,
+                          type: "app.event",
+                          field: fieldNames[0] ?? "balance",
+                          delta: 5,
+                          fault: "none",
+                          overrideField: "",
+                          overrideValue: "",
+                        },
+                      ])
+                    }
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    Add Event
+                  </Button>
+                </div>
+
+                <div className="mt-4 space-y-3">
+                  {events.map((evt, idx) => (
+                    <div
+                      key={idx}
+                      className="rounded-xl border border-[#1E1E2D] bg-[#0B0B0F] p-3.5 space-y-2.5"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 font-mono text-xs">
+                          <span className="text-[#8B5CF6]">#{idx + 1}</span>
+                          <input
+                            type="text"
+                            value={evt.event_id}
+                            onChange={(e) =>
+                              setEvents((prev) =>
+                                prev.map((it, i) =>
+                                  i === idx
+                                    ? { ...it, event_id: e.target.value }
+                                    : it,
+                                ),
+                              )
+                            }
+                            className="h-7 w-24 rounded border border-[#232334] bg-[#111118] px-2 text-xs text-[#F4F4F8]"
+                          />
+                          <input
+                            type="text"
+                            value={evt.type}
+                            onChange={(e) =>
+                              setEvents((prev) =>
+                                prev.map((it, i) =>
+                                  i === idx
+                                    ? { ...it, type: e.target.value }
+                                    : it,
+                                ),
+                              )
+                            }
+                            className="h-7 w-44 rounded border border-[#232334] bg-[#111118] px-2 text-xs text-[#C4B5FD]"
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          disabled={events.length <= 1}
+                          onClick={() =>
+                            setEvents((prev) =>
+                              prev.filter((_, i) => i !== idx),
+                            )
+                          }
+                          aria-label="Delete event"
+                          className="text-[#8E8EA3] hover:text-[#EF4444] disabled:opacity-30 cursor-pointer"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+
+                      <div className="grid gap-2 font-mono text-xs sm:grid-cols-4">
+                        <div>
+                          <label className="block text-[10px] text-[#6F6F85]">
+                            TARGET FIELD
+                          </label>
+                          <select
+                            value={evt.field}
+                            onChange={(e) =>
+                              setEvents((prev) =>
+                                prev.map((it, i) =>
+                                  i === idx
+                                    ? { ...it, field: e.target.value }
+                                    : it,
+                                ),
+                              )
+                            }
+                            className="mt-1 h-8 w-full rounded border border-[#232334] bg-[#111118] px-2 text-xs text-[#F4F4F8]"
+                          >
+                            {fieldNames.map((fn) => (
+                              <option key={fn} value={fn}>
+                                {fn}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div>
+                          <label className="block text-[10px] text-[#6F6F85]">
+                            EXPECTED DELTA
+                          </label>
+                          <input
+                            type="number"
+                            min={-255}
+                            max={255}
+                            value={evt.delta}
+                            onChange={(e) =>
+                              setEvents((prev) =>
+                                prev.map((it, i) =>
+                                  i === idx
+                                    ? {
+                                        ...it,
+                                        delta: Number(e.target.value) || 0,
+                                      }
+                                    : it,
+                                ),
+                              )
+                            }
+                            className="mt-1 h-8 w-full rounded border border-[#232334] bg-[#111118] px-2 text-xs text-[#6EE7B7]"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[10px] text-[#6F6F85]">
+                            OBSERVED FAULT
+                          </label>
+                          <select
+                            value={evt.fault}
+                            onChange={(e) =>
+                              setEvents((prev) =>
+                                prev.map((it, i) =>
+                                  i === idx
+                                    ? {
+                                        ...it,
+                                        fault: e.target.value as
+                                          | "none"
+                                          | "duplicate"
+                                          | "drop",
+                                      }
+                                    : it,
+                                ),
+                              )
+                            }
+                            className="mt-1 h-8 w-full rounded border border-[#232334] bg-[#111118] px-2 text-xs text-[#F4F4F8]"
+                          >
+                            <option value="none">None (normal)</option>
+                            <option value="drop">Dropped event</option>
+                            <option value="duplicate">Duplicate event</option>
+                          </select>
+                        </div>
+
+                        <div>
+                          <label className="block text-[10px] text-[#6F6F85]">
+                            APP OBSERVED VAL (OPT)
+                          </label>
+                          <input
+                            type="number"
+                            min={0}
+                            max={255}
+                            value={evt.overrideValue}
+                            placeholder="matches rule"
+                            onChange={(e) =>
+                              setEvents((prev) =>
+                                prev.map((it, i) =>
+                                  i === idx
+                                    ? {
+                                        ...it,
+                                        overrideField: evt.field,
+                                        overrideValue: e.target.value,
+                                      }
+                                    : it,
+                                ),
+                              )
+                            }
+                            className="mt-1 h-8 w-full rounded border border-[#232334] bg-[#111118] px-2 text-xs text-[#FCA5A5] placeholder:text-[#52526B]"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-5">
+                  <Button
+                    onClick={() => void handleRunCustomCapture()}
+                    loading={running}
+                  >
+                    <Play className="h-4 w-4" />
+                    Capture &amp; Verify Custom Scenario on X Layer
+                  </Button>
                 </div>
               </Card>
-            )}
+            </div>
           </div>
 
-          {/* Right column: Inspect Initial State & Event Sequence */}
-          <div className="space-y-4 lg:col-span-5">
-            <Card className="p-5">
-              <h3 className="text-sm font-semibold text-[#F4F4F8]">
-                Normalized Initial State & Event Sequence
-              </h3>
-              <p className="mt-1 text-xs text-[#8E8EA3]">
-                Implemented adapter: <span className="font-mono">dsrn-game-adapter@0.1.0</span> (TypeScript / Node.js)
-              </p>
+          {captureError && (
+            <ErrorBanner title="Capture failed" message={captureError} />
+          )}
 
-              {status ? (
-                <div className="mt-4 space-y-4">
-                  <div>
-                    <div className="mb-1.5 flex items-center justify-between text-xs">
-                      <span className="text-[#A1A1B5]">Initial Player State</span>
-                      <Badge tone="observed">Observed</Badge>
-                    </div>
-                    <pre className="overflow-x-auto rounded-lg border border-[#1E1E2D] bg-[#0B0B0F] p-3 font-mono text-[11px] text-[#D4D4E2]">
-                      {JSON.stringify(
-                        status.builtinScenario.initialState.authoritative,
-                        null,
-                        2,
-                      )}
-                    </pre>
+          {capturedResult && (
+            <Card className="border-[#10B981]/40 bg-[#10B981]/[0.06] p-5">
+              <div className="flex items-start gap-3">
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#10B981]" />
+                <div className="min-w-0 flex-1">
+                  <div className="text-sm font-semibold text-[#A7F3D0]">
+                    Custom Replay Capsule v1 Created &amp; Saved
                   </div>
-
-                  <div>
-                    <div className="mb-2 text-xs text-[#A1A1B5]">
-                      Ordered Events ({status.builtinScenario.events.length})
+                  <div className="mt-2 space-y-1 font-mono text-xs text-[#D4D4E2]">
+                    <div>ID: {capturedResult.capsule.capsule_id}</div>
+                    <div className="break-all">
+                      SHA-256: {capturedResult.capsule.integrity.manifest_hash}
                     </div>
-                    <div className="space-y-1.5">
-                      {status.builtinScenario.events.map((evt) => {
-                        const isBugEvt =
-                          injectDesyncBug &&
-                          evt.payload.duplicateDeliveryOnClientB === true;
-                        return (
-                          <div
-                            key={evt.event_id}
-                            className={`rounded-lg border px-3 py-2 font-mono text-[11px] ${
-                              isBugEvt
-                                ? "border-[#EF4444]/40 bg-[#EF4444]/10 text-[#FECACA]"
-                                : "border-[#1E1E2D] bg-[#0E0E15] text-[#C4C4D4]"
-                            }`}
-                          >
-                            <div className="flex items-center justify-between">
-                              <span>
-                                #{evt.sequence} {evt.event_id} · {evt.type}
-                              </span>
-                              {isBugEvt && (
-                                <Badge tone="error">dup on clientB</Badge>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })}
+                    <div>
+                      Outcome:{" "}
+                      {capturedResult.capsule.divergence_summary.has_divergence
+                        ? `First divergence at #${capturedResult.capsule.divergence_summary.first_divergent_sequence} (${capturedResult.capsule.divergence_summary.first_divergent_event_id})`
+                        : "Zero divergence"}
                     </div>
+                  </div>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <Link
+                      href={`/replay?capsule=${encodeURIComponent(capturedResult.capsule.capsule_id)}`}
+                    >
+                      <Button size="sm">Open in Replay Studio</Button>
+                    </Link>
+                    <Link
+                      href={`/verify?capsule=${encodeURIComponent(capturedResult.capsule.capsule_id)}`}
+                    >
+                      <Button size="sm" variant="secondary">
+                        Verify / Publish on X Layer
+                      </Button>
+                    </Link>
                   </div>
                 </div>
-              ) : (
-                <div className="mt-4 h-48 animate-pulse rounded-lg bg-[#161620]" />
-              )}
+              </div>
             </Card>
-          </div>
+          )}
         </div>
-      ) : (
-        /* Import Tab */
+      )}
+
+      {/* TAB 2: BUILT-IN DEMOS */}
+      {tab === "demos" && (
+        <div className="mt-6 space-y-5">
+          <Card className="p-5 space-y-4">
+            <h2 className="text-sm font-semibold text-[#F4F4F8]">
+              Quick-Run Built-In Reference Demos
+            </h2>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => setDemoDomain("game-state")}
+                className={`rounded-xl border p-4 text-left cursor-pointer ${
+                  demoDomain === "game-state"
+                    ? "border-[#8B5CF6] bg-[#8B5CF6]/12"
+                    : "border-[#232334] bg-[#0B0B0F]"
+                }`}
+              >
+                <div className="text-sm font-semibold text-[#F4F4F8]">
+                  Multiplayer Game Desync
+                </div>
+                <p className="mt-1 text-xs text-[#A1A1B5]">
+                  Two players + 2D coordinate arena. clientB applies a duplicate
+                  item event at step #4.
+                </p>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setDemoDomain("ledger-checkout")}
+                className={`rounded-xl border p-4 text-left cursor-pointer ${
+                  demoDomain === "ledger-checkout"
+                    ? "border-[#8B5CF6] bg-[#8B5CF6]/12"
+                    : "border-[#232334] bg-[#0B0B0F]"
+                }`}
+              >
+                <div className="text-sm font-semibold text-[#F4F4F8]">
+                  Checkout &amp; Ledger Double-Charge
+                </div>
+                <p className="mt-1 text-xs text-[#A1A1B5]">
+                  Two backend checkout nodes. nodeB double-charges a retried
+                  payment webhook at tx-3.
+                </p>
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="inline-flex items-center gap-2 text-xs text-[#D4D4E2] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={injectDesyncBug}
+                  onChange={(e) => setInjectDesyncBug(e.target.checked)}
+                  className="accent-[#8B5CF6]"
+                />
+                Include desync bug (uncheck for fixed regression run)
+              </label>
+            </div>
+
+            <Button onClick={() => void handleRunBuiltinDemo()} loading={running}>
+              <Play className="h-4 w-4" />
+              Capture Demo on X Layer
+            </Button>
+          </Card>
+
+          {captureError && (
+            <ErrorBanner title="Capture failed" message={captureError} />
+          )}
+
+          {capturedResult && (
+            <Card className="border-[#10B981]/40 bg-[#10B981]/[0.06] p-5">
+              <div className="flex items-center justify-between gap-3">
+                <div className="font-mono text-xs text-[#D4D4E2]">
+                  Saved {capturedResult.capsule.capsule_id} ·{" "}
+                  {truncateHex(capturedResult.capsule.integrity.manifest_hash, 12, 8)}
+                </div>
+                <Link
+                  href={`/replay?capsule=${encodeURIComponent(capturedResult.capsule.capsule_id)}`}
+                >
+                  <Button size="sm">Open in Replay Studio</Button>
+                </Link>
+              </div>
+            </Card>
+          )}
+        </div>
+      )}
+
+      {/* TAB 3: IMPORT CAPSULE JSON */}
+      {tab === "import" && (
         <div className="mt-6 space-y-5">
           <Card className="p-5">
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
@@ -470,11 +965,11 @@ function NewCapsuleWizardInner() {
                   Import Replay Capsule v1 JSON
                 </h2>
                 <p className="mt-0.5 text-xs text-[#8E8EA3]">
-                  Schema validation and canonical SHA-256 hash verification run
-                  before importing.
+                  Schema validation and canonical SHA-256 fingerprint checking
+                  run before importing.
                 </p>
               </div>
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#2A2A3E] bg-[#161620] px-3 py-2 text-xs font-medium text-[#E2E2EE] hover:border-[#3E3E5C]">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#2A2A3E] bg-transparent px-3 py-2 text-xs font-medium text-[#E2E2EE] hover:border-[#8B5CF6]">
                 <Upload className="h-3.5 w-3.5" />
                 Upload .capsule.json
                 <input
@@ -487,13 +982,13 @@ function NewCapsuleWizardInner() {
             </div>
 
             <textarea
-              rows={12}
+              rows={11}
               value={jsonInput}
               onChange={(e) => {
                 setJsonInput(e.target.value);
                 setImportReport(null);
               }}
-              placeholder='Paste Replay Capsule v1 JSON here (format: "dsrn.replay-capsule")...'
+              placeholder='Paste any Replay Capsule v1 JSON here (format: "dsrn.replay-capsule")...'
               className="mt-4 w-full rounded-lg border border-[#232334] bg-[#0B0B0F] p-3.5 font-mono text-xs text-[#E2E2EE] placeholder:text-[#5A5A70] focus:border-[#8B5CF6] focus:outline-none"
             />
 
@@ -504,16 +999,14 @@ function NewCapsuleWizardInner() {
                 disabled={!jsonInput.trim()}
               >
                 <FileJson className="h-4 w-4" />
-                Validate Schema & Hash
+                Validate Schema &amp; Fingerprint
               </Button>
               {capsules[0] && (
                 <Button
                   variant="secondary"
                   size="sm"
                   onClick={() =>
-                    setJsonInput(
-                      JSON.stringify(capsules[0]!.capsule, null, 2),
-                    )
+                    setJsonInput(JSON.stringify(capsules[0]!.capsule, null, 2))
                   }
                 >
                   Paste Latest Session Capsule
@@ -543,43 +1036,19 @@ function NewCapsuleWizardInner() {
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-semibold text-[#F4F4F8]">
                     {importReport.verification.valid
-                      ? "Schema & Canonical SHA-256 Manifest Hash Verified"
+                      ? "Schema & Canonical SHA-256 Fingerprint Verified"
                       : "Capsule Validation Failed"}
                   </div>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    <Badge
-                      tone={
-                        importReport.verification.schemaValid
-                          ? "success"
-                          : "error"
-                      }
-                    >
-                      Schema:{" "}
-                      {importReport.verification.schemaValid
-                        ? "Valid"
-                        : "Invalid"}
-                    </Badge>
-                    <Badge
-                      tone={
-                        importReport.verification.hashMatches
-                          ? "success"
-                          : "error"
-                      }
-                    >
-                      Hash:{" "}
-                      {importReport.verification.hashMatches
-                        ? "Matches"
-                        : "Mismatch"}
-                    </Badge>
-                  </div>
-
                   {importReport.verification.computedHash && (
-                    <div className="mt-3 font-mono text-xs text-[#C4C4D4]">
+                    <div className="mt-2 font-mono text-xs text-[#C4C4D4]">
                       Recomputed:{" "}
-                      {truncateHex(importReport.verification.computedHash, 18, 12)}
+                      {truncateHex(
+                        importReport.verification.computedHash,
+                        18,
+                        12,
+                      )}
                     </div>
                   )}
-
                   {importReport.verification.errors.length > 0 && (
                     <ul className="mt-3 list-disc space-y-1 pl-4 text-xs text-[#FECACA]">
                       {importReport.verification.errors.map((e, i) => (
@@ -587,7 +1056,6 @@ function NewCapsuleWizardInner() {
                       ))}
                     </ul>
                   )}
-
                   {importReport.verification.valid && (
                     <div className="mt-4">
                       <Button size="sm" onClick={handleSaveImported}>
@@ -609,8 +1077,8 @@ export default function NewCapsulePage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-5xl px-4 py-12 text-sm text-[#8E8EA3]">
-          Loading capture wizard...
+        <div className="mx-auto max-w-6xl px-4 py-12 text-sm text-[#8E8EA3]">
+          Loading scenario builder...
         </div>
       }
     >

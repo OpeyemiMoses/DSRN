@@ -3,7 +3,12 @@ import {
   buildCapsuleFromReplay,
   capsuleIdToBytes32,
 } from "@dsrn/capsule/index";
-import { runReplay } from "@dsrn/core/index";
+import {
+  GenericStateAdapter,
+  runReplay,
+  type GenericEventPayload,
+  type GenericRegisterState,
+} from "@dsrn/core/index";
 import type { NormalizedEvent } from "@dsrn/core/types";
 import {
   createBuiltinMultiplayerDesyncScenario,
@@ -22,21 +27,116 @@ export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
   try {
     const body = (await request.json().catch(() => ({}))) as {
-      domain?: "game-state" | "ledger-checkout";
+      domain?: "game-state" | "ledger-checkout" | "custom";
       injectDesyncBug?: boolean;
       mode?: "xlayer-live" | "local-tap02";
       capsuleId?: string;
       parentCapsuleId?: string | null;
       customEvents?: NormalizedEvent[];
+      // Universal custom scenario payload (when domain === "custom")
+      customScenario?: {
+        domain?: string;
+        name?: string;
+        description?: string;
+        initialValues: Record<string, number>;
+        events: NormalizedEvent<GenericEventPayload>[];
+      };
     };
+
+    const mode = body.mode === "local-tap02" ? "local-tap02" : "xlayer-live";
+    const xlayer = getXLayerAdapter();
+    const loadedAdder8 = await getCachedAdder8Circuit(xlayer);
+
+    if (body.domain === "custom") {
+      if (
+        !body.customScenario ||
+        !body.customScenario.initialValues ||
+        !Array.isArray(body.customScenario.events) ||
+        body.customScenario.events.length === 0
+      ) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error:
+              "Custom scenario requires initialValues (non-empty object) and at least one event.",
+          },
+          { status: 400 },
+        );
+      }
+
+      const cleanValues: Record<string, number> = {};
+      for (const [k, v] of Object.entries(body.customScenario.initialValues)) {
+        const key = k.trim();
+        if (!key) continue;
+        cleanValues[key] = Math.max(0, Math.min(255, Math.trunc(Number(v) || 0)));
+      }
+      if (Object.keys(cleanValues).length === 0) {
+        return NextResponse.json(
+          { ok: false, error: "Define at least one state register field." },
+          { status: 400 },
+        );
+      }
+
+      const initialState: GenericRegisterState = { values: cleanValues };
+      const normalizedEvents: NormalizedEvent<GenericEventPayload>[] =
+        body.customScenario.events.map((e, i) => ({
+          sequence: i + 1,
+          event_id: String(e.event_id?.trim() || `evt-${i + 1}`),
+          type: String(e.type?.trim() || "state.updated"),
+          payload: {
+            mutations: Array.isArray(e.payload?.mutations)
+              ? e.payload.mutations.map((m) => ({
+                  field: String(m.field),
+                  delta: Math.max(
+                    -255,
+                    Math.min(255, Math.trunc(Number(m.delta) || 0)),
+                  ),
+                }))
+              : [],
+            fault:
+              e.payload?.fault === "duplicate" || e.payload?.fault === "drop"
+                ? e.payload.fault
+                : "none",
+            ...(e.payload?.observed_values &&
+            Object.keys(e.payload.observed_values).length > 0
+              ? { observed_values: e.payload.observed_values }
+              : {}),
+          },
+          provenance: "observed",
+        }));
+
+      const adapter = new GenericStateAdapter({
+        domain: body.customScenario.domain || "custom",
+        name: body.customScenario.name || "Custom Application Scenario",
+        description: body.customScenario.description,
+      });
+
+      const replay = await runReplay(adapter, initialState, normalizedEvents, {
+        mode,
+        adapter: xlayer,
+        loadedAdder8,
+      });
+
+      const capsule = buildCapsuleFromReplay<
+        GenericRegisterState,
+        GenericEventPayload
+      >(replay, {
+        capsuleId: body.capsuleId?.trim() || undefined,
+        parentCapsuleId: body.parentCapsuleId?.trim() || null,
+      });
+
+      return NextResponse.json({
+        ok: true,
+        domain: "custom",
+        replay,
+        capsule,
+        capsuleIdBytes32: capsuleIdToBytes32(capsule.capsule_id),
+      });
+    }
 
     const domain =
       body.domain === "ledger-checkout" ? "ledger-checkout" : "game-state";
     const injectDesyncBug = body.injectDesyncBug !== false;
-    const mode = body.mode === "local-tap02" ? "local-tap02" : "xlayer-live";
-
-    const xlayer = getXLayerAdapter();
-    const loadedAdder8 = await getCachedAdder8Circuit(xlayer);
 
     if (domain === "ledger-checkout") {
       const { adapter, initialState, events } =

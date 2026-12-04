@@ -31,6 +31,7 @@ import {
 import { TapeOutMark, XLayerMark } from "@/components/PartnerLogos";
 import { MultiplayerArena } from "@/components/MultiplayerArena";
 import { LedgerVisualizer } from "@/components/LedgerVisualizer";
+import { GenericStateVisualizer } from "@/components/GenericStateVisualizer";
 import { TapeOutCircuitLab } from "@/components/TapeOutCircuitLab";
 import { useStudio } from "@/lib/store";
 import type { AnyReplayResult } from "@/lib/studioTypes";
@@ -42,6 +43,7 @@ import type {
 } from "@dsrn/core/types";
 import type { MultiplayerGameState } from "@dsrn/demos/multiplayerGame";
 import type { LedgerCheckoutState } from "@dsrn/demos/ledgerCheckout";
+import type { GenericRegisterState } from "@dsrn/core/genericAdapter";
 
 type ReplayTab = "trace" | "comparison" | "proofs" | "provenance";
 type DomainId = "game-state" | "ledger-checkout";
@@ -166,7 +168,9 @@ function ReplayStudioInner() {
       setDomain(capDomain);
       setCapsule(found.capsule);
       setCapsuleIdBytes32(found.capsuleIdBytes32);
-      setEditableEvents(structuredClone(found.capsule.events));
+      if (found.capsule.scenario.schema !== "dsrn.custom-state.v1") {
+        setEditableEvents(structuredClone(found.capsule.events));
+      }
       if (found.replay) {
         setReplay(found.replay);
         setSelectedSeq(
@@ -333,11 +337,14 @@ function ReplayStudioInner() {
     replay?.snapshots[0] ??
     null;
 
-  const isGame =
-    (replay?.scenario.schema ??
-      (domain === "game-state"
-        ? "dsrn.game-state.v1"
-        : "dsrn.ledger-checkout.v1")) === "dsrn.game-state.v1";
+  const activeSchema =
+    replay?.scenario.schema ??
+    capsule?.scenario.schema ??
+    (domain === "game-state"
+      ? "dsrn.game-state.v1"
+      : "dsrn.ledger-checkout.v1");
+  const isCustom = activeSchema === "dsrn.custom-state.v1";
+  const isGame = activeSchema === "dsrn.game-state.v1";
 
   const injectedBugCount = editableEvents.filter((e) =>
     Boolean(e.payload[dupKey]),
@@ -371,7 +378,7 @@ function ReplayStudioInner() {
           type="button"
           onClick={() => handleSwitchDomain("ledger-checkout")}
           className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
-            domain === "ledger-checkout"
+            domain === "ledger-checkout" && !isCustom
               ? "border-[#8B5CF6] bg-[#8B5CF6]/15 text-[#F4F4F8]"
               : "border-[#232334] bg-transparent text-[#A1A1B5] hover:border-[#34344D] hover:text-white"
           }`}
@@ -379,6 +386,17 @@ function ReplayStudioInner() {
           <Server className="h-3.5 w-3.5 text-[#A855F7]" />
           Demo 2: Checkout &amp; Ledger Double-Charge
         </button>
+
+        <Link
+          href="/capsules/new"
+          className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors ${
+            isCustom
+              ? "border-[#8B5CF6] bg-[#8B5CF6]/15 text-[#F4F4F8]"
+              : "border-dashed border-[#34344D] bg-transparent text-[#C4B5FD] hover:border-[#8B5CF6] hover:text-white"
+          }`}
+        >
+          + Build Your Own Scenario (Any App)
+        </Link>
       </div>
 
       {/* Top Action Header */}
@@ -802,8 +820,19 @@ function ReplayStudioInner() {
           {/* TAB 1: Visual Simulation + Interactive Event Scrubber + Side-by-Side State */}
           {tab === "trace" && activeSnapshot && (
             <div className="space-y-5">
-              {/* Interactive 2D Arena (Game) OR Live Ledger Bars (Checkout) */}
-              {isGame ? (
+              {/* Visual Simulation: 2D Arena (Game) | Ledger Bars (Checkout) | Dynamic Universal Registers (Any Custom App) */}
+              {isCustom ? (
+                <GenericStateVisualizer
+                  scenarioName={replay.scenario.name || "Custom Scenario"}
+                  domain={replay.scenario.domain}
+                  snapshots={
+                    replay.snapshots as ReplayStepSnapshot<GenericRegisterState>[]
+                  }
+                  selectedSeq={activeSnapshot.sequence}
+                  firstDivergentSeq={replay.divergence.firstDivergentSequence}
+                  onSelectSeq={setSelectedSeq}
+                />
+              ) : isGame ? (
                 <MultiplayerArena
                   initialState={replay.initialState as MultiplayerGameState}
                   snapshots={
@@ -904,6 +933,44 @@ function ReplayStudioInner() {
                 </div>
 
                 {(() => {
+                  if (isCustom) {
+                    const expVals = (activeSnapshot.expectedState as JsonObject)
+                      .values as Record<string, unknown>;
+                    const obsVals = (activeSnapshot.observedState as JsonObject)
+                      .values as Record<string, unknown>;
+                    return (
+                      <div className="mt-5 grid gap-4 lg:grid-cols-11 lg:items-center">
+                        <div className="lg:col-span-5">
+                          <GenericStateCard
+                            title="Expected State (X Layer TapeOut CPU[41] #6)"
+                            badge={
+                              <Badge tone="reconstructed">Reconstructed</Badge>
+                            }
+                            view={expVals}
+                          />
+                        </div>
+                        <div className="flex justify-center lg:col-span-1">
+                          <div
+                            className={`flex h-10 w-10 items-center justify-center rounded-full border font-mono text-lg font-bold ${
+                              activeSnapshot.diverged
+                                ? "border-[#EF4444]/50 bg-[#EF4444]/15 text-[#FCA5A5]"
+                                : "border-[#10B981]/50 bg-[#10B981]/15 text-[#6EE7B7]"
+                            }`}
+                          >
+                            {activeSnapshot.diverged ? "≠" : "="}
+                          </div>
+                        </div>
+                        <div className="lg:col-span-5">
+                          <GenericStateCard
+                            title="Observed State (Your Application)"
+                            badge={<Badge tone="observed">Observed</Badge>}
+                            view={obsVals}
+                            compareAgainst={expVals}
+                          />
+                        </div>
+                      </div>
+                    );
+                  }
                   const expAuth = (activeSnapshot.expectedState as JsonObject)
                     .authoritative as Record<string, unknown>;
                   const obsGroup = isGame

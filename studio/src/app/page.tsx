@@ -368,16 +368,24 @@ export default function LandingPage() {
           <Reveal delayMs={75}>
             <Card className="h-full p-5">
               <div className="flex items-center justify-between">
-                <GitCompare className="h-5 w-5 text-[#9A9AB0]" />
-                <Badge tone="neutral">Adapter Interface</Badge>
+                <GitCompare className="h-5 w-5 text-[#A855F7]" />
+                <Badge tone="violet">Custom Builder</Badge>
               </div>
               <h3 className="mt-4 text-sm font-semibold text-[#F4F4F8]">
-                State Machines & Workflows
+                API Rate Limiters &amp; IoT
               </h3>
-              <p className="mt-1.5 text-xs leading-5 text-[#8E8EA3]">
-                Plug in any step-by-step workflow or state machine to replay
-                exact inputs and immediately highlight unexpected outputs.
+              <p className="mt-1.5 text-xs leading-5 text-[#A1A1B5]">
+                Define your own quota, battery, or thermal fields, paste your
+                app&apos;s observed values, and catch dropped or wrong updates
+                live on X Layer.
               </p>
+              <Link
+                href="/capsules/new?preset=rate-limiter"
+                className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-[#C4B5FD] hover:text-white"
+              >
+                Open Custom Builder
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </Card>
           </Reveal>
 
@@ -412,15 +420,23 @@ export default function LandingPage() {
                   <TapeOutMark size={17} className="text-[#C4B5FD]" />
                   <XLayerMark size={14} className="text-[#E2E2EE]" />
                 </div>
-                <Badge tone="neutral">Adapter Interface</Badge>
+                <Badge tone="violet">Custom Builder</Badge>
               </div>
               <h3 className="mt-4 text-sm font-semibold text-[#F4F4F8]">
-                Protocol & Smart Systems
+                Protocol Vaults &amp; Any App
               </h3>
-              <p className="mt-1.5 text-xs leading-5 text-[#8E8EA3]">
-                Anchor verifiable capsule fingerprints on X Layer and check
-                critical logic against permanent TapeOut circuits.
+              <p className="mt-1.5 text-xs leading-5 text-[#A1A1B5]">
+                Model collateral, shares, fees, or any custom registers from
+                scratch—verify on TapeOut and publish immutable proofs to X
+                Layer.
               </p>
+              <Link
+                href="/capsules/new?preset=defi-vault"
+                className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-[#C4B5FD] hover:text-white"
+              >
+                Model a Vault or Custom App
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </Card>
           </Reveal>
         </div>

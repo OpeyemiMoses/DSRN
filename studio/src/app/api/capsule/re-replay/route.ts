@@ -5,6 +5,11 @@ import {
   type ReplayCapsuleV1,
 } from "@dsrn/capsule/index";
 import {
+  GenericStateAdapter,
+  type GenericEventPayload,
+  type GenericRegisterState,
+} from "@dsrn/core/genericAdapter";
+import {
   MultiplayerGameAdapter,
   type GameEventPayload,
   type MultiplayerGameState,
@@ -39,7 +44,8 @@ export async function POST(request: Request) {
     const mode = body.mode === "local-tap02" ? "local-tap02" : "xlayer-live";
     const xlayer = getXLayerAdapter();
     const loadedAdder8 = await getCachedAdder8Circuit(xlayer);
-    const schema = (body.capsule as ReplayCapsuleV1).scenario.schema;
+    const cap = body.capsule as ReplayCapsuleV1;
+    const schema = cap.scenario.schema;
 
     if (schema === "dsrn.game-state.v1") {
       const report = await verifyAndReplayCapsule(
@@ -62,10 +68,22 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: true, report });
     }
 
+    if (schema === "dsrn.custom-state.v1") {
+      const report = await verifyAndReplayCapsule(
+        body.capsule as ReplayCapsuleV1<
+          GenericRegisterState,
+          GenericEventPayload
+        >,
+        new GenericStateAdapter(cap.scenario),
+        { mode, adapter: xlayer, loadedAdder8 },
+      );
+      return NextResponse.json({ ok: true, report });
+    }
+
     return NextResponse.json(
       {
         ok: false,
-        error: `Unsupported scenario schema "${schema}" (supported: dsrn.game-state.v1, dsrn.ledger-checkout.v1)`,
+        error: `Unsupported scenario schema "${schema}" (supported: dsrn.custom-state.v1, dsrn.game-state.v1, dsrn.ledger-checkout.v1)`,
       },
       { status: 400 },
     );
