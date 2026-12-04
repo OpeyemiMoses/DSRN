@@ -35,6 +35,11 @@ import { MultiplayerArena } from "@/components/MultiplayerArena";
 import { LedgerVisualizer } from "@/components/LedgerVisualizer";
 import { GenericStateVisualizer } from "@/components/GenericStateVisualizer";
 import { TapeOutCircuitLab } from "@/components/TapeOutCircuitLab";
+import {
+  ForensicSummaryStrip,
+  TeamShareBar,
+} from "@/components/TeamShareBar";
+import { decodeCapsuleFromHash } from "@/lib/share";
 import { useStudio } from "@/lib/store";
 import type { AnyReplayResult } from "@/lib/studioTypes";
 import type { ReplayCapsuleV1 } from "@dsrn/capsule/schema";
@@ -179,6 +184,8 @@ function ReplayStudioInner() {
     null,
   );
   const [childSaved, setChildSaved] = useState(false);
+  const [sharedLinkBanner, setSharedLinkBanner] = useState<string | null>(null);
+  const [loadingSharedLink, setLoadingSharedLink] = useState(false);
 
   const handleRunCrossEnvCompare = async () => {
     if (!capsule) return;
@@ -241,6 +248,83 @@ function ReplayStudioInner() {
       setEditableEvents(structuredClone(srcEvents) as NormalizedEvent[]);
     }
   }, [status, domain]);
+
+  // Hydrate automatically if opened via a stateless Executable Replay Link (`/replay#capsule=...`)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (!window.location.hash.startsWith("#capsule=")) return;
+    let cancelled = false;
+    setLoadingSharedLink(true);
+    setRunError(null);
+    void (async () => {
+      try {
+        const rawJson = await decodeCapsuleFromHash(window.location.hash);
+        if (!rawJson || cancelled) return;
+
+        const verRes = await fetch("/api/capsule/verify", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ capsuleJson: rawJson }),
+        });
+        const verData = await verRes.json();
+        if (!verRes.ok || !verData.ok || !verData.verification?.valid || !verData.capsule) {
+          throw new Error(
+            verData.verification?.errors?.join("; ") ||
+              verData.error ||
+              "Shared capsule link failed SHA-256 integrity verification.",
+          );
+        }
+
+        const cap = verData.capsule as ReplayCapsuleV1;
+        const reRes = await fetch("/api/capsule/re-replay", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ capsule: cap, mode: "xlayer-live" }),
+        });
+        const reData = await reRes.json();
+        if (!reRes.ok || !reData.ok || !reData.report?.replayResult) {
+          throw new Error(reData.error || "Live X Layer replay of shared link failed");
+        }
+
+        if (cancelled) return;
+        const replayed = reData.report.replayResult as AnyReplayResult;
+        if (cap.scenario.schema === "dsrn.ledger-checkout.v1") {
+          setDomain("ledger-checkout");
+        } else if (cap.scenario.schema === "dsrn.game-state.v1") {
+          setDomain("game-state");
+        }
+        setCapsule(cap);
+        setCapsuleIdBytes32(verData.capsuleIdBytes32 ?? null);
+        setReplay(replayed);
+        setSelectedSeq(
+          replayed.divergence.firstDivergentSequence ??
+            replayed.snapshots[0]?.sequence ??
+            1,
+        );
+        if (verData.capsuleIdBytes32) {
+          saveCapsule({
+            capsule: cap,
+            capsuleIdBytes32: verData.capsuleIdBytes32,
+            replay: replayed,
+            source: "imported",
+            savedAt: new Date().toISOString(),
+          });
+        }
+        setSharedLinkBanner(
+          `Loaded executable bug report "${cap.capsule_id}" from shared link — SHA-256 verified and re-executed live on X Layer TapeOut.`,
+        );
+      } catch (err) {
+        if (!cancelled) {
+          setRunError(err instanceof Error ? err.message : String(err));
+        }
+      } finally {
+        if (!cancelled) setLoadingSharedLink(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [saveCapsule]);
 
   // Hydrate if opened with ?capsule=<id>
   useEffect(() => {
@@ -777,9 +861,39 @@ function ReplayStudioInner() {
         </div>
       )}
 
+      {loadingSharedLink && (
+        <div className="mt-6 rounded-xl border border-[#D4A359]/40 bg-[#D4A359]/[0.07] p-4 font-mono text-xs text-[#E6BA73]">
+          Decoding shared executable bug link, verifying SHA-256 integrity, and
+          re-executing live on X Layer TapeOut CPU[41] #6...
+        </div>
+      )}
+
+      {sharedLinkBanner && (
+        <div className="mt-6 flex items-center gap-2.5 rounded-xl border border-[#10D996]/40 bg-[#10D996]/[0.07] p-4 text-xs text-[#A7F3D0]">
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#10D996]" />
+          <span>{sharedLinkBanner}</span>
+        </div>
+      )}
+
       {/* Active Replay Results */}
       {replay && capsule && (
-        <div className="mt-6 space-y-6">
+        <div className="mt-6 space-y-5">
+          {/* Instant Forensic Summary Strip + Team Share Bar */}
+          <ForensicSummaryStrip capsule={capsule} />
+
+          <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#1E2832] bg-[#0D1217]/90 px-4 py-3 lg:flex-row lg:items-center">
+            <TeamShareBar capsule={capsule} />
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => void handleDeterministicReReplay()}
+              loading={reReplaying}
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              Verify Determinism (Re-Replay)
+            </Button>
+          </div>
+
           {/* First Divergence / Match Banner */}
           {replay.divergence.hasDivergence ? (
             <div className="rounded-xl border border-[#F43F5E]/45 bg-[#F43F5E]/[0.09] p-5">

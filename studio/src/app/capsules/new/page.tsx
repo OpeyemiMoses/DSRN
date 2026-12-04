@@ -22,6 +22,8 @@ import {
   truncateHex,
 } from "@/components/ui";
 import { TapeOutMark, XLayerMark } from "@/components/PartnerLogos";
+import { TeamShareBar } from "@/components/TeamShareBar";
+import { parseRawAppLogTrace } from "@/lib/logParser";
 import { useStudio } from "@/lib/store";
 import type { AnyReplayResult } from "@/lib/studioTypes";
 import type { ReplayCapsuleV1 } from "@dsrn/capsule/schema";
@@ -32,7 +34,7 @@ import {
 import type { NormalizedEvent } from "@dsrn/core/types";
 import type { AssertionOperator, StateAssertionRule } from "@dsrn/core/assertions";
 
-type WizardTab = "custom" | "demos" | "import";
+type WizardTab = "custom" | "trace" | "demos" | "import";
 
 interface AssertionDraft {
   field: string;
@@ -132,9 +134,11 @@ function NewCapsuleWizardInner() {
   const initialTab: WizardTab =
     tabParam === "import"
       ? "import"
-      : tabParam === "demos"
-        ? "demos"
-        : "custom";
+      : tabParam === "trace"
+        ? "trace"
+        : tabParam === "demos"
+          ? "demos"
+          : "custom";
 
   const { capsules, saveCapsule } = useStudio();
   const [tab, setTab] = useState<WizardTab>(initialTab);
@@ -172,6 +176,9 @@ function NewCapsuleWizardInner() {
 
   // Import state
   const [jsonInput, setJsonInput] = useState("");
+  const [rawLogInput, setRawLogInput] = useState("");
+  const [traceError, setTraceError] = useState<string | null>(null);
+  const [traceRunning, setTraceRunning] = useState(false);
   const [verifyingImport, setVerifyingImport] = useState(false);
   const [importReport, setImportReport] = useState<{
     verification: {
@@ -362,6 +369,51 @@ function NewCapsuleWizardInner() {
     setImportError(null);
   };
 
+  const handleRunRawTrace = async () => {
+    setTraceRunning(true);
+    setTraceError(null);
+    setCapturedResult(null);
+    try {
+      const parsed = parseRawAppLogTrace(rawLogInput);
+      const res = await fetch("/api/replay", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          domain: "custom",
+          mode,
+          capsuleId: customId.trim() || undefined,
+          parentCapsuleId: parentId.trim() || null,
+          customScenario: parsed,
+        }),
+      });
+      const data = (await res.json()) as {
+        ok: boolean;
+        error?: string;
+        replay?: AnyReplayResult;
+        capsule?: ReplayCapsuleV1;
+        capsuleIdBytes32?: `0x${string}`;
+      };
+      if (!res.ok || !data.ok || !data.capsule || !data.capsuleIdBytes32) {
+        throw new Error(data.error || "Failed to execute trace on X Layer");
+      }
+      saveCapsule({
+        capsule: data.capsule,
+        capsuleIdBytes32: data.capsuleIdBytes32,
+        replay: data.replay,
+        source: "captured",
+        savedAt: new Date().toISOString(),
+      });
+      setCapturedResult({
+        capsule: data.capsule,
+        capsuleIdBytes32: data.capsuleIdBytes32,
+      });
+    } catch (err) {
+      setTraceError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setTraceRunning(false);
+    }
+  };
+
   const handleValidateImport = async () => {
     setVerifyingImport(true);
     setImportError(null);
@@ -429,7 +481,8 @@ function NewCapsuleWizardInner() {
         value={tab}
         onChange={setTab}
         items={[
-          { id: "custom", label: "Custom Scenario Builder (Any App)" },
+          { id: "custom", label: "Custom Scenario Builder" },
+          { id: "trace", label: "Paste App Log / JSON Trace" },
           { id: "demos", label: "Built-In Demos" },
           { id: "import", label: "Import Capsule JSON" },
         ]}
@@ -1026,19 +1079,118 @@ function NewCapsuleWizardInner() {
                         : "Zero divergence"}
                     </div>
                   </div>
-                  <div className="mt-4 flex flex-wrap gap-2">
+                  <div className="mt-4 space-y-3">
+                    <div className="flex flex-wrap gap-2">
+                      <Link
+                        href={`/replay?capsule=${encodeURIComponent(capturedResult.capsule.capsule_id)}`}
+                      >
+                        <Button size="sm">Open in Replay Studio</Button>
+                      </Link>
+                    </div>
+                    <TeamShareBar capsule={capturedResult.capsule} />
+                  </div>
+                </div>
+              </div>
+            </Card>
+          )}
+        </div>
+      )}
+
+      {/* TAB 2: PASTE RAW APP LOG / JSON TRACE */}
+      {tab === "trace" && (
+        <div className="mt-6 space-y-5">
+          <Card className="p-5 space-y-4">
+            <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+              <div>
+                <h2 className="text-sm font-semibold text-[#EEF2F5]">
+                  Paste Structured App Logs or JSON Event Trace
+                </h2>
+                <p className="mt-0.5 text-xs text-[#8594A2]">
+                  Paste a JSON object (`initialState`, `events`, optional
+                  `assertions`), an array of log entries, or newline-delimited
+                  NDJSON straight from your app. DSRN parses it, runs every
+                  transition on X Layer TapeOut, and packages a shareable
+                  executable Replay Capsule.
+                </p>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                <select
+                  aria-label="Execution mode for pasted trace"
+                  value={mode}
+                  onChange={(e) =>
+                    setMode(e.target.value as "xlayer-live" | "local-tap02")
+                  }
+                  className="h-8 rounded-lg border border-[#1E2832] bg-[#070A0D] px-2.5 font-mono text-xs text-[#EEF2F5]"
+                >
+                  <option value="xlayer-live">Live X Layer (196)</option>
+                  <option value="local-tap02">Fast Local Check</option>
+                </select>
+              </div>
+            </div>
+
+            <textarea
+              rows={11}
+              value={rawLogInput}
+              onChange={(e) => setRawLogInput(e.target.value)}
+              placeholder={`{\n  "domain": "checkout-api",\n  "name": "Webhook double-debit incident",\n  "initialState": { "balance": 90 },\n  "events": [\n    { "id": "tx-1", "type": "order.debited", "field": "balance", "delta": -25, "observed": { "balance": 40 } }\n  ],\n  "assertions": [\n    { "id": "min-bal", "field": "balance", "op": "gte", "value": 50, "description": "Balance >= 50" }\n  ]\n}`}
+              className="w-full rounded-lg border border-[#1E2832] bg-[#070A0D] p-3.5 font-mono text-xs text-[#EEF2F5] placeholder:text-[#4F5E6D] focus:border-[#D4A359] focus:outline-none"
+            />
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Button
+                onClick={() => void handleRunRawTrace()}
+                loading={traceRunning}
+                disabled={!rawLogInput.trim()}
+              >
+                <Play className="h-4 w-4" />
+                Parse Trace &amp; Execute on X Layer
+              </Button>
+              {rawLogInput && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setRawLogInput("");
+                    setTraceError(null);
+                  }}
+                >
+                  Clear
+                </Button>
+              )}
+            </div>
+          </Card>
+
+          {traceError && (
+            <ErrorBanner title="Trace parse / replay error" message={traceError} />
+          )}
+
+          {capturedResult && (
+            <Card className="border-[#10D996]/40 bg-[#10D996]/[0.06] p-5">
+              <div className="flex items-start gap-3">
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#10D996]" />
+                <div className="min-w-0 flex-1">
+                  <div className="text-sm font-semibold text-[#A7F3D0]">
+                    Executable Replay Capsule Created From App Trace
+                  </div>
+                  <div className="mt-2 space-y-1 font-mono text-xs text-[#D4D4E2]">
+                    <div>ID: {capturedResult.capsule.capsule_id}</div>
+                    <div className="break-all">
+                      SHA-256: {capturedResult.capsule.integrity.manifest_hash}
+                    </div>
+                    <div>
+                      Outcome:{" "}
+                      {capturedResult.capsule.divergence_summary.has_divergence
+                        ? `First divergence at #${capturedResult.capsule.divergence_summary.first_divergent_sequence} (${capturedResult.capsule.divergence_summary.first_divergent_event_id})`
+                        : "Zero divergence"}
+                    </div>
+                  </div>
+                  <div className="mt-4 space-y-3">
                     <Link
                       href={`/replay?capsule=${encodeURIComponent(capturedResult.capsule.capsule_id)}`}
                     >
                       <Button size="sm">Open in Replay Studio</Button>
                     </Link>
-                    <Link
-                      href={`/verify?capsule=${encodeURIComponent(capturedResult.capsule.capsule_id)}`}
-                    >
-                      <Button size="sm" variant="secondary">
-                        Verify / Publish on X Layer
-                      </Button>
-                    </Link>
+                    <TeamShareBar capsule={capturedResult.capsule} />
                   </div>
                 </div>
               </div>

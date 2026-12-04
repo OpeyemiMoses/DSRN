@@ -6,6 +6,10 @@ import { useParams } from "next/navigation";
 import { Box, Download, Play, ShieldCheck } from "lucide-react";
 import { TapeOutMark, XLayerMark } from "@/components/PartnerLogos";
 import {
+  ForensicSummaryStrip,
+  TeamShareBar,
+} from "@/components/TeamShareBar";
+import {
   Badge,
   Breadcrumbs,
   Button,
@@ -120,6 +124,17 @@ export default function CapsuleDetailPage() {
             Export JSON
           </Button>
         </div>
+      </div>
+
+      {/* Instant Forensic Incident Summary + One-Click Team Sharing */}
+      <ForensicSummaryStrip capsule={c} className="mt-6" />
+
+      <div className="mt-4 rounded-xl border border-[#1E2832] bg-[#0D1217]/90 px-4 py-3">
+        <TeamShareBar
+          capsule={c}
+          publishedTxHash={entry.publishedTxHash}
+          publishedRegistry={entry.publishedRegistry}
+        />
       </div>
 
       {/* Commitment & Reference Model Grid */}
