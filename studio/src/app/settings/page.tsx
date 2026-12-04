@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Check, RefreshCw, Trash2, Wallet } from "lucide-react";
+import { Check, LogOut, RefreshCw, Trash2, Wallet } from "lucide-react";
 import { TapeOutMark, XLayerMark } from "@/components/PartnerLogos";
 import {
   Badge,
@@ -26,6 +26,7 @@ export default function SettingsPage() {
     walletError,
     walletAvailable,
     connectWallet,
+    disconnectWallet,
     switchToXLayer,
     capsules,
     clearCapsules,
@@ -202,6 +203,14 @@ export default function SettingsPage() {
                     Switch to X Layer (196)
                   </Button>
                 )}
+                <Button
+                  size="sm"
+                  variant="danger"
+                  onClick={disconnectWallet}
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  Disconnect Wallet
+                </Button>
               </>
             ) : (
               <>

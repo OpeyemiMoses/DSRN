@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import {
   CheckCircle2,
   ExternalLink,
+  LogOut,
   RefreshCw,
   Send,
   ShieldAlert,
@@ -77,6 +78,7 @@ function VerifyPageInner() {
     walletChainId,
     walletError,
     connectWallet,
+    disconnectWallet,
     switchToXLayer,
   } = useStudio();
 
@@ -621,7 +623,17 @@ function VerifyPageInner() {
                           </span>{" "}
                           on X Layer Mainnet (196)
                         </span>
-                        <Badge tone="success">Wallet Ready</Badge>
+                        <div className="flex items-center gap-2">
+                          <Badge tone="success">Wallet Ready</Badge>
+                          <button
+                            type="button"
+                            onClick={disconnectWallet}
+                            className="inline-flex items-center gap-1 rounded border border-[#302D25] px-2 py-0.5 font-mono text-[11px] text-[#A5A195] transition-colors hover:border-[#E65B48]/70 hover:text-[#E65B48] cursor-pointer"
+                          >
+                            <LogOut className="h-3 w-3" />
+                            Disconnect
+                          </button>
+                        </div>
                       </div>
                     )}
                   </div>

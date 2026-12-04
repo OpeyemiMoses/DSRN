@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, Settings, Wallet, X } from "lucide-react";
+import { LogOut, Menu, Settings, Wallet, X } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { XLayerMark } from "@/components/PartnerLogos";
 import { Button, truncateHex } from "@/components/ui";
@@ -35,6 +35,7 @@ export function TopNav() {
     walletAddress,
     walletChainId,
     connectWallet,
+    disconnectWallet,
     switchToXLayer,
   } = useStudio();
 
@@ -134,20 +135,31 @@ export function TopNav() {
           ) : (
             <div className="flex shrink-0 items-center gap-2">
               {walletAddress ? (
-                walletChainId !== 196 ? (
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => void switchToXLayer()}
+                <div className="flex shrink-0 items-center gap-1.5">
+                  {walletChainId !== 196 ? (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => void switchToXLayer()}
+                    >
+                      Switch to 196
+                    </Button>
+                  ) : (
+                    <div className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#302D25] bg-[#1B1A16]/80 px-2.5 py-1 font-mono text-xs text-[#FFBD45]">
+                      <Wallet className="h-3.5 w-3.5 shrink-0 text-[#F2A900]" />
+                      {truncateHex(walletAddress, 6, 4)}
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={disconnectWallet}
+                    title="Disconnect wallet"
+                    aria-label="Disconnect wallet"
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#302D25] text-[#A5A195] transition-colors hover:border-[#E65B48]/70 hover:text-[#E65B48] cursor-pointer"
                   >
-                    Switch to 196
-                  </Button>
-                ) : (
-                  <div className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap font-mono text-xs text-[#FFBD45]">
-                    <Wallet className="h-3.5 w-3.5 shrink-0 text-[#F2A900]" />
-                    {truncateHex(walletAddress, 6, 4)}
-                  </div>
-                )
+                    <LogOut className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               ) : (
                 <Button
                   size="sm"
@@ -243,9 +255,22 @@ export function TopNav() {
                 <Button className="w-full">Launch Studio</Button>
               </Link>
             ) : walletAddress ? (
-              <div className="font-mono text-xs text-[#FFBD45]">
-                Connected: {truncateHex(walletAddress, 10, 6)} (Chain{" "}
-                {walletChainId ?? "?"})
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-xs text-[#FFBD45]">
+                  {truncateHex(walletAddress, 8, 6)} (Chain{" "}
+                  {walletChainId ?? "?"})
+                </span>
+                <Button
+                  size="sm"
+                  variant="danger"
+                  onClick={() => {
+                    disconnectWallet();
+                    setMobileOpen(false);
+                  }}
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  Disconnect
+                </Button>
               </div>
             ) : (
               <Button

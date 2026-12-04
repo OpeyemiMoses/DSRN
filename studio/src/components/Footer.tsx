@@ -1,11 +1,21 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { TapeOutMark, XLayerMark } from "@/components/PartnerLogos";
 import { Button } from "@/components/ui";
 
 export function Footer() {
+  const pathname = usePathname();
+
+  // Keep workspace & studio pages focused without the marketing footer
+  if (pathname !== "/") {
+    return null;
+  }
+
   return (
     <footer className="mt-24 border-t border-[#302D25] bg-[#080807]">
       <div className="mx-auto max-w-7xl px-4 pb-8 pt-16 sm:px-6 lg:px-8">

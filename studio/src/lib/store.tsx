@@ -48,6 +48,7 @@ interface StudioContextValue {
   walletError: string | null;
   walletAvailable: boolean;
   connectWallet: () => Promise<void>;
+  disconnectWallet: () => void;
   switchToXLayer: () => Promise<void>;
 }
 
@@ -105,9 +106,10 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     if (!available || !window.ethereum) return;
     const eth = window.ethereum;
 
-    // Silently restore an already-connected wallet without prompting
+    // Silently restore an already-connected wallet unless user explicitly disconnected
     void (async () => {
       try {
+        if (sessionStorage.getItem("dsrn.wallet.disconnected") === "1") return;
         const accounts = (await eth.request({
           method: "eth_accounts",
         })) as string[];
@@ -217,6 +219,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
   const connectWallet = useCallback(async () => {
     setWalletError(null);
     try {
+      sessionStorage.removeItem("dsrn.wallet.disconnected");
       const res = await connectBrowserWallet();
       setWalletAddress(res.address);
       setWalletChainId(res.chainId);
@@ -232,6 +235,17 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       }
     } catch (err) {
       setWalletError(err instanceof Error ? err.message : String(err));
+    }
+  }, []);
+
+  const disconnectWallet = useCallback(() => {
+    setWalletAddress(null);
+    setWalletChainId(null);
+    setWalletError(null);
+    try {
+      sessionStorage.setItem("dsrn.wallet.disconnected", "1");
+    } catch {
+      // ignore
     }
   }, []);
 
@@ -274,6 +288,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       walletError,
       walletAvailable,
       connectWallet,
+      disconnectWallet,
       switchToXLayer,
     }),
     [
@@ -295,6 +310,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       walletError,
       walletAvailable,
       connectWallet,
+      disconnectWallet,
       switchToXLayer,
     ],
   );

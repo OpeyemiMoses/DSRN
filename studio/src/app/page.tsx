@@ -7,6 +7,7 @@ import { DsrnMascot, type MascotMood } from "@/components/DsrnMascot";
 import { Interactive3DCircuit } from "@/components/Interactive3DCircuit";
 import { LayeredCapsuleExplorer } from "@/components/LayeredCapsuleExplorer";
 import { LiveOscilloscopeWorkbench } from "@/components/LiveOscilloscopeWorkbench";
+import { StickyPipelineSection } from "@/components/StickyPipelineSection";
 import {
   LineRevealQuote,
   Reveal,
@@ -15,39 +16,6 @@ import {
 import { TapeOutMark, XLayerMark } from "@/components/PartnerLogos";
 import { Button, CopyButton, truncateHex } from "@/components/ui";
 import { useStudio } from "@/lib/store";
-
-const PIPELINE_NODES = [
-  {
-    step: "01",
-    name: "Capture",
-    detail: "Record starting state, ordered events, and explicit assertions",
-  },
-  {
-    step: "02",
-    name: "Package",
-    detail: "Seal into canonical SHA-256 Replay Capsule v1 JSON",
-  },
-  {
-    step: "03",
-    name: "Replay",
-    detail: "Re-run every transition on live TapeOut circuits",
-  },
-  {
-    step: "04",
-    name: "Compare",
-    detail: "Pinpoint the first divergent event and failing invariants",
-  },
-  {
-    step: "05",
-    name: "Verify",
-    detail: "Anchor compact commitments & lineage on X Layer",
-  },
-  {
-    step: "06",
-    name: "Reuse",
-    detail: "Share executable links and run CI regression checks",
-  },
-] as const;
 
 const INTEGRATIONS = [
   { name: "Universal Capture SDK (TypeScript / Node)", domain: "Any stateful JS/TS app", status: "Available" },
@@ -104,59 +72,53 @@ export default function LandingPage() {
           className="pointer-events-none absolute inset-x-0 top-0 h-[540px] bg-[radial-gradient(ellipse_75%_55%_at_50%_0%,rgba(242,169,0,0.11),rgba(184,117,0,0.03)_50%,transparent_80%)]"
         />
 
-        <div className="relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-12 sm:px-6 md:pt-18 lg:px-8">
-          {/* Monumental Single-Line Typewriter + Interactive Chip Mascot */}
-          <div className="flex flex-col items-center text-center">
-            <TypewriterHeadline className="text-[clamp(1.65rem,4.55vw,4.25rem)] font-bold leading-[1.06] tracking-[-0.03em] text-[#FFFFFF]" />
+        <div className="relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-12 sm:px-6 md:pt-16 lg:px-8">
+          {/* Precisely Left-Aligned Hero Composition + Mascot Companion */}
+          <div className="grid items-center gap-10 lg:grid-cols-12">
+            <div className="space-y-6 lg:col-span-9">
+              <TypewriterHeadline className="text-[clamp(1.75rem,4.6vw,4.25rem)] font-bold leading-[1.05] tracking-[-0.03em] text-[#FFFFFF]" />
 
-            <div className="mt-7 grid w-full max-w-4xl items-center gap-6 md:grid-cols-12 md:text-left">
-              <div className="space-y-5 md:col-span-8">
-                <p className="text-lg font-medium leading-7 text-[#F5F1E8] sm:text-xl">
-                  Capture complex application-state scenarios as portable Replay
-                  Capsules. Replay them, compare behavior, identify divergence,
-                  and reuse the evidence.
-                </p>
+              <p className="max-w-2xl text-base leading-7 text-[#D4CFC4] sm:text-lg">
+                Capture complex application-state scenarios as portable Replay
+                Capsules. Replay them, compare behavior, identify divergence,
+                and reuse the evidence.
+              </p>
 
-                <LineRevealQuote>
-                  A bug report should be something you can execute, not merely
-                  something you can read.
-                </LineRevealQuote>
+              <LineRevealQuote className="max-w-xl">
+                A bug report should be something you can execute, not merely
+                something you can read.
+              </LineRevealQuote>
 
-                <div className="flex flex-wrap items-center justify-center gap-3 pt-1 md:justify-start">
-                  <Link
-                    href="/studio"
-                    onMouseEnter={() => setHeroMood("happy")}
-                    onMouseLeave={() => setHeroMood("idle")}
-                  >
-                    <Button size="lg">
-                      Open Studio
-                      <ArrowRight className="h-4 w-4" />
-                    </Button>
-                  </Link>
-                  <a
-                    href="#interactive-circuit"
-                    onMouseEnter={() => setHeroMood("curious")}
-                    onMouseLeave={() => setHeroMood("idle")}
-                  >
-                    <Button size="lg" variant="secondary">
-                      Explore how it works
-                    </Button>
-                  </a>
-                </div>
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <Link
+                  href="/studio"
+                  onMouseEnter={() => setHeroMood("happy")}
+                  onMouseLeave={() => setHeroMood("idle")}
+                >
+                  <Button size="lg">
+                    Open Studio
+                    <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </Link>
+                <a
+                  href="#interactive-circuit"
+                  onMouseEnter={() => setHeroMood("curious")}
+                  onMouseLeave={() => setHeroMood("idle")}
+                >
+                  <Button size="lg" variant="secondary">
+                    Explore how it works
+                  </Button>
+                </a>
               </div>
+            </div>
 
-              {/* The DSRN Chip Mascot carrying its miniature desktop PC */}
-              <div
-                className="flex flex-col items-center justify-center md:col-span-4"
-                onMouseEnter={() => setHeroMood("discovering")}
-                onMouseLeave={() => setHeroMood("idle")}
-              >
-                <DsrnMascot
-                  mood={heroMood}
-                  size={172}
-                  caption="Hover or explore below"
-                />
-              </div>
+            {/* The DSRN Chip Mascot carrying its miniature desktop PC */}
+            <div
+              className="flex items-center justify-center lg:col-span-3 lg:justify-end"
+              onMouseEnter={() => setHeroMood("discovering")}
+              onMouseLeave={() => setHeroMood("idle")}
+            >
+              <DsrnMascot mood={heroMood} size={184} />
             </div>
           </div>
 
@@ -275,62 +237,10 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 4. HOW IT WORKS — 6-Stage Connected Golden-Orange Bus */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-        <Reveal>
-          <div className="max-w-2xl">
-            <h2 className="text-2xl font-semibold tracking-[-0.025em] text-[#FFFFFF] sm:text-3xl">
-              Six connected stages from incident to regression guard
-            </h2>
-            <p className="mt-2.5 text-[15px] leading-7 text-[#A5A195]">
-              One domain-independent workflow for billing engines, API gateways,
-              IoT controllers, distributed ledgers, and games.
-            </p>
-          </div>
-        </Reveal>
+      {/* 4. HOW IT WORKS — Scroll-Pinned 6-Stage Sequential Reveal */}
+      <StickyPipelineSection />
 
-        <div className="relative mt-12">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute left-0 right-0 top-[11px] hidden h-[2px] overflow-hidden bg-[#26231C] lg:block"
-          >
-            <div className="h-full w-full bg-gradient-to-r from-[#B87500]/40 via-[#F2A900]/80 to-[#25B47A]/65" />
-            <div className="dsrn-copper-bus-pulse absolute inset-y-0 left-0 w-44 bg-gradient-to-r from-transparent via-[#FFBD45] to-[#25B47A]" />
-          </div>
-
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-6 lg:gap-5">
-            {PIPELINE_NODES.map((node, idx) => (
-              <Reveal key={node.step} delayMs={idx * 65}>
-                <div className="relative">
-                  <div className="flex items-center gap-3">
-                    <span
-                      className="dsrn-via-beat relative z-10 flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#F2A900] bg-[#0A0A09]"
-                      style={{ animationDelay: `${idx * 0.55}s` }}
-                    >
-                      <span
-                        className={`h-2 w-2 rounded-full ${
-                          idx >= 4 ? "bg-[#25B47A]" : "bg-[#FFBD45]"
-                        }`}
-                      />
-                    </span>
-                    <span className="font-mono text-xs text-[#787366]">
-                      {node.step}
-                    </span>
-                  </div>
-                  <h3 className="mt-4 text-base font-semibold text-[#FFFFFF]">
-                    {node.name}
-                  </h3>
-                  <p className="mt-1.5 text-sm leading-6 text-[#A5A195]">
-                    {node.detail}
-                  </p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 5. 3D INTERACTIVE CIRCUIT PLAYGROUND (TapeOut CPU[41] #6 on X Layer) */}
+      {/* 5. 3D INTERACTIVE CIRCUIT BENCH (TapeOut CPU[41] #6 on X Layer) */}
       <section
         id="interactive-circuit"
         className="border-y border-[#302D25]/80 bg-[#0D0D0B]"
@@ -339,13 +249,12 @@ export default function LandingPage() {
           <Reveal>
             <div className="mb-8 max-w-3xl">
               <h2 className="text-2xl font-semibold tracking-[-0.025em] text-[#FFFFFF] sm:text-3xl">
-                Play with the live 3D TapeOut circuit
+                Inspect deterministic execution at the gate level
               </h2>
               <p className="mt-2.5 text-[15px] leading-7 text-[#A5A195]">
-                Flip 8-bit DIP switches, explode the 3D PCB planes, inject a
-                runtime bug, watch ripple-carry logic propagate through all 72
-                NAND gates, and verify your exact bit vector live against X
-                Layer mainnet.
+                Toggle 8-bit state registers, inspect the three-layer TapeOut
+                CPU[41] #6 silicon stack, inject a runtime fault, and verify
+                bit-for-bit parity against X Layer mainnet.
               </p>
             </div>
           </Reveal>

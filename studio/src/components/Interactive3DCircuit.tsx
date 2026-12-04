@@ -165,7 +165,7 @@ export function Interactive3DCircuit() {
           </span>
           <span className="hidden text-[#464135] sm:inline">|</span>
           <span className="font-mono text-xs text-[#A5A195]">
-            Flip switches, explode layers, inject a fault, verify live on X Layer
+            Interactive 8-bit register &amp; 72-NAND ripple-carry bench
           </span>
         </div>
 
