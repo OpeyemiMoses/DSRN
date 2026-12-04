@@ -9,6 +9,7 @@ import {
   Search,
   ShieldCheck,
 } from "lucide-react";
+import { XLayerMark } from "@/components/PartnerLogos";
 import {
   Badge,
   Breadcrumbs,
@@ -103,11 +104,15 @@ export default function RegistryExplorerPage() {
 
       <div className="flex flex-col justify-between gap-4 border-b border-[#1E1E2D] pb-6 lg:flex-row lg:items-end">
         <div>
-          <div className="flex items-center gap-2">
-            <Badge tone="violet">Chain ID 196</Badge>
-            <Badge tone={deployed ? "success" : "warning"}>
+          <div className="flex items-center gap-3 font-mono text-xs">
+            <span className="inline-flex items-center gap-1.5 text-[#E8E8F2]">
+              <XLayerMark size={13} className="text-[#F4F4F8]" />
+              X Layer Mainnet (196)
+            </span>
+            <span className="text-[#44445C]">·</span>
+            <span className={deployed ? "text-[#10B981]" : "text-[#F59E0B]"}>
               {deployed ? "Contract Live" : "Awaiting Mainnet Deploy"}
-            </Badge>
+            </span>
           </div>
           <h1 className="mt-2 text-2xl font-bold text-[#F4F4F8] sm:text-3xl">
             X Layer Capsule Registry

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Settings, Wallet, X } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
+import { XLayerMark } from "@/components/PartnerLogos";
 import { Button, truncateHex } from "@/components/ui";
 import { useStudio } from "@/lib/store";
 
@@ -32,12 +33,12 @@ export function TopNav() {
   const isLanding = pathname === "/";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#1E1E2D] bg-[#0B0B0F]/92 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-[#1D1D2B] bg-[#0B0B0F]/88 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-7">
           <Link
             href="/"
-            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6] rounded-md"
+            className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6]"
           >
             <BrandLogo size="sm" />
           </Link>
@@ -54,10 +55,10 @@ export function TopNav() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                  className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
                     active
-                      ? "bg-[#1A1A28] text-[#F4F4F8]"
-                      : "text-[#A1A1B5] hover:bg-[#14141F] hover:text-[#F4F4F8]"
+                      ? "text-[#F4F4F8] bg-[#171724]"
+                      : "text-[#9A9AB0] hover:text-[#F4F4F8]"
                   }`}
                 >
                   {item.label}
@@ -67,31 +68,38 @@ export function TopNav() {
           </nav>
         </div>
 
-        <div className="hidden items-center gap-2.5 lg:flex">
-          <div className="inline-flex items-center gap-2 rounded-lg border border-[#232334] bg-[#111118] px-3 py-1.5 font-mono text-xs text-[#C4C4D4]">
-            <span
-              className={`h-2 w-2 rounded-full ${
+        <div className="hidden items-center gap-4 lg:flex">
+          {/* Clean, borderless X Layer live chain + block indicator with X Layer logo */}
+          <div className="inline-flex items-center gap-2 font-mono text-xs text-[#D4D4E2]">
+            <XLayerMark
+              size={14}
+              className={
                 status
-                  ? "bg-[#10B981]"
+                  ? "text-[#F4F4F8]"
                   : statusLoading
-                    ? "bg-[#F59E0B]"
-                    : "bg-[#EF4444]"
-              }`}
+                    ? "text-[#F59E0B]"
+                    : "text-[#EF4444]"
+              }
             />
-            <span>X Layer 196</span>
+            <span className="font-medium text-[#E8E8F2]">X Layer 196</span>
             {status?.network.blockNumber && (
-              <span className="text-[#6F6F85]">
-                #{status.network.blockNumber}
-              </span>
+              <>
+                <span className="text-[#44445C]">/</span>
+                <span className="text-[#10B981]">
+                  #{status.network.blockNumber}
+                </span>
+              </>
             )}
           </div>
+
+          <span className="h-4 w-px bg-[#232334]" aria-hidden="true" />
 
           {isLanding ? (
             <Link href="/studio">
               <Button size="sm">Launch Studio</Button>
             </Link>
           ) : (
-            <>
+            <div className="flex items-center gap-2">
               {walletAddress ? (
                 walletChainId !== 196 ? (
                   <Button
@@ -102,8 +110,8 @@ export function TopNav() {
                     Switch to X Layer
                   </Button>
                 ) : (
-                  <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#8B5CF6]/40 bg-[#8B5CF6]/12 px-3 py-1.5 font-mono text-xs text-[#DDD6FE]">
-                    <Wallet className="h-3.5 w-3.5" />
+                  <div className="inline-flex items-center gap-1.5 font-mono text-xs text-[#DDD6FE]">
+                    <Wallet className="h-3.5 w-3.5 text-[#A855F7]" />
                     {truncateHex(walletAddress, 6, 4)}
                   </div>
                 )
@@ -121,15 +129,15 @@ export function TopNav() {
               <Link
                 href="/settings"
                 aria-label="Settings"
-                className={`flex h-8 w-8 items-center justify-center rounded-lg border transition-colors ${
+                className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${
                   pathname === "/settings"
-                    ? "border-[#8B5CF6]/50 bg-[#1A1A28] text-white"
-                    : "border-[#232334] bg-[#111118] text-[#A1A1B5] hover:border-[#34344D] hover:text-white"
+                    ? "bg-[#1A1A28] text-white"
+                    : "text-[#9A9AB0] hover:bg-[#151520] hover:text-white"
                 }`}
               >
                 <Settings className="h-4 w-4" />
               </Link>
-            </>
+            </div>
           )}
         </div>
 
@@ -150,17 +158,13 @@ export function TopNav() {
 
       {mobileOpen && (
         <div className="border-t border-[#1E1E2D] bg-[#0E0E15] px-4 py-4 lg:hidden">
-          <div className="mb-3 flex items-center justify-between rounded-lg border border-[#232334] bg-[#111118] px-3 py-2 font-mono text-xs text-[#C4C4D4]">
+          <div className="mb-3 flex items-center justify-between border-b border-[#1D1D2B] pb-3 font-mono text-xs text-[#D4D4E2]">
             <span className="inline-flex items-center gap-2">
-              <span
-                className={`h-2 w-2 rounded-full ${
-                  status ? "bg-[#10B981]" : "bg-[#F59E0B]"
-                }`}
-              />
-              X Layer Mainnet (196)
+              <XLayerMark size={14} className="text-[#F4F4F8]" />
+              X Layer 196
             </span>
             {status?.network.blockNumber && (
-              <span className="text-[#8E8EA3]">
+              <span className="text-[#10B981]">
                 #{status.network.blockNumber}
               </span>
             )}

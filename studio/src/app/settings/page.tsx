@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Check, RefreshCw, Trash2, Wallet } from "lucide-react";
+import { TapeOutMark, XLayerMark } from "@/components/PartnerLogos";
 import {
   Badge,
   Breadcrumbs,
@@ -68,7 +69,9 @@ export default function SettingsPage() {
         {/* X Layer & TapeOut Live Config */}
         <Card className="p-5">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-[#F4F4F8]">
+            <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[#F4F4F8]">
+              <XLayerMark size={14} className="text-[#F4F4F8]" />
+              <TapeOutMark size={15} className="text-[#C4B5FD]" />
               X Layer Mainnet & TapeOut Contracts (Read-Only)
             </h2>
             <Button
@@ -126,7 +129,8 @@ export default function SettingsPage() {
 
         {/* Custom Registry Address Override */}
         <Card className="p-5">
-          <h2 className="text-sm font-semibold text-[#F4F4F8]">
+          <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[#F4F4F8]">
+            <XLayerMark size={14} className="text-[#F4F4F8]" />
             X Layer DsrnRegistry Contract Address
           </h2>
           <p className="mt-1 text-xs text-[#8E8EA3]">

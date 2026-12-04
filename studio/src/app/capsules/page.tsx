@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { Box, Download, Plus, Search, Trash2 } from "lucide-react";
+import { TapeOutMark } from "@/components/PartnerLogos";
 import {
   Badge,
   Breadcrumbs,
@@ -182,8 +183,9 @@ export default function CapsulesListPage() {
                         <span>
                           manifest: {truncateHex(c.integrity.manifest_hash, 12, 8)}
                         </span>
-                        <span>
-                          circuit: CPU[41] #{c.reference_model.circuit_id}
+                        <span className="inline-flex items-center gap-1">
+                          <TapeOutMark size={12} className="text-[#C4B5FD]" />
+                          CPU[41] #{c.reference_model.circuit_id}
                         </span>
                       </div>
                     </div>

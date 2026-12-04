@@ -6,13 +6,13 @@ import { useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
   CheckCircle2,
-  Cpu,
   Download,
   Play,
   RefreshCw,
   ShieldCheck,
   XCircle,
 } from "lucide-react";
+import { TapeOutMark, XLayerMark } from "@/components/PartnerLogos";
 import {
   Badge,
   Breadcrumbs,
@@ -247,9 +247,18 @@ function ReplayStudioInner() {
       {/* Top Action Header */}
       <div className="flex flex-col justify-between gap-4 border-b border-[#1E1E2D] pb-6 lg:flex-row lg:items-end">
         <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge tone="violet">dsrn.game-state.v1</Badge>
-            <Badge tone="neutral">X Layer CPU[41] #6 · 72 NAND</Badge>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-xs text-[#A1A1B5]">
+            <span className="text-[#C4B5FD]">dsrn.game-state.v1</span>
+            <span className="text-[#44445C]">·</span>
+            <span className="inline-flex items-center gap-1.5 text-[#E8E8F2]">
+              <TapeOutMark size={14} className="text-[#C4B5FD]" />
+              CPU[41] #6 (72 NAND)
+            </span>
+            <span className="text-[#44445C]">·</span>
+            <span className="inline-flex items-center gap-1.5 text-[#E8E8F2]">
+              <XLayerMark size={12} className="text-[#F4F4F8]" />
+              X Layer 196
+            </span>
             {capsule && (
               <Badge tone="reconstructed">
                 {capsule.reproducibility.level}
@@ -496,15 +505,15 @@ function ReplayStudioInner() {
             </Card>
           )}
 
-          {/* Capsule Commitment Strip */}
-          <div className="grid gap-3 rounded-xl border border-[#232334] bg-[#111118] p-4 text-xs sm:grid-cols-2 lg:grid-cols-4">
-            <div>
+          {/* Capsule Commitment Strip — clean divider layout */}
+          <div className="grid divide-y divide-[#1E1E2D] border-y border-[#1E1E2D] py-4 text-xs sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+            <div className="py-2 lg:py-0 lg:pr-4">
               <div className="text-[11px] text-[#6F6F85]">Capsule ID</div>
               <div className="mt-1 flex items-center gap-1.5 font-mono text-[#F4F4F8]">
                 <span className="truncate">{capsule.capsule_id}</span>
               </div>
             </div>
-            <div>
+            <div className="py-2 lg:px-4 lg:py-0">
               <div className="text-[11px] text-[#6F6F85]">
                 Manifest SHA-256
               </div>
@@ -513,18 +522,20 @@ function ReplayStudioInner() {
                 <CopyButton value={capsule.integrity.manifest_hash} label="" />
               </div>
             </div>
-            <div>
-              <div className="text-[11px] text-[#6F6F85]">
-                TapeOut Circuit & Pinned Block
+            <div className="py-2 lg:px-4 lg:py-0">
+              <div className="flex items-center gap-1.5 text-[11px] text-[#6F6F85]">
+                <TapeOutMark size={12} className="text-[#C4B5FD]" />
+                <span>TapeOut Circuit & Pinned Block</span>
               </div>
               <div className="mt-1 font-mono text-[#E2E2EE]">
                 CPU[41] #{replay.referenceModel.circuit_id} @ #
                 {replay.referenceModel.block_number}
               </div>
             </div>
-            <div>
-              <div className="text-[11px] text-[#6F6F85]">
-                TapeOut Bit-for-Bit Parity
+            <div className="py-2 lg:pl-4 lg:py-0">
+              <div className="flex items-center gap-1.5 text-[11px] text-[#6F6F85]">
+                <XLayerMark size={11} className="text-[#E2E2EE]" />
+                <span>TapeOut Bit-for-Bit Parity</span>
               </div>
               <div className="mt-1 font-mono text-[#10B981]">
                 {replay.tapeoutTraces.filter((t) => t.verifiedBitForBit).length}
@@ -758,7 +769,7 @@ function ReplayStudioInner() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[#F4F4F8]">
-                    <Cpu className="h-4 w-4 text-[#A855F7]" />
+                    <TapeOutMark size={16} className="text-[#C4B5FD]" />
                     TapeOut Circuit Evaluations — X Layer CPU[41] #6 (8-bit
                     Adder)
                   </h2>

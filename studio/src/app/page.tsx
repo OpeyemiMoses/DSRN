@@ -4,26 +4,48 @@ import React from "react";
 import Link from "next/link";
 import {
   ArrowRight,
-  Box,
-  Cpu,
   Gamepad2,
   GitCompare,
-  Layers,
   Server,
-  ShieldCheck,
   Terminal,
 } from "lucide-react";
+import { DsrnSymbol } from "@/components/BrandLogo";
 import { HeroCubeGraphic } from "@/components/HeroCubeGraphic";
+import { TapeOutMark, XLayerMark } from "@/components/PartnerLogos";
 import { Badge, Button, Card, truncateHex } from "@/components/ui";
 import { useStudio } from "@/lib/store";
 
 const WORKFLOW_STEPS = [
-  { step: "01", title: "Capture", desc: "Record normalized initial state & ordered events" },
-  { step: "02", title: "Package", desc: "Canonicalize & SHA-256 hash Replay Capsule v1" },
-  { step: "03", title: "Replay", desc: "Execute against demo adapter & TapeOut circuit" },
-  { step: "04", title: "Compare", desc: "Pinpoint the first divergent event & field diffs" },
-  { step: "05", title: "Verify", desc: "Check manifest hash & X Layer provenance record" },
-  { step: "06", title: "Reuse", desc: "Export & re-run as a deterministic regression case" },
+  {
+    step: "01",
+    title: "Capture",
+    desc: "Record normalized initial state & ordered events",
+  },
+  {
+    step: "02",
+    title: "Package",
+    desc: "Canonicalize & SHA-256 hash Replay Capsule v1",
+  },
+  {
+    step: "03",
+    title: "Replay",
+    desc: "Execute against demo adapter & TapeOut circuit",
+  },
+  {
+    step: "04",
+    title: "Compare",
+    desc: "Pinpoint the first divergent event & field diffs",
+  },
+  {
+    step: "05",
+    title: "Verify",
+    desc: "Check manifest hash & X Layer provenance record",
+  },
+  {
+    step: "06",
+    title: "Reuse",
+    desc: "Export & re-run as a deterministic regression case",
+  },
 ] as const;
 
 export default function LandingPage() {
@@ -31,21 +53,42 @@ export default function LandingPage() {
 
   return (
     <div>
-      {/* Hero */}
-      <section className="relative border-b border-[#1D1D2C] dsrn-grid-bg">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-12 lg:px-8">
-          <div className="space-y-6 lg:col-span-7">
-            <div className="inline-flex flex-wrap items-center gap-2 rounded-lg border border-[#2A2A3E] bg-[#111118]/90 px-3 py-1.5 text-xs text-[#C4C4D4]">
-              <span className="h-2 w-2 rounded-full bg-[#8B5CF6]" />
-              <span>Powered by TapeOut × X Layer (Chain ID 196)</span>
+      {/* Hero — Large borderless 3D isometric stack integrated directly into the hero canvas */}
+      <section className="relative overflow-hidden border-b border-[#1D1D2C] dsrn-grid-bg">
+        {/* Background 3D Isometric Object positioned openly on the right (no modal/card wrapper) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none hidden lg:block lg:absolute lg:right-[-40px] lg:top-1/2 lg:w-[600px] lg:-translate-y-1/2 xl:right-[2%] xl:w-[640px]"
+        >
+          <HeroCubeGraphic className="h-auto w-full opacity-95" />
+        </div>
+
+        <div className="relative z-10 mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:py-28 lg:px-8">
+          <div className="max-w-2xl space-y-6">
+            {/* Clean, unboxed Powered By TapeOut x X Layer lockup with real logos (no pill box, no pulsing dot) */}
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-[#A1A1B5]">
+              <span>Powered by</span>
+              <span className="inline-flex items-center gap-1.5 font-semibold text-[#F4F4F8]">
+                <TapeOutMark size={15} className="text-[#C4B5FD]" />
+                TapeOut
+              </span>
+              <span className="text-[#52526B]">×</span>
+              <span className="inline-flex items-center gap-1.5 font-semibold text-[#F4F4F8]">
+                <XLayerMark size={13} className="text-[#F4F4F8]" />
+                X Layer
+              </span>
+              <span className="font-mono text-[#6F6F85]">(Chain ID 196)</span>
               {status?.network.cpuCount && (
-                <span className="font-mono text-[#8E8EA3]">
-                  · {status.network.cpuCount} live processors
-                </span>
+                <>
+                  <span className="text-[#44445C]">·</span>
+                  <span className="font-mono text-[#A1A1B5]">
+                    {status.network.cpuCount} live processors
+                  </span>
+                </>
               )}
             </div>
 
-            <h1 className="text-4xl font-bold tracking-tight text-[#F4F4F8] sm:text-5xl sm:leading-[1.12]">
+            <h1 className="text-4xl font-bold tracking-tight text-[#F4F4F8] sm:text-5xl lg:text-[54px] lg:leading-[1.08]">
               Capture. Replay.{" "}
               <span className="text-[#A855F7]">Verify.</span>
             </h1>
@@ -82,89 +125,98 @@ export default function LandingPage() {
             </div>
           </div>
 
-          <div className="flex justify-center lg:col-span-5">
-            <div className="w-full max-w-[380px] rounded-2xl border border-[#232334] bg-[#0F0F17]/95 p-6">
-              <HeroCubeGraphic />
-              <div className="mt-4 grid grid-cols-2 gap-2 border-t border-[#1E1E2E] pt-4 font-mono text-[11px]">
-                <div>
-                  <div className="text-[#6F6F85]">REFERENCE CIRCUIT</div>
-                  <div className="mt-0.5 text-[#DDD6FE]">
-                    CPU[41] #6 · 72 NAND
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[#6F6F85]">LIVE X LAYER BLOCK</div>
-                  <div className="mt-0.5 text-[#10B981]">
-                    {statusLoading
-                      ? "Reading..."
-                      : status
-                        ? `#${status.network.blockNumber}`
-                        : "Unavailable"}
-                  </div>
-                </div>
+          {/* Mobile / Tablet borderless 3D visual below copy */}
+          <div className="mt-10 flex justify-center lg:hidden">
+            <HeroCubeGraphic className="h-auto w-full max-w-[400px]" />
+          </div>
+        </div>
+      </section>
+
+      {/* Borderless 4-Column Live Protocol Telemetry Bar with X Layer, TapeOut & DSRN logos */}
+      <section className="border-b border-[#1D1D2C] bg-[#0D0D14]">
+        <div className="mx-auto grid max-w-7xl divide-y divide-[#1D1D2C] px-4 sm:grid-cols-2 sm:divide-y-0 sm:px-6 lg:grid-cols-4 lg:divide-x lg:px-8">
+          <div className="flex items-start gap-3 py-5 lg:pr-6">
+            <XLayerMark size={16} className="mt-0.5 shrink-0 text-[#F4F4F8]" />
+            <div className="min-w-0">
+              <div className="text-[11px] uppercase tracking-wider text-[#6F6F85]">
+                X Layer Factory
+              </div>
+              <div className="mt-1 font-mono text-xs text-[#E8E8F2]">
+                {status
+                  ? truncateHex(status.network.processorFactory, 10, 6)
+                  : "0x1f09DAeF…60761"}
+              </div>
+              <div className="mt-0.5 font-mono text-[11px] text-[#6F6F85]">
+                {statusLoading
+                  ? "Reading live block..."
+                  : status
+                    ? `Block #${status.network.blockNumber}`
+                    : "Chain ID 196"}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-3 py-5 lg:px-6">
+            <TapeOutMark size={17} className="mt-0.5 shrink-0 text-[#C4B5FD]" />
+            <div className="min-w-0">
+              <div className="text-[11px] uppercase tracking-wider text-[#6F6F85]">
+                Verified Circuit
+              </div>
+              <div className="mt-1 font-mono text-xs text-[#C4B5FD]">
+                CPU[41] #6 · 72 NAND
+              </div>
+              <div className="mt-0.5 text-[11px] text-[#6F6F85]">
+                8-bit full adder with carry-in
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-3 py-5 lg:px-6">
+            <DsrnSymbol size={17} className="mt-0.5 shrink-0" />
+            <div className="min-w-0">
+              <div className="text-[11px] uppercase tracking-wider text-[#6F6F85]">
+                Reproducibility
+              </div>
+              <div className="mt-1">
+                <Badge tone="reconstructed">model-verified</Badge>
+              </div>
+              <div className="mt-0.5 text-[11px] text-[#6F6F85]">
+                Observed / Reconstructed / Assumed
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-3 py-5 lg:pl-6">
+            <XLayerMark size={16} className="mt-0.5 shrink-0 text-[#A855F7]" />
+            <div className="min-w-0">
+              <div className="text-[11px] uppercase tracking-wider text-[#6F6F85]">
+                X Layer Registry
+              </div>
+              <div className="mt-1 font-mono text-xs">
+                {effectiveRegistryAddress ? (
+                  <span className="text-[#10B981]">
+                    {truncateHex(effectiveRegistryAddress, 10, 6)}
+                  </span>
+                ) : (
+                  <span className="text-[#F59E0B]">
+                    Awaiting OKB deployment
+                  </span>
+                )}
+              </div>
+              <div className="mt-0.5 text-[11px] text-[#6F6F85]">
+                DsrnRegistry.sol (6/6 Foundry)
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Live Protocol Telemetry Strip */}
-      <section className="border-b border-[#1D1D2C] bg-[#0E0E15]">
-        <div className="mx-auto grid max-w-7xl gap-4 px-4 py-5 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
-          <div className="rounded-lg border border-[#202030] bg-[#111118] px-4 py-3">
-            <div className="text-[11px] uppercase tracking-wider text-[#6F6F85]">
-              X Layer Factory
-            </div>
-            <div className="mt-1 font-mono text-xs text-[#E2E2EE]">
-              {status
-                ? truncateHex(status.network.processorFactory, 10, 6)
-                : "0x1f09DAeF…60761"}
-            </div>
-          </div>
-
-          <div className="rounded-lg border border-[#202030] bg-[#111118] px-4 py-3">
-            <div className="text-[11px] uppercase tracking-wider text-[#6F6F85]">
-              Verified Circuit
-            </div>
-            <div className="mt-1 font-mono text-xs text-[#C4B5FD]">
-              CPU[41] #6 (8-bit Adder)
-            </div>
-          </div>
-
-          <div className="rounded-lg border border-[#202030] bg-[#111118] px-4 py-3">
-            <div className="text-[11px] uppercase tracking-wider text-[#6F6F85]">
-              Reproducibility Guarantee
-            </div>
-            <div className="mt-1 flex items-center gap-2 text-xs text-[#F4F4F8]">
-              <Badge tone="reconstructed">model-verified</Badge>
-            </div>
-          </div>
-
-          <div className="rounded-lg border border-[#202030] bg-[#111118] px-4 py-3">
-            <div className="text-[11px] uppercase tracking-wider text-[#6F6F85]">
-              X Layer Registry
-            </div>
-            <div className="mt-1 font-mono text-xs">
-              {effectiveRegistryAddress ? (
-                <span className="text-[#10B981]">
-                  {truncateHex(effectiveRegistryAddress, 10, 6)}
-                </span>
-              ) : (
-                <span className="text-[#F59E0B]">
-                  Awaiting OKB deployment
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Three Core Pillars */}
+      {/* Three Core Pillars — Crisp architectural cards with DSRN, TapeOut & X Layer marks */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="grid gap-5 md:grid-cols-3">
           <Card className="p-6">
-            <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg border border-[#8B5CF6]/30 bg-[#8B5CF6]/12 text-[#A855F7]">
-              <Box className="h-5 w-5" />
+            <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg border border-[#2A2A40] bg-[#161622]">
+              <DsrnSymbol size={22} />
             </div>
             <h2 className="text-lg font-semibold text-[#F4F4F8]">
               Replay Capsules v1
@@ -177,25 +229,25 @@ export default function LandingPage() {
           </Card>
 
           <Card className="p-6">
-            <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg border border-[#8B5CF6]/30 bg-[#8B5CF6]/12 text-[#A855F7]">
-              <Cpu className="h-5 w-5" />
+            <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg border border-[#8B5CF6]/30 bg-[#8B5CF6]/10 text-[#C4B5FD]">
+              <TapeOutMark size={20} />
             </div>
             <h2 className="text-lg font-semibold text-[#F4F4F8]">
-              Live TapeOut Reference
+              TapeOut Powered
             </h2>
             <p className="mt-2 text-sm leading-6 text-[#A1A1B5]">
               State transitions execute directly against live X Layer TapeOut
-              netlists (`CPU[41] #6`, 72 NAND gates) via `eval()` and cross-check
-              bit-for-bit against our TAP-02 local evaluator.
+              netlists (`CPU[41] #6`, 72 NAND gates) via `eval()` and
+              cross-check bit-for-bit against our TAP-02 local evaluator.
             </p>
           </Card>
 
           <Card className="p-6">
-            <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg border border-[#8B5CF6]/30 bg-[#8B5CF6]/12 text-[#A855F7]">
-              <ShieldCheck className="h-5 w-5" />
+            <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg border border-[#2A2A40] bg-[#161622] text-[#F4F4F8]">
+              <XLayerMark size={18} />
             </div>
             <h2 className="text-lg font-semibold text-[#F4F4F8]">
-              X Layer Provenance
+              Onchain Provenance via X Layer
             </h2>
             <p className="mt-2 text-sm leading-6 text-[#A1A1B5]">
               `DsrnRegistry` stores compact commitments—capsule ID, canonical
@@ -207,7 +259,7 @@ export default function LandingPage() {
       </section>
 
       {/* Core Workflow */}
-      <section className="border-y border-[#1D1D2C] bg-[#0E0E15]">
+      <section className="border-y border-[#1D1D2C] bg-[#0D0D14]">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
@@ -230,7 +282,7 @@ export default function LandingPage() {
             {WORKFLOW_STEPS.map((w) => (
               <div
                 key={w.step}
-                className="rounded-xl border border-[#232334] bg-[#111118] p-4"
+                className="rounded-xl border border-[#212132] bg-[#111118] p-4"
               >
                 <div className="font-mono text-xs text-[#8B5CF6]">{w.step}</div>
                 <div className="mt-2 text-sm font-semibold text-[#F4F4F8]">
@@ -249,7 +301,7 @@ export default function LandingPage() {
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="mb-8">
           <div className="font-mono text-xs uppercase tracking-wider text-[#A855F7]">
-            Universal Architecture
+            Built for Every Developer
           </div>
           <h2 className="mt-1 text-2xl font-semibold text-[#F4F4F8]">
             Domain-independent core, demonstrated first with multiplayer state
@@ -288,7 +340,7 @@ export default function LandingPage() {
 
           <Card className="p-5">
             <div className="flex items-center justify-between">
-              <GitCompare className="h-5 w-5 text-[#8E8EA3]" />
+              <GitCompare className="h-5 w-5 text-[#9A9AB0]" />
               <Badge tone="neutral">Adapter Interface</Badge>
             </div>
             <h3 className="mt-4 text-sm font-semibold text-[#F4F4F8]">
@@ -302,7 +354,7 @@ export default function LandingPage() {
 
           <Card className="p-5">
             <div className="flex items-center justify-between">
-              <Server className="h-5 w-5 text-[#8E8EA3]" />
+              <Server className="h-5 w-5 text-[#9A9AB0]" />
               <Badge tone="neutral">Adapter Interface</Badge>
             </div>
             <h3 className="mt-4 text-sm font-semibold text-[#F4F4F8]">
@@ -316,7 +368,10 @@ export default function LandingPage() {
 
           <Card className="p-5">
             <div className="flex items-center justify-between">
-              <Layers className="h-5 w-5 text-[#8E8EA3]" />
+              <div className="inline-flex items-center gap-1.5">
+                <TapeOutMark size={17} className="text-[#C4B5FD]" />
+                <XLayerMark size={14} className="text-[#E2E2EE]" />
+              </div>
               <Badge tone="neutral">Adapter Interface</Badge>
             </div>
             <h3 className="mt-4 text-sm font-semibold text-[#F4F4F8]">
@@ -329,15 +384,15 @@ export default function LandingPage() {
           </Card>
         </div>
 
-        {/* Honest technical CTA */}
-        <div className="mt-12 rounded-2xl border border-[#2A2A3E] bg-[#111118] p-6 sm:flex sm:items-center sm:justify-between sm:p-8">
+        {/* Technical CTA */}
+        <div className="mt-12 rounded-2xl border border-[#26263A] bg-[#111118] p-6 sm:flex sm:items-center sm:justify-between sm:p-8">
           <div>
             <div className="inline-flex items-center gap-2 font-mono text-xs text-[#C4B5FD]">
               <Terminal className="h-3.5 w-3.5" />
               <span>ZERO MOCKED BLOCKCHAIN CALLS</span>
             </div>
             <h3 className="mt-2 text-xl font-semibold text-[#F4F4F8]">
-              Inspect a live X Layer TapeOut replay in under 10 seconds
+              Inspect a live TapeOut × X Layer replay in under 10 seconds
             </h3>
             <p className="mt-1 text-sm text-[#A1A1B5]">
               Every arithmetic transition executes onchain via X Layer `CPU[41]

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { TapeOutMark, XLayerMark } from "@/components/PartnerLogos";
 import {
   Badge,
   Breadcrumbs,
@@ -205,7 +206,8 @@ export default function DocsPage() {
 
         {section === "tapeout" && (
           <Card className="p-6 space-y-4">
-            <h2 className="text-lg font-semibold text-[#F4F4F8]">
+            <h2 className="inline-flex items-center gap-2 text-lg font-semibold text-[#F4F4F8]">
+              <TapeOutMark size={18} className="text-[#C4B5FD]" />
               Verified X Layer TapeOut Deployment (Chain ID 196)
             </h2>
             <div className="overflow-x-auto">
@@ -279,7 +281,8 @@ export default function DocsPage() {
         {section === "registry" && (
           <Card className="p-6 space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-lg font-semibold text-[#F4F4F8]">
+              <h2 className="inline-flex items-center gap-2 text-lg font-semibold text-[#F4F4F8]">
+                <XLayerMark size={15} className="text-[#F4F4F8]" />
                 DsrnRegistry.sol Interface
               </h2>
               <CopyButton value={REGISTRY_ABI_SNIPPET} label="Copy Solidity" />

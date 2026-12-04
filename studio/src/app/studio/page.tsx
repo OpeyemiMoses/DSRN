@@ -6,14 +6,13 @@ import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   Box,
-  Cpu,
   ExternalLink,
   Play,
   Plus,
   RefreshCw,
-  ShieldCheck,
   Upload,
 } from "lucide-react";
+import { TapeOutMark, XLayerMark } from "@/components/PartnerLogos";
 import {
   Badge,
   Button,
@@ -134,43 +133,43 @@ export default function StudioDashboardPage() {
         </div>
       )}
 
-      {/* Real Session Metrics (never invented) */}
-      <div className="mt-6 grid gap-4 sm:grid-cols-3">
-        <Card className="p-5">
+      {/* Real Session Metrics — clean borderless divider bar (no clunky mini-modals) */}
+      <div className="mt-6 grid divide-y divide-[#1E1E2D] border-b border-[#1E1E2D] pb-6 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <div className="py-3 sm:py-0 sm:pr-6">
           <div className="text-xs font-medium text-[#8E8EA3]">
             Session Capsules
           </div>
-          <div className="mt-2 font-mono text-3xl font-bold text-[#F4F4F8]">
+          <div className="mt-1.5 font-mono text-3xl font-bold text-[#F4F4F8]">
             {totalCapsules}
           </div>
           <p className="mt-1 text-xs text-[#6F6F85]">
             Stored locally in this browser workspace
           </p>
-        </Card>
+        </div>
 
-        <Card className="p-5">
+        <div className="py-3 sm:px-6 sm:py-0">
           <div className="text-xs font-medium text-[#8E8EA3]">
             Matched Replays
           </div>
-          <div className="mt-2 font-mono text-3xl font-bold text-[#10B981]">
+          <div className="mt-1.5 font-mono text-3xl font-bold text-[#10B981]">
             {matchedCount}
           </div>
           <p className="mt-1 text-xs text-[#6F6F85]">
             Zero field diffs against TapeOut reference
           </p>
-        </Card>
+        </div>
 
-        <Card className="p-5">
+        <div className="py-3 sm:pl-6 sm:py-0">
           <div className="text-xs font-medium text-[#8E8EA3]">
             Detected Divergences
           </div>
-          <div className="mt-2 font-mono text-3xl font-bold text-[#EF4444]">
+          <div className="mt-1.5 font-mono text-3xl font-bold text-[#EF4444]">
             {divergedCount}
           </div>
           <p className="mt-1 text-xs text-[#6F6F85]">
             State drift pinpointed to earliest event
           </p>
-        </Card>
+        </div>
       </div>
 
       {/* Main Split: Session Capsules + Live X Layer Infrastructure */}
@@ -294,12 +293,13 @@ export default function StudioDashboardPage() {
           <Card className="p-5">
             <div className="flex items-center justify-between">
               <div className="inline-flex items-center gap-2 text-sm font-semibold text-[#F4F4F8]">
-                <Cpu className="h-4 w-4 text-[#A855F7]" />
+                <TapeOutMark size={16} className="text-[#C4B5FD]" />
                 TapeOut Reference Circuit
               </div>
-              <Badge tone={status ? "success" : "warning"}>
-                {status ? "Live on X Layer 196" : "Loading..."}
-              </Badge>
+              <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#10B981]">
+                <XLayerMark size={12} className="text-[#F4F4F8]" />
+                {status ? "X Layer 196" : "Loading..."}
+              </span>
             </div>
 
             {status ? (
@@ -345,7 +345,7 @@ export default function StudioDashboardPage() {
             <Card className="p-5">
               <div className="flex items-center justify-between">
                 <div className="inline-flex items-center gap-2 text-sm font-semibold text-[#F4F4F8]">
-                  <ShieldCheck className="h-4 w-4 text-[#10B981]" />
+                  <XLayerMark size={15} className="text-[#F4F4F8]" />
                   X Layer DSRN Registry
                 </div>
                 <Badge tone="success">Configured</Badge>

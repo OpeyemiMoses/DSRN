@@ -13,6 +13,7 @@ import {
   Upload,
   Wallet,
 } from "lucide-react";
+import { TapeOutMark, XLayerMark } from "@/components/PartnerLogos";
 import {
   Badge,
   Breadcrumbs,
@@ -433,7 +434,8 @@ function VerifyPageInner() {
             <Card className="p-5">
               <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                 <div>
-                  <h2 className="text-sm font-semibold text-[#F4F4F8]">
+                  <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[#F4F4F8]">
+                    <TapeOutMark size={15} className="text-[#C4B5FD]" />
                     2. Deterministic TapeOut Re-Replay (Live X Layer CPU[41] #6)
                   </h2>
                   <p className="mt-0.5 text-xs text-[#8E8EA3]">
@@ -484,7 +486,8 @@ function VerifyPageInner() {
             <Card className="p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-sm font-semibold text-[#F4F4F8]">
+                  <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[#F4F4F8]">
+                    <XLayerMark size={14} className="text-[#F4F4F8]" />
                     3. X Layer DSRN Registry Commitment & Provenance
                   </h2>
                   <p className="mt-0.5 text-xs text-[#8E8EA3]">

@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Box, Download, Play, ShieldCheck } from "lucide-react";
+import { TapeOutMark, XLayerMark } from "@/components/PartnerLogos";
 import {
   Badge,
   Breadcrumbs,
@@ -158,13 +159,15 @@ export default function CapsuleDetailPage() {
         </Card>
 
         <Card className="p-5">
-          <h2 className="text-sm font-semibold text-[#F4F4F8]">
+          <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[#F4F4F8]">
+            <TapeOutMark size={15} className="text-[#C4B5FD]" />
             TapeOut Reference Model
           </h2>
           <dl className="mt-4 space-y-2.5 text-xs">
             <div className="flex justify-between gap-2 border-b border-[#1D1D2C] pb-2">
               <dt className="text-[#8E8EA3]">Chain ID</dt>
-              <dd className="font-mono text-[#F4F4F8]">
+              <dd className="inline-flex items-center gap-1.5 font-mono text-[#F4F4F8]">
+                <XLayerMark size={12} className="text-[#F4F4F8]" />
                 {c.reference_model.chain_id} (X Layer Mainnet)
               </dd>
             </div>

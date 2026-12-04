@@ -5,12 +5,12 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   CheckCircle2,
-  Cpu,
   FileJson,
   Play,
   ShieldAlert,
   Upload,
 } from "lucide-react";
+import { TapeOutMark, XLayerMark } from "@/components/PartnerLogos";
 import {
   Badge,
   Breadcrumbs,
@@ -253,12 +253,12 @@ function NewCapsuleWizardInner() {
                       }`}
                     >
                       <div className="flex items-center gap-1.5 text-xs font-semibold text-[#F4F4F8]">
-                        <Cpu className="h-3.5 w-3.5 text-[#A855F7]" />
+                        <XLayerMark size={13} className="text-[#F4F4F8]" />
                         Live X Layer Mainnet (196)
                       </div>
                       <p className="mt-1 text-[11px] text-[#A1A1B5]">
-                        Executes eth_call against CPU[41] #6 and cross-checks
-                        locally bit-for-bit.
+                        Executes eth_call against TapeOut CPU[41] #6 and
+                        cross-checks locally bit-for-bit.
                       </p>
                     </button>
 
@@ -271,7 +271,8 @@ function NewCapsuleWizardInner() {
                           : "border-[#232334] bg-[#161620] hover:border-[#34344D]"
                       }`}
                     >
-                      <div className="text-xs font-semibold text-[#F4F4F8]">
+                      <div className="flex items-center gap-1.5 text-xs font-semibold text-[#F4F4F8]">
+                        <TapeOutMark size={14} className="text-[#C4B5FD]" />
                         Local TAP-02 Evaluator
                       </div>
                       <p className="mt-1 text-[11px] text-[#A1A1B5]">
