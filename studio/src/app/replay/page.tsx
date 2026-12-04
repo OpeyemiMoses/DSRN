@@ -533,6 +533,57 @@ function ReplayStudioInner() {
     }
   };
 
+  const handleRunWithdrawalRef = async () => {
+    setRunning(true);
+    setRunError(null);
+    setReReplayStatus(null);
+    setCompareReport(null);
+    setChildSaved(false);
+    setShowEditor(false);
+    try {
+      const res = await fetch("/api/replay", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ domain: "withdrawal", mode }),
+      });
+      const data = (await res.json()) as {
+        ok: boolean;
+        error?: string;
+        replay?: AnyReplayResult;
+        capsule?: ReplayCapsuleV1;
+        capsuleIdBytes32?: `0x${string}`;
+      };
+      if (
+        !res.ok ||
+        !data.ok ||
+        !data.replay ||
+        !data.capsule ||
+        !data.capsuleIdBytes32
+      ) {
+        throw new Error(data.error || "withdrawal.rcap replay failed");
+      }
+      setReplay(data.replay);
+      setCapsule(data.capsule);
+      setCapsuleIdBytes32(data.capsuleIdBytes32);
+      setSelectedSeq(
+        data.replay.divergence.firstDivergentSequence ??
+          data.replay.snapshots[0]?.sequence ??
+          1,
+      );
+      saveCapsule({
+        capsule: data.capsule,
+        capsuleIdBytes32: data.capsuleIdBytes32,
+        replay: data.replay,
+        source: "captured",
+        savedAt: new Date().toISOString(),
+      });
+    } catch (err) {
+      setRunError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setRunning(false);
+    }
+  };
+
   const handleExportCapsule = () => {
     if (!capsule) return;
     const blob = new Blob([JSON.stringify(capsule, null, 2) + "\n"], {
@@ -541,7 +592,7 @@ function ReplayStudioInner() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${capsule.capsule_id}.capsule.json`;
+    a.download = `${capsule.capsule_id}.rcap`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -565,7 +616,7 @@ function ReplayStudioInner() {
   ).length;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-12">
       <Breadcrumbs
         items={[
           { label: "Studio", href: "/studio" },
@@ -573,8 +624,8 @@ function ReplayStudioInner() {
         ]}
       />
 
-      {/* Universal Scenario Bar — Custom Scenarios & Saved Capsules first, Reference Demos alongside */}
-      <div className="mb-5 flex flex-wrap items-center gap-2">
+      {/* Universal Scenario Bar — Custom Scenarios & Saved Capsules first, Reference Scenarios alongside */}
+      <div className="mb-7 flex flex-wrap items-center gap-2.5">
         <Link
           href="/capsules/new"
           className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors ${
@@ -626,8 +677,21 @@ function ReplayStudioInner() {
         />
 
         <span className="font-mono text-[11px] uppercase tracking-wider text-[#787366]">
-          Reference Demos:
+          Reference Scenarios:
         </span>
+
+        <button
+          type="button"
+          onClick={() => void handleRunWithdrawalRef()}
+          disabled={running}
+          className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 font-mono text-xs font-medium transition-colors cursor-pointer ${
+            capsule?.capsule_id === "withdrawal-rcap-ref"
+              ? "border-[#F2A900] bg-[#F2A900]/15 text-[#FFBD45]"
+              : "border-[#302D25] bg-transparent text-[#A5A195] hover:border-[#464135] hover:text-white"
+          }`}
+        >
+          <span>withdrawal.rcap</span>
+        </button>
 
         <button
           type="button"
@@ -663,14 +727,15 @@ function ReplayStudioInner() {
       </div>
 
       {/* Top Action Header */}
-      <div className="flex flex-col justify-between gap-4 border-b border-[#2A2720] pb-6 lg:flex-row lg:items-end">
+      <div className="flex flex-col justify-between gap-5 border-b border-[#2A2720] pb-8 lg:flex-row lg:items-end">
         <div>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-xs text-[#A5A195]">
             <span className="text-[#FFBD45]">{activeSchema}</span>
             <span className="text-[#44445C]">·</span>
             <span className="inline-flex items-center gap-1.5 text-[#E8E8F2]">
               <TapeOutMark size={14} className="text-[#FFBD45]" />
-              CPU[41] #6 (72 NAND)
+              CPU[41] #{replay?.referenceModel.circuit_id ?? (isCustom ? 16 : 6)}{" "}
+              ({(replay?.referenceModel.circuit_id ?? (isCustom ? 16 : 6)) === 16 ? "32-bit · 288 NAND" : "72 NAND"})
             </span>
             <span className="text-[#44445C]">·</span>
             <span className="inline-flex items-center gap-1.5 text-[#E8E8F2]">
@@ -921,7 +986,7 @@ function ReplayStudioInner() {
 
       {/* Active Replay Results */}
       {replay && capsule && (
-        <div className="mt-6 space-y-5">
+        <div className="mt-8 space-y-7">
           {/* Instant Forensic Summary Strip + Team Share Bar */}
           <ForensicSummaryStrip capsule={capsule} />
 
@@ -988,7 +1053,7 @@ function ReplayStudioInner() {
                     onClick={handleExportCapsule}
                   >
                     <Download className="h-3.5 w-3.5" />
-                    Export Capsule v1
+                    Export .rcap
                   </Button>
                   <Button
                     size="sm"
@@ -1037,7 +1102,7 @@ function ReplayStudioInner() {
                     onClick={handleExportCapsule}
                   >
                     <Download className="h-3.5 w-3.5" />
-                    Export Capsule v1
+                    Export .rcap
                   </Button>
                   <Link
                     href={`/verify?capsule=${encodeURIComponent(capsule.capsule_id)}`}
@@ -1448,10 +1513,113 @@ function ReplayStudioInner() {
             </div>
           )}
 
-          {/* TAB 3: Level 3 Cross-Environment Comparison & Fix Regression */}
+          {/* TAB 3: Multi-Runtime Comparison + Level 3 Cross-Environment Regression */}
           {tab === "regression" && (
-            <div className="space-y-5">
-              <Card className="p-5">
+            <div className="space-y-6">
+              {/* One Scenario. Multiple Runtimes Card (matching DSRN multi-implementation architecture) */}
+              <Card className="p-6">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#24221C] pb-4">
+                  <div>
+                    <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#FFBD45]">
+                      One Scenario · Multiple Implementations
+                    </div>
+                    <h2 className="mt-1 text-base font-semibold text-[#F5F1E8]">
+                      Common State &amp; Input Schema Across Independent Runtimes
+                    </h2>
+                    <p className="mt-1 text-xs text-[#A5A195]">
+                      The same portable capsule (
+                      <code className="font-mono text-[#F5F1E8]">
+                        {capsule.capsule_id}.rcap
+                      </code>
+                      ) is evaluated independently across your recorded app
+                      runtime, the local TypeScript TAP-02 evaluator, and the
+                      live X Layer EVM TapeOut contract.
+                    </p>
+                  </div>
+                  <Badge tone="violet">{capsule.scenario.schema}</Badge>
+                </div>
+
+                <div className="mt-5 grid gap-4 md:grid-cols-3">
+                  <div
+                    className={`rounded-xl border p-4 ${
+                      replay.divergence.hasDivergence
+                        ? "border-[#E65B48]/45 bg-[#E65B48]/[0.06]"
+                        : "border-[#25B47A]/40 bg-[#25B47A]/[0.06]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-[#A5A195]">
+                        Target Runtime
+                      </span>
+                      <Badge
+                        tone={replay.divergence.hasDivergence ? "error" : "success"}
+                      >
+                        {replay.divergence.hasDivergence
+                          ? `Drift @ #${replay.divergence.firstDivergentSequence}`
+                          : "Matched"}
+                      </Badge>
+                    </div>
+                    <div className="mt-2 text-sm font-semibold text-[#FFFFFF]">
+                      Application Adapter
+                    </div>
+                    <div className="mt-1 font-mono text-xs text-[#A5A195]">
+                      {replay.environment.adapter} · {replay.events.length} events
+                    </div>
+                    <div className="mt-3 rounded-lg border border-[#24221C] bg-[#0A0A09] p-2.5 font-mono text-[11px] text-[#D4CFC4] break-all">
+                      {JSON.stringify(
+                        (replay.finalObservedState as JsonObject).values ??
+                          replay.finalObservedState,
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-[#25B47A]/40 bg-[#25B47A]/[0.05] p-4">
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-[#A5A195]">
+                        Independent Local
+                      </span>
+                      <Badge tone="success">TAP-02 Parity</Badge>
+                    </div>
+                    <div className="mt-2 text-sm font-semibold text-[#FFFFFF]">
+                      TypeScript Reference VM
+                    </div>
+                    <div className="mt-1 font-mono text-xs text-[#A5A195]">
+                      src/tapeout/tap02.ts · {replay.tapeoutTraces.length} evals
+                    </div>
+                    <div className="mt-3 rounded-lg border border-[#24221C] bg-[#0A0A09] p-2.5 font-mono text-[11px] text-[#6EE7B7] break-all">
+                      {JSON.stringify(
+                        (replay.finalExpectedState as JsonObject).values ??
+                          replay.finalExpectedState,
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-[#F2A900]/40 bg-[#F2A900]/[0.05] p-4">
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-[#A5A195]">
+                        Onchain Hardware
+                      </span>
+                      <Badge tone="violet">X Layer 196</Badge>
+                    </div>
+                    <div className="mt-2 text-sm font-semibold text-[#FFFFFF]">
+                      EVM TapeOut CPU[41] #{replay.referenceModel.circuit_id}
+                    </div>
+                    <div className="mt-1 font-mono text-xs text-[#A5A195]">
+                      Block #{replay.referenceModel.block_number} ·{" "}
+                      {replay.tapeoutTraces.filter((t) => t.verifiedBitForBit).length}
+                      /{replay.tapeoutTraces.length} bit-exact
+                    </div>
+                    <div className="mt-3 rounded-lg border border-[#24221C] bg-[#0A0A09] p-2.5 font-mono text-[11px] text-[#FFBD45] break-all">
+                      {JSON.stringify(
+                        (replay.finalExpectedState as JsonObject).values ??
+                          replay.finalExpectedState,
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </Card>
+
+              <Card className="p-6">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                   <div>
                     <div className="flex items-center gap-2">
@@ -1718,23 +1886,22 @@ function ReplayStudioInner() {
             </div>
           )}
 
-          {/* TAB 4: Provenance & Reproducibility */}
+          {/* TAB 5: Capture Provenance (CAPTURED / RECONSTRUCTED / REDACTED / UNAVAILABLE) */}
           {tab === "provenance" && (
-            <Card className="p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+            <Card className="p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#24221C] pb-5">
                 <div>
-                  <h2 className="text-sm font-semibold text-[#F5F1E8]">
-                    What Was Recorded vs. Calculated vs. Assumed
+                  <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#FFBD45]">
+                    Capture Provenance · {capsule.capsule_id}.rcap
+                  </div>
+                  <h2 className="mt-1 text-base font-semibold text-[#F5F1E8]">
+                    Know Exactly Where Every Piece of Evidence Came From
                   </h2>
-                  <p className="mt-1 text-xs text-[#A5A195]">
-                    DSRN stays honest about what it can prove—never calling a
-                    model check an &ldquo;exact full-system replay.&rdquo;
-                    Because the expected answer is calculated by a TapeOut math
-                    circuit under explicit rules, this run is labeled{" "}
-                    <span className="font-mono text-[#FCD34D]">
-                      {replay.divergence.reproducibility.level}
-                    </span>
-                    .
+                  <p className="mt-1 max-w-2xl text-xs leading-5 text-[#A5A195]">
+                    Every Replay Capsule explicitly separates captured runtime
+                    evidence, reconstructed reference transitions, PII redacted
+                    during capture, and unavailable external fixtures—never
+                    mislabeling a partial reconstruction as an exact replay.
                   </p>
                 </div>
                 <Badge tone="reconstructed">
@@ -1742,13 +1909,18 @@ function ReplayStudioInner() {
                 </Badge>
               </div>
 
-              <div className="mt-5 grid gap-4 md:grid-cols-3">
-                <div className="rounded-xl border border-[#25B47A]/25 bg-[#25B47A]/[0.05] p-4">
-                  <Badge tone="observed">Observed</Badge>
-                  <p className="mt-2 text-xs text-[#A5A195]">
-                    Directly captured from the application/runtime.
+              <div className="mt-6 grid gap-4 md:grid-cols-2">
+                <div className="rounded-xl border border-[#25B47A]/30 bg-[#25B47A]/[0.05] p-5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-[#F5F1E8]">
+                      Directly Recorded Trace
+                    </span>
+                    <Badge tone="observed">CAPTURED</Badge>
+                  </div>
+                  <p className="mt-1.5 text-xs text-[#A5A195]">
+                    Observed directly from the application runtime or trace log.
                   </p>
-                  <ul className="mt-3 space-y-1 font-mono text-[11px] text-[#E2E2EE]">
+                  <ul className="mt-3 space-y-1.5 font-mono text-[11px] text-[#E2E2EE]">
                     {replay.divergence.reproducibility.observed_fields.map(
                       (f) => (
                         <li key={f}>• {f}</li>
@@ -1757,13 +1929,18 @@ function ReplayStudioInner() {
                   </ul>
                 </div>
 
-                <div className="rounded-xl border border-[#E9A23B]/25 bg-[#E9A23B]/[0.05] p-4">
-                  <Badge tone="reconstructed">Reconstructed</Badge>
-                  <p className="mt-2 text-xs text-[#A5A195]">
-                    Calculated deterministically from recorded state, events,
-                    and TapeOut CPU[41] #6.
+                <div className="rounded-xl border border-[#E9A23B]/30 bg-[#E9A23B]/[0.05] p-5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-[#F5F1E8]">
+                      Deterministically Derived
+                    </span>
+                    <Badge tone="reconstructed">RECONSTRUCTED</Badge>
+                  </div>
+                  <p className="mt-1.5 text-xs text-[#A5A195]">
+                    Computed deterministically from starting state, events, and
+                    TapeOut CPU[41] #{replay.referenceModel.circuit_id}.
                   </p>
-                  <ul className="mt-3 space-y-1 font-mono text-[11px] text-[#E2E2EE]">
+                  <ul className="mt-3 space-y-1.5 font-mono text-[11px] text-[#E2E2EE]">
                     {replay.divergence.reproducibility.reconstructed_fields.map(
                       (f) => (
                         <li key={f}>• {f}</li>
@@ -1772,23 +1949,78 @@ function ReplayStudioInner() {
                   </ul>
                 </div>
 
-                <div className="rounded-xl border border-[#38BDF8]/25 bg-[#38BDF8]/[0.05] p-4">
-                  <Badge tone="assumed">Assumed</Badge>
-                  <p className="mt-2 text-xs text-[#A5A195]">
-                    Supplied as explicit environmental conditions.
+                <div className="rounded-xl border border-[#E65B48]/30 bg-[#E65B48]/[0.05] p-5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-[#F5F1E8]">
+                      Sensitive Data Stripped
+                    </span>
+                    <Badge tone="error">REDACTED</Badge>
+                  </div>
+                  <p className="mt-1.5 text-xs text-[#A5A195]">
+                    PII, credentials, or tokens automatically removed before
+                    packaging so secrets never travel with the capsule.
                   </p>
-                  <ul className="mt-3 space-y-1.5 text-xs text-[#E2E2EE]">
-                    {replay.divergence.reproducibility.assumptions.map(
-                      (a, i) => (
-                        <li key={i}>• {a}</li>
-                      ),
-                    )}
-                  </ul>
+                  {replay.divergence.reproducibility.redacted_fields &&
+                  replay.divergence.reproducibility.redacted_fields.length > 0 ? (
+                    <ul className="mt-3 space-y-1.5 font-mono text-[11px] text-[#FECACA]">
+                      {replay.divergence.reproducibility.redacted_fields.map(
+                        (f) => (
+                          <li key={f}>• {f}</li>
+                        ),
+                      )}
+                    </ul>
+                  ) : (
+                    <p className="mt-3 font-mono text-[11px] text-[#787366]">
+                      No PII or secret keys detected in this capture payload.
+                    </p>
+                  )}
+                </div>
+
+                <div className="rounded-xl border border-[#302D25] bg-[#141310] p-5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-[#F5F1E8]">
+                      Omitted External Fixtures
+                    </span>
+                    <Badge tone="neutral">UNAVAILABLE</Badge>
+                  </div>
+                  <p className="mt-1.5 text-xs text-[#A5A195]">
+                    External gateway responses or uncaptured third-party state
+                    explicitly declared missing from this replay.
+                  </p>
+                  {replay.divergence.reproducibility.unavailable_fields &&
+                  replay.divergence.reproducibility.unavailable_fields.length >
+                    0 ? (
+                    <ul className="mt-3 space-y-1.5 font-mono text-[11px] text-[#D4CFC4]">
+                      {replay.divergence.reproducibility.unavailable_fields.map(
+                        (f) => (
+                          <li key={f}>• {f}</li>
+                        ),
+                      )}
+                    </ul>
+                  ) : (
+                    <p className="mt-3 font-mono text-[11px] text-[#787366]">
+                      No external fixtures declared unavailable.
+                    </p>
+                  )}
                 </div>
               </div>
 
+              <div className="mt-5 rounded-xl border border-[#6DA9D8]/25 bg-[#6DA9D8]/[0.05] p-5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-[#F5F1E8]">
+                    Explicit Environmental Assumptions
+                  </span>
+                  <Badge tone="assumed">ASSUMED</Badge>
+                </div>
+                <ul className="mt-3 space-y-1.5 text-xs text-[#E2E2EE]">
+                  {replay.divergence.reproducibility.assumptions.map((a, i) => (
+                    <li key={i}>• {a}</li>
+                  ))}
+                </ul>
+              </div>
+
               {capsuleIdBytes32 && (
-                <div className="mt-5 rounded-lg border border-[#2A2720] bg-[#0A0A09] p-3 font-mono text-xs text-[#A5A195]">
+                <div className="mt-5 rounded-lg border border-[#2A2720] bg-[#0A0A09] p-3.5 font-mono text-xs text-[#A5A195]">
                   Registry key (bytes32): {capsuleIdBytes32}
                 </div>
               )}

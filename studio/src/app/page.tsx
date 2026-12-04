@@ -19,11 +19,11 @@ import { useStudio } from "@/lib/store";
 
 const INTEGRATIONS = [
   { name: "Universal Capture SDK (TypeScript / Node)", domain: "Any stateful JS/TS app", status: "Available" },
-  { name: "Raw JSON / NDJSON App Log Capture", domain: "Server & client logs", status: "Available" },
-  { name: "TapeOut X Layer Adapter (CPU[41] #6 / #9 / CPU[2] #10)", domain: "Deterministic transitions", status: "Available" },
-  { name: "X Layer DsrnRegistry (Mainnet 196)", domain: "Onchain commitments & lineage", status: "Available" },
-  { name: "CI Regression CLI (`npm run dsrn`)", domain: "GitHub Actions / local CI", status: "Available" },
-  { name: "Stateless Executable Replay Links & Markdown Reports", domain: "GitHub / Linear / Slack", status: "Available" },
+  { name: "Raw JSON / NDJSON App Log Capture + PII Redaction", domain: "Server & client logs", status: "Available" },
+  { name: "TapeOut X Layer Adapter (DSRN CPU[41] #16 32-bit, #6, #9, CPU[2] #10)", domain: "Deterministic transitions", status: "Available" },
+  { name: "X Layer DsrnRegistry v2 (Onchain TapeOut Verifier)", domain: "Onchain proofs & lineage", status: "Available" },
+  { name: "CI Regression CLI (npm run dsrn)", domain: "GitHub Actions / local CI", status: "Available" },
+  { name: "Stateless Executable Replay Links, .rcap Files & Issue Reports", domain: "GitHub / Linear / Slack", status: "Available" },
   { name: "Browser DOM & WebWorker Auto-Recorder", domain: "Web applications", status: "Experimental" },
   { name: "Go / Rust / Python Native Adapters", domain: "Multi-language runtimes", status: "Planned" },
 ] as const;
@@ -142,7 +142,7 @@ export default function LandingPage() {
       </section>
 
       {/* 2. THE PROBLEM — Static Bug Tickets vs Executable Replay Capsules */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-28">
         <Reveal>
           <div className="max-w-2xl">
             <h2 className="text-2xl font-semibold tracking-[-0.025em] text-[#FFFFFF] sm:text-3xl">
@@ -229,7 +229,7 @@ export default function LandingPage() {
 
       {/* 3. INTERACTIVE LAYERED REPLAY CAPSULE ANATOMY */}
       <section className="border-y border-[#302D25]/80 bg-[#0D0D0B]">
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-28">
           <Reveal>
             <div className="mb-10 max-w-2xl">
               <h2 className="text-2xl font-semibold tracking-[-0.025em] text-[#FFFFFF] sm:text-3xl">
@@ -257,7 +257,7 @@ export default function LandingPage() {
         id="interactive-circuit"
         className="border-y border-[#302D25]/80 bg-[#0D0D0B]"
       >
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-28">
           <Reveal>
             <div className="mb-8 max-w-3xl">
               <h2 className="text-2xl font-semibold tracking-[-0.025em] text-[#FFFFFF] sm:text-3xl">
@@ -278,7 +278,7 @@ export default function LandingPage() {
       </section>
 
       {/* 6. X LAYER PROVENANCE, TRUST & HONEST INTEGRATION STATUS */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-28">
         <div className="grid gap-12 lg:grid-cols-12">
           {/* Left: X Layer Provenance + Trust & Transparency */}
           <Reveal className="space-y-8 lg:col-span-5">
@@ -373,17 +373,24 @@ export default function LandingPage() {
 
       {/* 7. DEVELOPER WORKBENCH: 5-LINE SDK + REGRESSION CLI */}
       <section className="border-t border-[#302D25]/80 bg-[#0D0D0B]">
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-28">
           <Reveal>
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div className="max-w-2xl">
                 <h2 className="text-2xl font-semibold tracking-[-0.025em] text-[#FFFFFF] sm:text-3xl">
                   Capture in five lines, regress in CI
                 </h2>
-                <p className="mt-2.5 text-[15px] leading-7 text-[#A5A195]">
-                  Embed `createCapsuleRecorder` in your codebase or paste raw
-                  JSON logs in Studio, then verify every fix automatically with
-                  `npm run dsrn`.
+                <p className="mt-3 text-[15px] leading-7 text-[#A5A195]">
+                  Embed{" "}
+                  <code className="rounded border border-[#302D25] bg-[#171612] px-1.5 py-0.5 font-mono text-xs text-[#FFBD45]">
+                    createCapsuleRecorder
+                  </code>{" "}
+                  in your codebase or paste raw JSON logs in Studio, then verify
+                  every fix automatically with{" "}
+                  <code className="rounded border border-[#302D25] bg-[#171612] px-1.5 py-0.5 font-mono text-xs text-[#25B47A]">
+                    npm run dsrn
+                  </code>
+                  .
                 </p>
               </div>
               <Link
@@ -428,7 +435,7 @@ export default function LandingPage() {
 
       {/* 8. FINAL CTA */}
       <section className="border-t border-[#302D25]">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 py-20 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 px-5 py-24 sm:flex-row sm:items-center sm:px-8 sm:py-28">
           <div className="flex items-center gap-5">
             <DsrnMascot
               mood="happy"

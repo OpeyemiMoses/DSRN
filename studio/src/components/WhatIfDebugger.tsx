@@ -332,11 +332,11 @@ export function WhatIfDebugger({
     (replay.divergence.hasDivergence || origFailedAssertions > 0);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {/* Header & Quick Hypothesis Bar */}
-      <Card className="border-[#F2A900]/35 p-5">
-        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-          <div className="flex items-start gap-3">
+      <Card className="border-[#F2A900]/35 p-6">
+        <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
+          <div className="flex items-start gap-4">
             <DsrnMascot
               mood={
                 running
@@ -355,15 +355,17 @@ export function WhatIfDebugger({
                 <Wrench className="h-3.5 w-3.5 text-[#F2A900]" />
                 Interactive What-If Time-Travel Debugger
               </div>
-              <h2 className="mt-1 text-base font-semibold text-[#F5F1E8]">
+              <h2 className="mt-1.5 text-base font-semibold text-[#F5F1E8]">
                 Mutate, reorder, or patch events &amp; test your hypothesis live
                 on X Layer TapeOut
               </h2>
-              <p className="mt-1 text-xs leading-5 text-[#A5A195]">
+              <p className="mt-1.5 text-xs leading-5 text-[#A5A195]">
                 Edit initial values, tweak event deltas, mute a suspect webhook,
                 or strip duplicate faults—then re-run against{" "}
-                <code className="font-mono text-[#FFBD45]">CPU[41] #6</code> and
-                mint a linked child fix capsule (
+                <code className="font-mono text-[#FFBD45]">
+                  CPU[41] #{capsule.reference_model.circuit_id}
+                </code>{" "}
+                and mint a linked child fix capsule (
                 <code className="font-mono text-[#F5F1E8]">
                   parent_capsule_id
                 </code>
@@ -448,7 +450,7 @@ export function WhatIfDebugger({
             <span>Reorder · Mute · Patch Values</span>
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-3">
             {rows.map((row, idx) => {
               const isFirstDiv =
                 row.event.sequence === replay.divergence.firstDivergentSequence;
@@ -469,7 +471,7 @@ export function WhatIfDebugger({
               return (
                 <div
                   key={row.uid}
-                  className={`rounded-xl border p-3 transition-colors ${
+                  className={`rounded-xl border p-4 transition-colors ${
                     row.muted
                       ? "border-[#24221C] bg-[#0B0B0A]/60 opacity-50"
                       : isFirstDiv

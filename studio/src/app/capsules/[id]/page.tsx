@@ -27,7 +27,7 @@ export default function CapsuleDetailPage() {
 
   if (!entry) {
     return (
-      <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-5xl px-5 py-12 sm:px-8">
         <Breadcrumbs
           items={[
             { label: "Studio", href: "/studio" },
@@ -38,7 +38,7 @@ export default function CapsuleDetailPage() {
         <EmptyState
           icon={<Box className="h-5 w-5" />}
           title="Capsule not found in local workspace"
-          description={`No Replay Capsule with ID "${capsuleId}" is stored in this browser session. Capture a scenario or import its .capsule.json file.`}
+          description={`No Replay Capsule with ID "${capsuleId}" is stored in this browser session. Capture a scenario or import its .rcap or .json file.`}
           action={
             <div className="flex gap-2.5">
               <Link href="/capsules/new">
@@ -65,13 +65,13 @@ export default function CapsuleDetailPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${c.capsule_id}.capsule.json`;
+    a.download = `${c.capsule_id}.rcap`;
     a.click();
     URL.revokeObjectURL(url);
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-12">
       <Breadcrumbs
         items={[
           { label: "Studio", href: "/studio" },
@@ -80,7 +80,7 @@ export default function CapsuleDetailPage() {
         ]}
       />
 
-      <div className="flex flex-col justify-between gap-4 border-b border-[#2A2720] pb-6 lg:flex-row lg:items-end">
+      <div className="flex flex-col justify-between gap-5 border-b border-[#2A2720] pb-8 lg:flex-row lg:items-end">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone={diverged ? "error" : "success"}>
@@ -121,15 +121,15 @@ export default function CapsuleDetailPage() {
           </Link>
           <Button size="sm" variant="secondary" onClick={handleDownload}>
             <Download className="h-3.5 w-3.5" />
-            Export JSON
+            Export .rcap
           </Button>
         </div>
       </div>
 
       {/* Instant Forensic Incident Summary + One-Click Team Sharing */}
-      <ForensicSummaryStrip capsule={c} className="mt-6" />
+      <ForensicSummaryStrip capsule={c} className="mt-8" />
 
-      <div className="mt-4 rounded-xl border border-[#302D25] bg-[#12120F]/90 px-4 py-3">
+      <div className="mt-5 rounded-xl border border-[#302D25] bg-[#12120F]/90 px-5 py-4">
         <TeamShareBar
           capsule={c}
           publishedTxHash={entry.publishedTxHash}
@@ -138,8 +138,8 @@ export default function CapsuleDetailPage() {
       </div>
 
       {/* Commitment & Reference Model Grid */}
-      <div className="mt-6 grid gap-5 md:grid-cols-2">
-        <Card className="p-5">
+      <div className="mt-8 grid gap-6 md:grid-cols-2">
+        <Card className="p-6">
           <h2 className="text-sm font-semibold text-[#F5F1E8]">
             Integrity & Commitment Identity
           </h2>
@@ -173,12 +173,12 @@ export default function CapsuleDetailPage() {
           </dl>
         </Card>
 
-        <Card className="p-5">
+        <Card className="p-6">
           <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[#F5F1E8]">
             <TapeOutMark size={15} className="text-[#FFBD45]" />
             TapeOut Reference Model
           </h2>
-          <dl className="mt-4 space-y-2.5 text-xs">
+          <dl className="mt-5 space-y-3 text-xs">
             <div className="flex justify-between gap-2 border-b border-[#2A2720] pb-2">
               <dt className="text-[#A5A195]">Chain ID</dt>
               <dd className="inline-flex items-center gap-1.5 font-mono text-[#F5F1E8]">
@@ -218,49 +218,79 @@ export default function CapsuleDetailPage() {
         </Card>
       </div>
 
-      {/* Observed / Reconstructed / Assumed Provenance */}
-      <Card className="mt-6 p-5">
+      {/* 4-Tag Capture Provenance Board */}
+      <Card className="mt-8 p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-[#F5F1E8]">
-            Provenance & Reproducibility Classification
+            Capture Provenance &amp; Reproducibility
           </h2>
           <Badge tone="reconstructed">
             Level: {c.reproducibility.level}
           </Badge>
         </div>
 
-        <div className="mt-4 grid gap-4 md:grid-cols-3">
-          <div className="rounded-lg border border-[#25B47A]/25 bg-[#25B47A]/[0.05] p-3.5">
-            <Badge tone="observed">Observed</Badge>
-            <ul className="mt-2.5 space-y-1 font-mono text-[11px] text-[#D4D4E2]">
+        <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-lg border border-[#25B47A]/25 bg-[#25B47A]/[0.05] p-4">
+            <Badge tone="observed">CAPTURED</Badge>
+            <ul className="mt-3 space-y-1.5 font-mono text-[11px] text-[#D4D4E2]">
               {c.reproducibility.observed_fields.map((f) => (
                 <li key={f}>• {f}</li>
               ))}
             </ul>
           </div>
 
-          <div className="rounded-lg border border-[#E9A23B]/25 bg-[#E9A23B]/[0.05] p-3.5">
-            <Badge tone="reconstructed">Reconstructed</Badge>
-            <ul className="mt-2.5 space-y-1 font-mono text-[11px] text-[#D4D4E2]">
+          <div className="rounded-lg border border-[#E9A23B]/25 bg-[#E9A23B]/[0.05] p-4">
+            <Badge tone="reconstructed">RECONSTRUCTED</Badge>
+            <ul className="mt-3 space-y-1.5 font-mono text-[11px] text-[#D4D4E2]">
               {c.reproducibility.reconstructed_fields.map((f) => (
                 <li key={f}>• {f}</li>
               ))}
             </ul>
           </div>
 
-          <div className="rounded-lg border border-[#38BDF8]/25 bg-[#38BDF8]/[0.05] p-3.5">
-            <Badge tone="assumed">Assumed</Badge>
-            <ul className="mt-2.5 space-y-1.5 text-xs text-[#D4D4E2]">
-              {c.reproducibility.assumptions.map((a, i) => (
-                <li key={i}>• {a}</li>
-              ))}
-            </ul>
+          <div className="rounded-lg border border-[#F2A900]/30 bg-[#F2A900]/[0.06] p-4">
+            <Badge tone="warning">REDACTED</Badge>
+            {(c.reproducibility.redacted_fields ?? []).length === 0 ? (
+              <p className="mt-3 text-xs text-[#8E897C]">
+                No PII/secret fields redacted.
+              </p>
+            ) : (
+              <ul className="mt-3 space-y-1.5 font-mono text-[11px] text-[#FDE68A]">
+                {(c.reproducibility.redacted_fields ?? []).map((f) => (
+                  <li key={f}>• {f}</li>
+                ))}
+              </ul>
+            )}
           </div>
+
+          <div className="rounded-lg border border-[#E65B48]/25 bg-[#E65B48]/[0.05] p-4">
+            <Badge tone="error">UNAVAILABLE</Badge>
+            {(c.reproducibility.unavailable_fields ?? []).length === 0 ? (
+              <p className="mt-3 text-xs text-[#8E897C]">
+                No unavailable external inputs.
+              </p>
+            ) : (
+              <ul className="mt-3 space-y-1.5 font-mono text-[11px] text-[#FCA5A5]">
+                {(c.reproducibility.unavailable_fields ?? []).map((f) => (
+                  <li key={f}>• {f}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-5 rounded-lg border border-[#38BDF8]/25 bg-[#38BDF8]/[0.05] p-4">
+          <Badge tone="assumed">ASSUMED BOUNDARIES</Badge>
+          <ul className="mt-3 space-y-1.5 text-xs text-[#D4D4E2]">
+            {c.reproducibility.assumptions.map((a, i) => (
+              <li key={i}>• {a}</li>
+            ))}
+          </ul>
         </div>
       </Card>
 
       {/* Canonical Capsule JSON */}
-      <Card className="mt-6 p-5">
+      <Card className="mt-8 p-6">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-[#F5F1E8]">
             Replay Capsule v1 JSON Manifest

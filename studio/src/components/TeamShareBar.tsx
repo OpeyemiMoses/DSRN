@@ -59,49 +59,49 @@ export function ForensicSummaryStrip({
     <div
       className={`grid divide-y divide-[#2A2720] rounded-xl border border-[#302D25] bg-[#12120F]/95 md:grid-cols-3 md:divide-x md:divide-y-0 ${className}`}
     >
-      <div className="p-4">
+      <div className="p-5">
         <div className="font-mono text-[11px] uppercase tracking-wider text-[#787366]">
           1. Starting State
         </div>
-        <div className="mt-1.5 font-mono text-xs text-[#F5F1E8]">
+        <div className="mt-2 font-mono text-xs text-[#F5F1E8]">
           {summarizeInitialState(capsule.initial_state as Record<string, unknown>)}
         </div>
-        <div className="mt-1 text-xs text-[#A5A195]">
+        <div className="mt-1.5 text-xs text-[#A5A195]">
           {capsule.events.length} recorded event
           {capsule.events.length === 1 ? "" : "s"} · {capsule.scenario.domain}
         </div>
       </div>
 
-      <div className="p-4">
+      <div className="p-5">
         <div className="font-mono text-[11px] uppercase tracking-wider text-[#787366]">
           2. Exact Breaking Event
         </div>
         {div.has_divergence ? (
           <>
-            <div className="mt-1.5 flex items-center gap-1.5 font-mono text-xs font-semibold text-[#FDA4AF]">
+            <div className="mt-2 flex items-center gap-1.5 font-mono text-xs font-semibold text-[#FDA4AF]">
               <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#E65B48]" />
               <span>
                 Event #{div.first_divergent_sequence} ({div.first_divergent_event_id})
               </span>
             </div>
-            <div className="mt-1 font-mono text-xs text-[#A5A195]">
+            <div className="mt-1.5 font-mono text-xs text-[#A5A195]">
               {div.first_divergent_event_type}
             </div>
           </>
         ) : (
           <>
-            <div className="mt-1.5 flex items-center gap-1.5 font-mono text-xs font-semibold text-[#25B47A]">
+            <div className="mt-2 flex items-center gap-1.5 font-mono text-xs font-semibold text-[#25B47A]">
               <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
               <span>All {capsule.events.length} events matched</span>
             </div>
-            <div className="mt-1 text-xs text-[#A5A195]">
-              Zero divergence from TapeOut CPU[41] #6
+            <div className="mt-1.5 text-xs text-[#A5A195]">
+              Zero divergence from TapeOut CPU[41] #{capsule.reference_model.circuit_id}
             </div>
           </>
         )}
       </div>
 
-      <div className="p-4">
+      <div className="p-5">
         <div className="font-mono text-[11px] uppercase tracking-wider text-[#787366]">
           3. Observed Drift &amp; Invariants
         </div>
@@ -223,14 +223,14 @@ export function TeamShareBar({
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${capsule.capsule_id}.capsule.json`;
+    a.download = `${capsule.capsule_id}.rcap`;
     a.click();
     URL.revokeObjectURL(url);
   };
 
   return (
-    <div className={`space-y-2 ${className}`}>
-      <div className="flex flex-wrap items-center gap-2">
+    <div className={`space-y-3 ${className}`}>
+      <div className="flex flex-wrap items-center gap-2.5">
         <Button size="sm" onClick={() => void handleCopyReplayLink()}>
           {linkCopied ? (
             <>
@@ -287,7 +287,7 @@ export function TeamShareBar({
           onClick={handleDownloadJson}
         >
           <Download className="h-3.5 w-3.5" />
-          Export .capsule.json
+          Export .rcap
         </Button>
 
         {showAnchorLink && (

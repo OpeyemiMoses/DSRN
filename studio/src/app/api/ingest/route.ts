@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import {
   buildCapsuleFromReplay,
   capsuleIdToBytes32,
+  redactSensitiveData,
 } from "@dsrn/capsule/index";
 import {
   GenericStateAdapter,
@@ -51,11 +52,17 @@ export async function POST(request: Request) {
     let mode: "xlayer-live" | "local-tap02" = "xlayer-live";
     let capsuleId: string | undefined;
     let parentCapsuleId: string | null = null;
+    let redactedFields: string[] = [];
+    let unavailableFields: string[] = [];
 
     if (contentType.includes("application/json")) {
       try {
         const peek = JSON.parse(rawBody) as Record<string, unknown>;
         if (peek && typeof peek === "object" && !Array.isArray(peek)) {
+          const redaction = redactSensitiveData(peek);
+          redactedFields = redaction.redactedPaths.map(
+            (p) => `${p} (removed during capture)`,
+          );
           if (peek.mode === "local-tap02") mode = "local-tap02";
           if (typeof peek.capsuleId === "string" && peek.capsuleId.trim()) {
             capsuleId = peek.capsuleId.trim();
@@ -65,6 +72,11 @@ export async function POST(request: Request) {
             peek.parentCapsuleId.trim()
           ) {
             parentCapsuleId = peek.parentCapsuleId.trim();
+          }
+          if (Array.isArray(peek.unavailableFields)) {
+            unavailableFields = peek.unavailableFields
+              .filter((x): x is string => typeof x === "string" && x.trim().length > 0)
+              .map((x) => x.trim());
           }
         }
       } catch {
@@ -81,6 +93,8 @@ export async function POST(request: Request) {
       name: parsed.name,
       description: parsed.description,
       assertionRules: normalizeAssertionRules(parsed.assertionRules),
+      redactedFields,
+      unavailableFields,
     });
 
     const replay = await runReplay(

@@ -3,7 +3,14 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { verifyAndReplayCapsule, verifyCapsule } from "../src/capsule/index.js";
+import {
+  buildCapsuleFromReplay,
+  redactSensitiveData,
+  validateCapsuleSchema,
+  verifyAndReplayCapsule,
+  verifyCapsule,
+} from "../src/capsule/index.js";
+import { createWithdrawalReferenceScenario, runReplay } from "../src/core/index.js";
 import {
   compareEnvironments,
   createCapsuleRecorder,
@@ -257,5 +264,84 @@ describe("Gate 5 — Universal Capture SDK, Assertions, Cross-Environment Compar
     expect(resThrown.error).toBeInstanceOf(Error);
     expect(resThrown.hasDivergence).toBe(true);
     expect(resThrown.capsule?.scenario.domain).toBe("checkout-middleware");
+  }, 45_000);
+
+  it("redacts sensitive PII/secret fields, enforces 4-tag provenance honesty, and runs the withdrawal.rcap reference scenario on CPU[41] #16", async () => {
+    // 1. PII / secret auto-redaction
+    const { sanitized, redactedPaths } = redactSensitiveData({
+      domain: "wallet-service",
+      customerId: "cust_live_8812",
+      headers: {
+        authorization: "Bearer sk_live_secret_token",
+        apiKey: "key_999",
+      },
+      user: {
+        email: "alice@example.com",
+        balance: 80,
+      },
+    });
+    expect(redactedPaths).toEqual(
+      expect.arrayContaining([
+        "customerId",
+        "headers.authorization",
+        "headers.apiKey",
+        "user.email",
+      ]),
+    );
+    expect((sanitized as Record<string, unknown>).customerId).toBe("[REDACTED]");
+    expect(
+      ((sanitized as Record<string, unknown>).user as Record<string, unknown>)
+        .balance,
+    ).toBe(80);
+
+    // 2. withdrawal.rcap reference scenario ($0 -> +$100 -> -$30 -> +$10 -> $80 -> -$50)
+    const { adapter, initialState, events } = createWithdrawalReferenceScenario();
+    const xlayer = new TapeOutXLayerAdapter();
+    const loadedAdder32 = await loadDsrnAdder32Circuit(xlayer);
+
+    const replay = await runReplay(adapter, initialState, events, {
+      mode: "local-tap02",
+      adapter: xlayer,
+      loadedAdder32,
+    });
+
+    expect(replay.referenceModel.circuit_id).toBe(16);
+    expect(replay.divergence.hasDivergence).toBe(true);
+    expect(replay.divergence.firstDivergentSequence).toBe(5);
+    expect(replay.divergence.firstDivergentEventId).toBe(
+      "evt-05-second-withdrawal",
+    );
+    expect(replay.finalExpectedState.values.balance).toBe(30);
+    expect(replay.finalObservedState.values.balance).toBe(80);
+    expect(
+      replay.divergence.failedAssertions.some(
+        (a) => a.id === "second-withdrawal-accepted",
+      ),
+    ).toBe(true);
+
+    const capsule = buildCapsuleFromReplay(replay, {
+      capsuleId: "withdrawal-ref-test",
+    });
+    expect(verifyCapsule(capsule).valid).toBe(true);
+    expect(
+      (capsule.reproducibility.redacted_fields ?? []).some((f) =>
+        f.includes("capture.customerId"),
+      ),
+    ).toBe(true);
+    expect(
+      (capsule.reproducibility.unavailable_fields ?? []).some((f) =>
+        f.includes("external.gatewayResponse"),
+      ),
+    ).toBe(true);
+
+    // 3. Schema must reject false "exact" claim when redacted or unavailable fields exist
+    const falseExact = structuredClone(capsule);
+    falseExact.reproducibility.level = "exact";
+    falseExact.reproducibility.reconstructed_fields = [];
+    const schemaCheck = validateCapsuleSchema(falseExact);
+    expect(schemaCheck.valid).toBe(false);
+    if (!schemaCheck.valid) {
+      expect(schemaCheck.errors.join(" ")).toContain("redacted_fields");
+    }
   }, 45_000);
 });

@@ -205,9 +205,9 @@ export function LiveBugSandbox() {
   const reserveBreached = appState.walletBalance < 80000;
 
   return (
-    <Card className="p-5 sm:p-6">
+    <Card className="p-6 sm:p-7">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 border-b border-[#24221C] pb-4 lg:flex-row lg:items-center">
+      <div className="flex flex-col justify-between gap-5 border-b border-[#24221C] pb-6 lg:flex-row lg:items-center">
         <div className="flex items-start gap-3">
           <DsrnMascot
             mood={
@@ -265,10 +265,10 @@ export function LiveBugSandbox() {
       </div>
 
       {/* 2-Column Interactive App + Live Recorder */}
-      <div className="mt-5 grid gap-5 lg:grid-cols-12">
+      <div className="mt-6 grid gap-6 lg:grid-cols-12">
         {/* Left: Mini Checkout App UI */}
-        <div className="space-y-4 lg:col-span-6">
-          <div className="rounded-xl border border-[#302D25] bg-[#0A0A09] p-4 space-y-4">
+        <div className="space-y-5 lg:col-span-6">
+          <div className="rounded-xl border border-[#302D25] bg-[#0A0A09] p-5 space-y-5">
             <div className="flex items-center justify-between">
               <span className="font-mono text-[11px] uppercase tracking-wider text-[#8E897C]">
                 Simulated Checkout App State
@@ -412,8 +412,8 @@ export function LiveBugSandbox() {
         </div>
 
         {/* Right: Live DSRN SDK Event Stream + POST /api/ingest trigger */}
-        <div className="flex flex-col justify-between space-y-4 lg:col-span-6">
-          <div className="rounded-xl border border-[#302D25] bg-[#0A0A09] p-4 flex-1">
+        <div className="flex flex-col justify-between space-y-5 lg:col-span-6">
+          <div className="rounded-xl border border-[#302D25] bg-[#0A0A09] p-5 flex-1">
             <div className="flex items-center justify-between gap-2 border-b border-[#24221C] pb-2.5">
               <span className="font-mono text-[11px] uppercase tracking-wider text-[#8E897C]">
                 Recorded Event Buffer ({events.length})

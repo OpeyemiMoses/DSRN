@@ -246,12 +246,12 @@ export function TapeOutCircuitLab() {
   const activeAluOp = ALU_OPCODES[aluOp] ?? ALU_OPCODES[3];
 
   return (
-    <Card className="p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <Card className="p-6 sm:p-7">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
             <TapeOutMark size={16} className="text-[#FFBD45]" />
-            <h3 className="text-sm font-semibold text-[#F5F1E8]">
+            <h3 className="text-base font-semibold text-[#F5F1E8]">
               Multi-Circuit Live TapeOut Lab
             </h3>
             <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#25B47A]">
@@ -259,18 +259,17 @@ export function TapeOutCircuitLab() {
               X Layer 196 · 4 Verified Circuits (incl. DSRN #16)
             </span>
           </div>
-          <p className="mt-1 text-xs text-[#A5A195]">
-            Toggle individual bit wires across all three live X Layer mainnet
-            TapeOut circuits (combinational Adder, 4-bit ALU, and stateful
-            LATCH+REF via{" "}
+          <p className="mt-1.5 text-xs leading-5 text-[#A5A195]">
+            Test all four live X Layer mainnet TapeOut circuits (DSRN&apos;s
+            32-bit Adder, 8-bit Adder, 4-bit ALU, and stateful LATCH+REF via{" "}
             <code className="font-mono text-[#FFBD45]">step()</code>) and verify
-            bit-for-bit against local TAP-02.
+            bit-for-bit parity against local TAP-02.
           </p>
         </div>
       </div>
 
       <Tabs<CircuitTab>
-        className="mt-4"
+        className="mt-6"
         value={circuit}
         onChange={(next) => {
           setCircuit(next);
@@ -285,9 +284,9 @@ export function TapeOutCircuitLab() {
         ]}
       />
 
-      <div className="mt-5 space-y-5">
+      <div className="mt-6 space-y-6">
         {circuit === "adder32" && (
-          <div className="grid gap-5 lg:grid-cols-2">
+          <div className="grid gap-6 lg:grid-cols-2">
             <div className="space-y-4">
               <div className="rounded-lg border border-[#F2A900]/35 bg-[#F2A900]/[0.06] px-3 py-2 text-xs text-[#E6E1D6]">
                 <strong className="text-[#FFBD45]">

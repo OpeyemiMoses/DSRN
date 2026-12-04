@@ -61,22 +61,26 @@ export function diffStates(
 export function classifyReproducibility(input: {
   observed_fields: string[];
   reconstructed_fields: string[];
+  redacted_fields?: string[];
+  unavailable_fields?: string[];
   assumptions: string[];
   allConditionsCapturedForExactReplay: boolean;
   requestedLevel?: ReproducibilityLevel;
 }): ReproducibilityReport {
+  const redacted = input.redacted_fields ?? [];
+  const unavailable = input.unavailable_fields ?? [];
   const hasReconstructed = input.reconstructed_fields.length > 0;
   const hasAssumptions = input.assumptions.length > 0;
+  const hasMissing = redacted.length > 0 || unavailable.length > 0;
 
   let level: ReproducibilityLevel;
-  if (
-    input.requestedLevel === "cross-environment"
-  ) {
+  if (input.requestedLevel === "cross-environment") {
     level = "cross-environment";
   } else if (
     input.allConditionsCapturedForExactReplay &&
     !hasReconstructed &&
-    !hasAssumptions
+    !hasAssumptions &&
+    !hasMissing
   ) {
     level = "exact";
   } else {
@@ -87,6 +91,8 @@ export function classifyReproducibility(input: {
     level,
     observed_fields: [...input.observed_fields],
     reconstructed_fields: [...input.reconstructed_fields],
+    ...(redacted.length > 0 ? { redacted_fields: [...redacted] } : {}),
+    ...(unavailable.length > 0 ? { unavailable_fields: [...unavailable] } : {}),
     assumptions: [...input.assumptions],
   };
 }

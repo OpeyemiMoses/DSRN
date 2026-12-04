@@ -229,17 +229,33 @@ export function validateCapsuleSchema(input: unknown): CapsuleValidationResult {
     if (!isStringArray(input.reproducibility.assumptions)) {
       errors.push("reproducibility.assumptions must be a string array");
     }
+    if (
+      input.reproducibility.redacted_fields !== undefined &&
+      !isStringArray(input.reproducibility.redacted_fields)
+    ) {
+      errors.push("reproducibility.redacted_fields must be a string array");
+    }
+    if (
+      input.reproducibility.unavailable_fields !== undefined &&
+      !isStringArray(input.reproducibility.unavailable_fields)
+    ) {
+      errors.push("reproducibility.unavailable_fields must be a string array");
+    }
 
-    // DSRN.md §3 & §9 rule: never label partial reconstruction as exact replay
+    // DSRN.md §3 & §9 rule: never label partial reconstruction or redacted/missing inputs as exact replay
     if (
       level === "exact" &&
       ((Array.isArray(input.reproducibility.reconstructed_fields) &&
         input.reproducibility.reconstructed_fields.length > 0) ||
+        (Array.isArray(input.reproducibility.redacted_fields) &&
+          input.reproducibility.redacted_fields.length > 0) ||
+        (Array.isArray(input.reproducibility.unavailable_fields) &&
+          input.reproducibility.unavailable_fields.length > 0) ||
         (Array.isArray(input.reproducibility.assumptions) &&
           input.reproducibility.assumptions.length > 0))
     ) {
       errors.push(
-        'reproducibility.level cannot be "exact" when reconstructed_fields or assumptions are non-empty',
+        'reproducibility.level cannot be "exact" when reconstructed_fields, redacted_fields, unavailable_fields, or assumptions are non-empty',
       );
     }
   }

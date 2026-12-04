@@ -300,7 +300,7 @@ function VerifyPageInner() {
   const v = verifyRes?.verification ?? null;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-12">
       <Breadcrumbs
         items={[
           { label: "Studio", href: "/studio" },
@@ -308,12 +308,12 @@ function VerifyPageInner() {
         ]}
       />
 
-      <div className="flex items-center justify-between gap-4 border-b border-[#2A2720] pb-6">
+      <div className="flex items-center justify-between gap-6 border-b border-[#2A2720] pb-8">
         <div>
           <h1 className="text-2xl font-bold text-[#F5F1E8] sm:text-3xl">
             Verify a Replay Capsule &amp; Publish Proof
           </h1>
-          <p className="mt-1 text-sm text-[#A5A195]">
+          <p className="mt-2.5 max-w-2xl text-sm leading-6 text-[#A5A195]">
             Confirm a capsule file hasn&apos;t been altered, re-run it live on X
             Layer TapeOut to verify the exact same outcome, and check or publish
             its permanent fingerprint on X Layer.
@@ -338,8 +338,8 @@ function VerifyPageInner() {
       </div>
 
       {/* Input Panel */}
-      <Card className="mt-6 p-5">
-        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+      <Card className="mt-8 p-6">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm font-semibold text-[#F5F1E8]">
               Capsule Manifest Input
@@ -373,12 +373,12 @@ function VerifyPageInner() {
             )}
           </div>
 
-          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#38342B] bg-[#1B1A16] px-3 py-1.5 text-xs font-medium text-[#E2E2EE] hover:border-[#3E3E5C]">
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#38342B] bg-[#1B1A16] px-3.5 py-2 text-xs font-medium text-[#E2E2EE] hover:border-[#F2A900]">
             <Upload className="h-3.5 w-3.5" />
-            Upload .capsule.json
+            Upload .rcap / .json
             <input
               type="file"
-              accept=".json,application/json"
+              accept=".rcap,.json,application/json"
               onChange={(e) => void handleFileChange(e)}
               className="hidden"
             />
@@ -389,11 +389,11 @@ function VerifyPageInner() {
           rows={9}
           value={jsonText}
           onChange={(e) => setJsonText(e.target.value)}
-          placeholder="Paste a Replay Capsule v1 JSON payload, upload a .capsule.json file, or select a session capsule above..."
-          className="mt-3 w-full rounded-lg border border-[#302D25] bg-[#0A0A09] p-3 font-mono text-xs text-[#E2E2EE] placeholder:text-[#5A5A70] focus:border-[#F2A900] focus:outline-none"
+          placeholder="Paste a Replay Capsule v1 JSON payload, upload a .rcap or .capsule.json file, or select a session capsule above..."
+          className="mt-4 w-full rounded-lg border border-[#302D25] bg-[#0A0A09] p-4 font-mono text-xs text-[#E2E2EE] placeholder:text-[#5A5A70] focus:border-[#F2A900] focus:outline-none"
         />
 
-        <div className="mt-4 flex flex-wrap items-center gap-2.5">
+        <div className="mt-5 flex flex-wrap items-center gap-3">
           <Button
             onClick={() => void runVerifyJson(jsonText)}
             loading={verifying}
@@ -438,10 +438,10 @@ function VerifyPageInner() {
 
       {/* 3-Stage Verification Output */}
       {v && (
-        <div className="mt-6 space-y-5">
+        <div className="mt-8 space-y-6">
           {/* Stage 1: Offchain Schema + Canonical Hash */}
           <Card
-            className={`p-5 ${
+            className={`p-6 ${
               v.valid
                 ? "border-[#25B47A]/40 bg-[#25B47A]/[0.06]"
                 : "border-[#E65B48]/45 bg-[#E65B48]/[0.07]"
@@ -499,16 +499,19 @@ function VerifyPageInner() {
 
           {/* Stage 2: Live X Layer TapeOut Re-Replay */}
           {activeCapsule && (
-            <Card className="p-5">
-              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+            <Card className="p-6">
+              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
                   <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[#F5F1E8]">
                     <TapeOutMark size={15} className="text-[#FFBD45]" />
                     2. Live Re-Replay Check (TapeOut Circuit on X Layer)
                   </h2>
-                  <p className="mt-0.5 text-xs text-[#A5A195]">
-                    Re-runs the recorded events against live TapeOut circuit
-                    CPU[41] #6 to confirm anyone gets the exact same result.
+                  <p className="mt-1 text-xs leading-5 text-[#A5A195]">
+                    Re-runs the recorded events against live TapeOut circuit{" "}
+                    <span className="font-mono text-[#FFBD45]">
+                      CPU[41] #{activeCapsule.reference_model.circuit_id}
+                    </span>{" "}
+                    to confirm anyone gets the exact same result.
                   </p>
                 </div>
                 <Button
@@ -550,7 +553,7 @@ function VerifyPageInner() {
 
           {/* Stage 3: X Layer DsrnRegistry Publication & Read-Back */}
           {activeCapsule && (
-            <Card className="p-5">
+            <Card className="p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[#F5F1E8]">

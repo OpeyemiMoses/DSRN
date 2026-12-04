@@ -88,10 +88,10 @@ export default function StudioDashboardPage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-12">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 border-b border-[#302D25] pb-6 md:flex-row md:items-end">
-        <div className="flex items-center gap-4 min-w-0">
+      <div className="flex flex-col justify-between gap-6 border-b border-[#302D25] pb-8 md:flex-row md:items-end">
+        <div className="flex items-center gap-5 min-w-0">
           <DsrnMascot
             mood={
               totalCapsules === 0
@@ -107,14 +107,14 @@ export default function StudioDashboardPage() {
             <h1 className="text-2xl font-bold tracking-[-0.02em] text-[#F5F1E8] sm:text-3xl">
               DSRN Studio
             </h1>
-            <p className="mt-1.5 text-sm text-[#A5A195]">
+            <p className="mt-2.5 max-w-2xl text-sm leading-6 text-[#A5A195]">
               Run live scenarios, pinpoint the exact step where app behavior went
               wrong, and package tamper-proof Replay Capsules verified on X Layer.
             </p>
           </div>
         </div>
 
-        <div className="flex shrink-0 flex-nowrap items-center gap-2.5">
+        <div className="flex shrink-0 flex-nowrap items-center gap-3">
           <Link href="/capsules/new" className="shrink-0">
             <Button>
               <Plus className="h-4 w-4" />
@@ -148,39 +148,39 @@ export default function StudioDashboardPage() {
 
       {/* Real Session Metrics — clean borderless divider bar (no clunky mini-modals) */}
       <Reveal delayMs={60}>
-      <div className="mt-6 grid divide-y divide-[#2A2720] border-b border-[#2A2720] pb-6 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-        <div className="py-3 sm:py-0 sm:pr-6">
+      <div className="mt-8 grid divide-y divide-[#2A2720] border-b border-[#2A2720] pb-8 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <div className="py-4 sm:py-0 sm:pr-8">
           <div className="text-xs font-medium text-[#A5A195]">
             Session Capsules
           </div>
-          <div className="mt-1.5 font-mono text-3xl font-bold text-[#F5F1E8]">
+          <div className="mt-2 font-mono text-3xl font-bold text-[#F5F1E8]">
             {totalCapsules}
           </div>
-          <p className="mt-1 text-xs text-[#787366]">
+          <p className="mt-1.5 text-xs text-[#787366]">
             Capsules saved in this browser session
           </p>
         </div>
 
-        <div className="py-3 sm:px-6 sm:py-0">
+        <div className="py-4 sm:px-8 sm:py-0">
           <div className="text-xs font-medium text-[#A5A195]">
             Matched Replays
           </div>
-          <div className="mt-1.5 font-mono text-3xl font-bold text-[#25B47A]">
+          <div className="mt-2 font-mono text-3xl font-bold text-[#25B47A]">
             {matchedCount}
           </div>
-          <p className="mt-1 text-xs text-[#787366]">
+          <p className="mt-1.5 text-xs text-[#787366]">
             Runs where app behavior matched expected rules
           </p>
         </div>
 
-        <div className="py-3 sm:pl-6 sm:py-0">
+        <div className="py-4 sm:pl-8 sm:py-0">
           <div className="text-xs font-medium text-[#A5A195]">
             Detected Divergences
           </div>
-          <div className="mt-1.5 font-mono text-3xl font-bold text-[#E65B48]">
+          <div className="mt-2 font-mono text-3xl font-bold text-[#E65B48]">
             {divergedCount}
           </div>
-          <p className="mt-1 text-xs text-[#787366]">
+          <p className="mt-1.5 text-xs text-[#787366]">
             Bugs caught and traced to their first bad step
           </p>
         </div>
@@ -189,8 +189,8 @@ export default function StudioDashboardPage() {
 
       {/* Main Split: Session Capsules + Live X Layer Infrastructure */}
       <Reveal delayMs={140}>
-      <div className="mt-8 grid gap-6 lg:grid-cols-12">
-        <div className="space-y-4 lg:col-span-7">
+      <div className="mt-10 grid gap-8 lg:grid-cols-12">
+        <div className="space-y-5 lg:col-span-7">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold text-[#F5F1E8]">
               Recent Session Capsules
@@ -208,9 +208,9 @@ export default function StudioDashboardPage() {
             <EmptyState
               mascot={<DsrnMascot mood="curious" size={88} />}
               title="No capsules captured in this session yet"
-              description="Define any custom application scenario with your own state fields and assertions, import an existing .capsule.json file, or launch a built-in reference demo against X Layer TapeOut."
+              description="Define any custom application scenario with your own state fields and assertions, import an existing .rcap or .json file, or launch a built-in reference demo against X Layer TapeOut."
               action={
-                <div className="flex flex-wrap justify-center gap-2.5">
+                <div className="flex flex-wrap justify-center gap-3">
                   <Link href="/capsules/new">
                     <Button size="sm">
                       <Plus className="h-3.5 w-3.5" />
@@ -229,21 +229,21 @@ export default function StudioDashboardPage() {
                   <Link href="/capsules/new?tab=import">
                     <Button size="sm" variant="ghost">
                       <Upload className="h-3.5 w-3.5" />
-                      Import JSON
+                      Import .rcap
                     </Button>
                   </Link>
                 </div>
               }
             />
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-4">
               {capsules.slice(0, 6).map((entry) => {
                 const c = entry.capsule;
                 const diverged = c.divergence_summary.has_divergence;
                 return (
                   <Card
                     key={c.capsule_id}
-                    className="p-4 transition-colors hover:border-[#464135]"
+                    className="p-5 transition-colors hover:border-[#464135]"
                   >
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                       <div className="min-w-0">
@@ -297,7 +297,7 @@ export default function StudioDashboardPage() {
         </div>
 
         {/* Live X Layer & TapeOut Infrastructure Column */}
-        <div className="space-y-4 lg:col-span-5">
+        <div className="space-y-5 lg:col-span-5">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold text-[#F5F1E8]">
               Live X Layer Infrastructure
@@ -313,7 +313,7 @@ export default function StudioDashboardPage() {
             </Button>
           </div>
 
-          <Card className="p-5">
+          <Card className="p-6">
             <div className="flex items-center justify-between">
               <div className="inline-flex items-center gap-2 text-sm font-semibold text-[#F5F1E8]">
                 <TapeOutMark size={16} className="text-[#FFBD45]" />
@@ -326,27 +326,27 @@ export default function StudioDashboardPage() {
             </div>
 
             {status ? (
-              <dl className="mt-4 space-y-2.5 text-xs">
-                <div className="flex justify-between gap-2 border-b border-[#2A2720] pb-2">
+              <dl className="mt-5 space-y-3.5 text-xs">
+                <div className="flex justify-between gap-2 border-b border-[#2A2720] pb-2.5">
                   <dt className="text-[#A5A195]">Pinned Block</dt>
                   <dd className="font-mono text-[#F5F1E8]">
                     #{status.network.blockNumber}
                   </dd>
                 </div>
-                <div className="flex justify-between gap-2 border-b border-[#2A2720] pb-2">
+                <div className="flex justify-between gap-2 border-b border-[#2A2720] pb-2.5">
                   <dt className="text-[#A5A195]">Processors on X Layer</dt>
                   <dd className="font-mono text-[#F5F1E8]">
                     {status.network.cpuCount}
                   </dd>
                 </div>
-                <div className="flex justify-between gap-2 border-b border-[#2A2720] pb-2">
+                <div className="flex justify-between gap-2 border-b border-[#2A2720] pb-2.5">
                   <dt className="text-[#A5A195]">Active Circuit</dt>
                   <dd className="font-mono text-[#FFBD45]">
                     CPU[41] #{status.primaryCircuit.circuitId} (
                     {status.primaryCircuit.gateCount} NAND)
                   </dd>
                 </div>
-                <div className="flex justify-between gap-2 border-b border-[#2A2720] pb-2">
+                <div className="flex justify-between gap-2 border-b border-[#2A2720] pb-2.5">
                   <dt className="text-[#A5A195]">Processor Contract</dt>
                   <dd className="font-mono text-[#D4D4E2]">
                     {truncateHex(status.primaryCircuit.processor, 10, 6)}
@@ -360,12 +360,12 @@ export default function StudioDashboardPage() {
                 </div>
               </dl>
             ) : (
-              <div className="mt-4 h-32 animate-pulse rounded-lg bg-[#1B1A16]" />
+              <div className="mt-5 h-32 animate-pulse rounded-lg bg-[#1B1A16]" />
             )}
           </Card>
 
           {effectiveRegistryAddress ? (
-            <Card className="p-5">
+            <Card className="p-6">
               <div className="flex items-center justify-between">
                 <div className="inline-flex items-center gap-2 text-sm font-semibold text-[#F5F1E8]">
                   <XLayerMark size={15} className="text-[#F5F1E8]" />
@@ -419,18 +419,18 @@ export default function StudioDashboardPage() {
 
       {/* Compact link strip to dedicated /workbench page */}
       <Reveal delayMs={200}>
-        <div className="mt-8 rounded-xl border border-[#302D25] bg-[#12120F]/80 p-4 sm:p-5">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div className="mt-10 rounded-xl border border-[#302D25] bg-[#12120F]/80 p-6">
+          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
             <div>
               <h2 className="text-sm font-semibold text-[#F5F1E8]">
                 Developer Workbenches
               </h2>
-              <p className="mt-1 text-xs text-[#A5A195]">
+              <p className="mt-1.5 text-xs leading-5 text-[#A5A195]">
                 Open the Live App Bug-Capture Sandbox, 4-Circuit X Layer TapeOut
                 Lab, and Drop-In Stack &amp; CI Setup on their dedicated page.
               </p>
             </div>
-            <div className="flex shrink-0 flex-wrap gap-2">
+            <div className="flex shrink-0 flex-wrap gap-3">
               <Link href="/workbench">
                 <Button size="sm" variant="secondary">
                   Open Workbenches

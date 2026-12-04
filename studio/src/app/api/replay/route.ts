@@ -4,6 +4,7 @@ import {
   capsuleIdToBytes32,
 } from "@dsrn/capsule/index";
 import {
+  createWithdrawalReferenceScenario,
   GenericStateAdapter,
   normalizeAssertionRules,
   runReplay,
@@ -33,7 +34,7 @@ export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
   try {
     const body = (await request.json().catch(() => ({}))) as {
-      domain?: "game-state" | "ledger-checkout" | "custom";
+      domain?: "game-state" | "ledger-checkout" | "withdrawal" | "custom";
       injectDesyncBug?: boolean;
       mode?: "xlayer-live" | "local-tap02";
       capsuleId?: string;
@@ -52,6 +53,31 @@ export async function POST(request: Request) {
 
     const mode = body.mode === "local-tap02" ? "local-tap02" : "xlayer-live";
     const xlayer = getXLayerAdapter();
+
+    if (body.domain === "withdrawal") {
+      const loadedAdder32 = await getCachedAdder32Circuit(xlayer);
+      const { adapter, initialState, events } =
+        createWithdrawalReferenceScenario();
+      const replay = await runReplay(adapter, initialState, events, {
+        mode,
+        adapter: xlayer,
+        loadedAdder32,
+      });
+      const capsule = buildCapsuleFromReplay<
+        GenericRegisterState,
+        GenericEventPayload
+      >(replay, {
+        capsuleId: body.capsuleId?.trim() || "withdrawal-rcap-ref",
+        parentCapsuleId: body.parentCapsuleId?.trim() || null,
+      });
+      return NextResponse.json({
+        ok: true,
+        domain: "withdrawal",
+        replay,
+        capsule,
+        capsuleIdBytes32: capsuleIdToBytes32(capsule.capsule_id),
+      });
+    }
 
     if (body.domain === "custom") {
       const loadedAdder32 = await getCachedAdder32Circuit(xlayer);

@@ -63,6 +63,8 @@ export interface ReproducibilityReport {
   level: ReproducibilityLevel;
   observed_fields: string[];
   reconstructed_fields: string[];
+  redacted_fields?: string[];
+  unavailable_fields?: string[];
   assumptions: string[];
 }
 
@@ -180,6 +182,8 @@ export interface ScenarioAdapter<
   describeProvenance(): {
     observed_fields: string[];
     reconstructed_fields: string[];
+    redacted_fields?: string[];
+    unavailable_fields?: string[];
     assumptions: string[];
     allConditionsCapturedForExactReplay: boolean;
   };

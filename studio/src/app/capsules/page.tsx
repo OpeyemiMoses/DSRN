@@ -50,22 +50,22 @@ export default function CapsulesListPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${capsuleId}.capsule.json`;
+    a.download = `${capsuleId}.rcap`;
     a.click();
     URL.revokeObjectURL(url);
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-12">
       <Breadcrumbs items={[{ label: "Studio", href: "/studio" }, { label: "Capsules" }]} />
 
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div className="flex flex-col justify-between gap-5 border-b border-[#2A2720] pb-8 sm:flex-row sm:items-end">
         <div>
           <h1 className="text-2xl font-bold text-[#F5F1E8] sm:text-3xl">
             Replay Capsules
           </h1>
-          <p className="mt-1 text-sm text-[#A5A195]">
-            Browse, export, replay, and verify the portable Replay Capsules
+          <p className="mt-2.5 max-w-2xl text-sm leading-6 text-[#A5A195]">
+            Browse, export (.rcap), replay, and verify the portable Replay Capsules
             saved in this browser session.
           </p>
         </div>
@@ -77,7 +77,7 @@ export default function CapsulesListPage() {
         </Link>
       </div>
 
-      <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <Tabs<FilterTab>
           value={filter}
           onChange={setFilter}
@@ -145,7 +145,7 @@ export default function CapsulesListPage() {
         </div>
       </div>
 
-      <div className="mt-6">
+      <div className="mt-8">
         {filtered.length === 0 ? (
           <EmptyState
             mascot={<DsrnMascot mood="curious" size={88} />}
@@ -156,7 +156,7 @@ export default function CapsulesListPage() {
             }
             description={
               capsules.length === 0
-                ? "Capture a live multiplayer desync scenario on X Layer TapeOut or import a Replay Capsule v1 JSON file."
+                ? "Capture any application scenario on X Layer TapeOut or import a Replay Capsule v1 (.rcap / .json) file."
                 : "Try clearing your search query or switching to the All tab."
             }
             action={
@@ -181,14 +181,14 @@ export default function CapsulesListPage() {
         ) : viewMode === "lineage" ? (
           <SessionCapsuleLineageTree capsules={filtered} />
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-4">
             {filtered.map((entry) => {
               const c = entry.capsule;
               const diverged = c.divergence_summary.has_divergence;
               return (
-                <Card key={c.capsule_id} className="p-4 sm:p-5">
-                  <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                    <div className="min-w-0 space-y-1.5">
+                <Card key={c.capsule_id} className="p-6">
+                  <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="min-w-0 space-y-2.5">
                       <div className="flex flex-wrap items-center gap-2">
                         <Link
                           href={`/capsules/${encodeURIComponent(c.capsule_id)}`}
@@ -246,7 +246,7 @@ export default function CapsulesListPage() {
                       <Button
                         size="sm"
                         variant="ghost"
-                        aria-label="Export JSON"
+                        aria-label="Export .rcap"
                         onClick={() => downloadCapsule(c.capsule_id, c)}
                       >
                         <Download className="h-3.5 w-3.5" />

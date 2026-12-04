@@ -107,7 +107,7 @@ export default function RegistryExplorerPage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-12">
       <Breadcrumbs
         items={[
           { label: "Studio", href: "/studio" },
@@ -115,7 +115,7 @@ export default function RegistryExplorerPage() {
         ]}
       />
 
-      <div className="flex flex-col justify-between gap-4 border-b border-[#2A2720] pb-6 lg:flex-row lg:items-end">
+      <div className="flex flex-col justify-between gap-6 border-b border-[#2A2720] pb-8 lg:flex-row lg:items-end">
         <div>
           <div className="flex items-center gap-3 font-mono text-xs">
             <span className="inline-flex items-center gap-1.5 text-[#E8E8F2]">
@@ -127,10 +127,10 @@ export default function RegistryExplorerPage() {
               {deployed ? "Contract Live" : "Awaiting Mainnet Deploy"}
             </span>
           </div>
-          <h1 className="mt-2 text-2xl font-bold text-[#F5F1E8] sm:text-3xl">
+          <h1 className="mt-2.5 text-2xl font-bold text-[#F5F1E8] sm:text-3xl">
             X Layer Proof Registry
           </h1>
-          <p className="mt-1 text-sm text-[#A5A195]">
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[#A5A195]">
             Public onchain record of Replay Capsule fingerprints, TapeOut
             circuit references, and version history published to X Layer—keeping
             private app files offchain.
@@ -208,8 +208,8 @@ DEPLOYER_PRIVATE_KEY=0x... npm run e2e:xlayer`}
           />
         </div>
       ) : deployed ? (
-        <div className="mt-6 space-y-4">
-          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="mt-8 space-y-6">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[#A5A195]">
               <span>Contract: {activeAddr}</span>
               {activeAddr && (
@@ -292,11 +292,11 @@ DEPLOYER_PRIVATE_KEY=0x... npm run e2e:xlayer`}
           {viewMode === "lineage" ? (
             <OnChainRegistryLineageTree records={filtered} />
           ) : (
-          <div className="space-y-3">
+          <div className="space-y-4">
             {filtered.map((rec) => (
-              <Card key={rec.capsuleIdBytes32} className="p-4">
-                <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                  <div className="min-w-0 space-y-1 font-mono text-xs">
+              <Card key={rec.capsuleIdBytes32} className="p-6">
+                <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                  <div className="min-w-0 space-y-2 font-mono text-xs">
                     <div className="flex flex-wrap items-center gap-2">
                       <ShieldCheck className="h-4 w-4 text-[#25B47A]" />
                       <span className="font-semibold text-[#F5F1E8]">

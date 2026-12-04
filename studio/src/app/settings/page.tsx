@@ -79,24 +79,24 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-3xl px-5 py-10 sm:px-8 sm:py-12">
       <Breadcrumbs
         items={[{ label: "Studio", href: "/studio" }, { label: "Settings" }]}
       />
 
-      <div className="border-b border-[#2A2720] pb-6">
+      <div className="border-b border-[#2A2720] pb-8">
         <h1 className="text-2xl font-bold text-[#F5F1E8] sm:text-3xl">
           Workspace Settings
         </h1>
-        <p className="mt-1 text-sm text-[#A5A195]">
+        <p className="mt-2.5 text-sm leading-6 text-[#A5A195]">
           Manage your connected wallet, local session capsules, and X Layer
           network connection.
         </p>
       </div>
 
-      <div className="mt-6 space-y-5">
+      <div className="mt-8 space-y-6">
         {/* 1. Browser Wallet */}
-        <Card className="p-5">
+        <Card className="p-6">
           <h2 className="text-sm font-semibold text-[#F5F1E8]">
             Wallet Connection
           </h2>
@@ -160,7 +160,7 @@ export default function SettingsPage() {
         </Card>
 
         {/* 2. Local Workspace Storage */}
-        <Card className="p-5">
+        <Card className="p-6">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
               <h2 className="text-sm font-semibold text-[#F5F1E8]">
@@ -199,7 +199,7 @@ export default function SettingsPage() {
         </Card>
 
         {/* 3. Connected Network Summary */}
-        <Card className="p-5">
+        <Card className="p-6">
           <div className="flex items-center justify-between gap-2">
             <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[#F5F1E8]">
               <XLayerMark size={14} className="text-[#F5F1E8]" />

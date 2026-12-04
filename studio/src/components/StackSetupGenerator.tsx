@@ -254,17 +254,17 @@ jobs:
   };
 
   return (
-    <Card className="p-5 sm:p-6">
-      <div className="flex flex-col justify-between gap-4 border-b border-[#24221C] pb-4 lg:flex-row lg:items-end">
+    <Card className="p-6 sm:p-7">
+      <div className="flex flex-col justify-between gap-5 border-b border-[#24221C] pb-6 lg:flex-row lg:items-end">
         <div>
           <div className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#FFBD45]">
             <Code2 className="h-3.5 w-3.5 text-[#F2A900]" />
             Drop-In Stack &amp; CI Setup Generator
           </div>
-          <h3 className="mt-1 text-base font-semibold text-[#F5F1E8]">
+          <h3 className="mt-1.5 text-base font-semibold text-[#F5F1E8]">
             Wire DSRN into your backend or CI pipeline in 60 seconds
           </h3>
-          <p className="mt-1 text-xs text-[#A5A195]">
+          <p className="mt-1.5 text-xs leading-5 text-[#A5A195]">
             Customize your service domain, copy tested integration code for your
             stack, or fire a real live smoke trace to{" "}
             <code className="font-mono text-[#FFBD45]">POST /api/ingest</code>{" "}
@@ -295,7 +295,7 @@ jobs:
       </div>
 
       <Tabs<StackId>
-        className="mt-4"
+        className="mt-6"
         value={stack}
         onChange={setStack}
         items={[
@@ -307,7 +307,7 @@ jobs:
         ]}
       />
 
-      <div className="mt-4 overflow-hidden rounded-xl border border-[#302D25] bg-[#0A0A09]">
+      <div className="mt-5 overflow-hidden rounded-xl border border-[#302D25] bg-[#0A0A09]">
         <div className="flex items-center justify-between gap-2 border-b border-[#24221C] bg-[#12120F] px-4 py-2">
           <div className="flex min-w-0 items-center gap-2">
             <Terminal className="h-3.5 w-3.5 shrink-0 text-[#F2A900]" />

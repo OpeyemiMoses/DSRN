@@ -164,8 +164,8 @@ function NewCapsuleWizardInner() {
 
   // Built-in demo tab options
   const [demoDomain, setDemoDomain] = useState<
-    "game-state" | "ledger-checkout"
-  >("game-state");
+    "withdrawal" | "game-state" | "ledger-checkout"
+  >("withdrawal");
   const [injectDesyncBug, setInjectDesyncBug] = useState(true);
 
   const [running, setRunning] = useState(false);
@@ -459,7 +459,7 @@ function NewCapsuleWizardInner() {
   const fieldNames = fields.map((f) => f.name).filter(Boolean);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-12">
       <Breadcrumbs
         items={[
           { label: "Studio", href: "/studio" },
@@ -468,15 +468,16 @@ function NewCapsuleWizardInner() {
         ]}
       />
 
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex items-center justify-between gap-6 border-b border-[#2A2720] pb-8">
         <div>
           <h1 className="text-2xl font-bold text-[#F5F1E8] sm:text-3xl">
             Create or Import a Replay Capsule
           </h1>
-          <p className="mt-1 text-sm text-[#A5A195]">
+          <p className="mt-2.5 max-w-2xl text-sm leading-6 text-[#A5A195]">
             Build a custom scenario for any application domain, paste raw JSON
-            or NDJSON app logs, run a built-in demo, or import an existing
-            `.capsule.json` file.
+            or NDJSON app logs, run a built-in reference scenario, or import an
+            existing <span className="font-mono text-[#D4CFC4]">.rcap</span> or{" "}
+            <span className="font-mono text-[#D4CFC4]">.capsule.json</span> file.
           </p>
         </div>
         <DsrnMascot
@@ -497,24 +498,24 @@ function NewCapsuleWizardInner() {
       </div>
 
       <Tabs<WizardTab>
-        className="mt-6"
+        className="mt-8"
         value={tab}
         onChange={setTab}
         items={[
           { id: "custom", label: "Custom Scenario Builder" },
           { id: "trace", label: "Paste App Log / JSON Trace" },
-          { id: "demos", label: "Built-In Demos" },
-          { id: "import", label: "Import Capsule JSON" },
+          { id: "demos", label: "Reference Scenarios" },
+          { id: "import", label: "Import .rcap / JSON" },
         ]}
       />
 
       {/* TAB 1: UNIVERSAL CUSTOM SCENARIO BUILDER */}
       {tab === "custom" && (
-        <div className="mt-6 space-y-6">
-          <div className="grid gap-6 lg:grid-cols-12">
+        <div className="mt-8 space-y-8">
+          <div className="grid gap-8 lg:grid-cols-12">
             {/* Left: Domain Metadata + Arbitrary Initial State Fields */}
-            <div className="space-y-5 lg:col-span-5">
-              <Card className="p-5 space-y-4">
+            <div className="space-y-6 lg:col-span-5">
+              <Card className="p-6 space-y-5">
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="text-sm font-semibold text-[#F5F1E8]">
                     1. Your App &amp; Initial State
@@ -556,9 +557,9 @@ function NewCapsuleWizardInner() {
                 </div>
 
                 <div>
-                  <div className="mb-2 flex items-center justify-between">
+                  <div className="mb-2.5 flex items-center justify-between">
                     <span className="text-xs font-medium text-[#C4C4D4]">
-                      State Fields (0–255 per register)
+                      State Fields (32-bit · CPU[41] #16)
                     </span>
                     <button
                       type="button"
@@ -575,9 +576,9 @@ function NewCapsuleWizardInner() {
                     </button>
                   </div>
 
-                  <div className="space-y-2">
+                  <div className="space-y-2.5">
                     {fields.map((f, idx) => (
-                      <div key={idx} className="flex items-center gap-2">
+                      <div key={idx} className="flex items-center gap-2.5">
                         <input
                           type="text"
                           value={f.name}
@@ -591,12 +592,12 @@ function NewCapsuleWizardInner() {
                             )
                           }
                           placeholder="field name"
-                          className="h-8 flex-1 rounded-lg border border-[#302D25] bg-[#0A0A09] px-2.5 font-mono text-xs text-[#F5F1E8]"
+                          className="h-9 flex-1 rounded-lg border border-[#302D25] bg-[#0A0A09] px-3 font-mono text-xs text-[#F5F1E8]"
                         />
                         <input
                           type="number"
                           min={0}
-                          max={255}
+                          max={2147483647}
                           value={f.initial}
                           onChange={(e) =>
                             setFields((prev) =>
@@ -607,7 +608,7 @@ function NewCapsuleWizardInner() {
                                       initial: Math.max(
                                         0,
                                         Math.min(
-                                          255,
+                                          2_147_483_647,
                                           Number(e.target.value) || 0,
                                         ),
                                       ),
@@ -616,7 +617,7 @@ function NewCapsuleWizardInner() {
                               ),
                             )
                           }
-                          className="h-8 w-20 rounded-lg border border-[#302D25] bg-[#0A0A09] px-2.5 font-mono text-xs text-[#F5F1E8]"
+                          className="h-9 w-28 rounded-lg border border-[#302D25] bg-[#0A0A09] px-3 font-mono text-xs text-[#F5F1E8]"
                         />
                         <button
                           type="button"
@@ -698,14 +699,14 @@ function NewCapsuleWizardInner() {
             </div>
 
             {/* Right: Custom Events & Observed App Outputs */}
-            <div className="space-y-4 lg:col-span-7">
-              <Card className="p-5">
-                <div className="flex items-center justify-between">
+            <div className="space-y-6 lg:col-span-7">
+              <Card className="p-6">
+                <div className="flex items-center justify-between gap-4">
                   <div>
                     <h2 className="text-sm font-semibold text-[#F5F1E8]">
                       2. Ordered Events &amp; Observed App Behavior
                     </h2>
-                    <p className="mt-0.5 text-xs text-[#A5A195]">
+                    <p className="mt-1 text-xs leading-5 text-[#A5A195]">
                       Define what each event should change, and optionally enter
                       what your app actually produced (or inject a dropped /
                       duplicate event).
@@ -734,11 +735,11 @@ function NewCapsuleWizardInner() {
                   </Button>
                 </div>
 
-                <div className="mt-4 space-y-3">
+                <div className="mt-5 space-y-4">
                   {events.map((evt, idx) => (
                     <div
                       key={idx}
-                      className="rounded-xl border border-[#2A2720] bg-[#0A0A09] p-3.5 space-y-2.5"
+                      className="rounded-xl border border-[#2A2720] bg-[#0A0A09] p-4 space-y-3.5"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2 font-mono text-xs">
@@ -830,8 +831,8 @@ function NewCapsuleWizardInner() {
                           </label>
                           <input
                             type="number"
-                            min={-255}
-                            max={255}
+                            min={-2147483647}
+                            max={2147483647}
                             value={evt.delta}
                             onChange={(e) =>
                               setEvents((prev) =>
@@ -885,7 +886,7 @@ function NewCapsuleWizardInner() {
                           <input
                             type="number"
                             min={0}
-                            max={255}
+                            max={2147483647}
                             value={evt.overrideValue}
                             placeholder="matches rule"
                             onChange={(e) =>
@@ -1011,7 +1012,7 @@ function NewCapsuleWizardInner() {
                           <input
                             type="number"
                             min={0}
-                            max={255}
+                            max={2147483647}
                             value={a.value}
                             onChange={(e) =>
                               setAssertionDrafts((prev) =>
@@ -1118,19 +1119,19 @@ function NewCapsuleWizardInner() {
 
       {/* TAB 2: PASTE RAW APP LOG / JSON TRACE */}
       {tab === "trace" && (
-        <div className="mt-6 space-y-5">
-          <Card className="p-5 space-y-4">
-            <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+        <div className="mt-8 space-y-6">
+          <Card className="p-6 space-y-5">
+            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
               <div>
                 <h2 className="text-sm font-semibold text-[#F5F1E8]">
                   Paste Structured App Logs or JSON Event Trace
                 </h2>
-                <p className="mt-0.5 text-xs text-[#A5A195]">
-                  Paste a JSON object (`initialState`, `events`, optional
-                  `assertions`), an array of log entries, or newline-delimited
-                  NDJSON straight from your app. DSRN parses it, runs every
-                  transition on X Layer TapeOut, and packages a shareable
-                  executable Replay Capsule.
+                <p className="mt-1 text-xs leading-5 text-[#A5A195]">
+                  Paste a JSON object (initialState, events, optional
+                  assertions), an array of log entries, or newline-delimited
+                  NDJSON straight from your app. Sensitive PII/secret keys are
+                  auto-redacted, transitions run on X Layer TapeOut CPU[41] #16,
+                  and a shareable Replay Capsule is generated.
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-2">
@@ -1219,27 +1220,58 @@ function NewCapsuleWizardInner() {
         </div>
       )}
 
-      {/* TAB 2: BUILT-IN DEMOS */}
+      {/* TAB 3: BUILT-IN REFERENCE SCENARIOS */}
       {tab === "demos" && (
-        <div className="mt-6 space-y-5">
-          <Card className="p-5 space-y-4">
-            <h2 className="text-sm font-semibold text-[#F5F1E8]">
-              Quick-Run Built-In Reference Demos
-            </h2>
-            <div className="grid gap-3 sm:grid-cols-2">
+        <div className="mt-8 space-y-6">
+          <Card className="p-6 space-y-5">
+            <div>
+              <h2 className="text-sm font-semibold text-[#F5F1E8]">
+                Quick-Run Reference Scenarios
+              </h2>
+              <p className="mt-1 text-xs leading-5 text-[#A5A195]">
+                Example scenarios to test DSRN immediately—DSRN works on any
+                stateful application domain via the Custom Builder, Log Trace
+                tab, or SDK.
+              </p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <button
+                type="button"
+                onClick={() => setDemoDomain("withdrawal")}
+                className={`rounded-xl border p-5 text-left transition-colors cursor-pointer ${
+                  demoDomain === "withdrawal"
+                    ? "border-[#F2A900] bg-[#F2A900]/12"
+                    : "border-[#302D25] bg-[#0A0A09] hover:border-[#464135]"
+                }`}
+              >
+                <div className="font-mono text-xs font-semibold text-[#FFBD45]">
+                  withdrawal.rcap
+                </div>
+                <div className="mt-1 text-sm font-semibold text-[#F5F1E8]">
+                  Withdrawal Stale Balance
+                </div>
+                <p className="mt-1.5 text-xs leading-5 text-[#A5A195]">
+                  $0 → +$100 → −$30 → +$10 → $80 → −$50. TapeOut #16 expects $30
+                  ACCEPTED; app observes $80 REJECTED.
+                </p>
+              </button>
+
               <button
                 type="button"
                 onClick={() => setDemoDomain("game-state")}
-                className={`rounded-xl border p-4 text-left cursor-pointer ${
+                className={`rounded-xl border p-5 text-left transition-colors cursor-pointer ${
                   demoDomain === "game-state"
                     ? "border-[#F2A900] bg-[#F2A900]/12"
-                    : "border-[#302D25] bg-[#0A0A09]"
+                    : "border-[#302D25] bg-[#0A0A09] hover:border-[#464135]"
                 }`}
               >
-                <div className="text-sm font-semibold text-[#F5F1E8]">
+                <div className="font-mono text-xs text-[#8E897C]">
+                  game-state
+                </div>
+                <div className="mt-1 text-sm font-semibold text-[#F5F1E8]">
                   Multiplayer Game Desync
                 </div>
-                <p className="mt-1 text-xs text-[#A5A195]">
+                <p className="mt-1.5 text-xs leading-5 text-[#A5A195]">
                   Two players + 2D coordinate arena. clientB applies a duplicate
                   item event at step #4.
                 </p>
@@ -1248,37 +1280,42 @@ function NewCapsuleWizardInner() {
               <button
                 type="button"
                 onClick={() => setDemoDomain("ledger-checkout")}
-                className={`rounded-xl border p-4 text-left cursor-pointer ${
+                className={`rounded-xl border p-5 text-left transition-colors cursor-pointer ${
                   demoDomain === "ledger-checkout"
                     ? "border-[#F2A900] bg-[#F2A900]/12"
-                    : "border-[#302D25] bg-[#0A0A09]"
+                    : "border-[#302D25] bg-[#0A0A09] hover:border-[#464135]"
                 }`}
               >
-                <div className="text-sm font-semibold text-[#F5F1E8]">
-                  Checkout &amp; Ledger Double-Charge
+                <div className="font-mono text-xs text-[#8E897C]">
+                  ledger-checkout
                 </div>
-                <p className="mt-1 text-xs text-[#A5A195]">
+                <div className="mt-1 text-sm font-semibold text-[#F5F1E8]">
+                  Checkout Double-Charge
+                </div>
+                <p className="mt-1.5 text-xs leading-5 text-[#A5A195]">
                   Two backend checkout nodes. nodeB double-charges a retried
                   payment webhook at tx-3.
                 </p>
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <label className="inline-flex items-center gap-2 text-xs text-[#D4D4E2] cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={injectDesyncBug}
-                  onChange={(e) => setInjectDesyncBug(e.target.checked)}
-                  className="accent-[#F2A900]"
-                />
-                Include desync bug (uncheck for fixed regression run)
-              </label>
-            </div>
+            {demoDomain !== "withdrawal" && (
+              <div className="flex flex-wrap items-center gap-3">
+                <label className="inline-flex items-center gap-2 text-xs text-[#D4D4E2] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={injectDesyncBug}
+                    onChange={(e) => setInjectDesyncBug(e.target.checked)}
+                    className="accent-[#F2A900]"
+                  />
+                  Include desync bug (uncheck for fixed regression run)
+                </label>
+              </div>
+            )}
 
             <Button onClick={() => void handleRunBuiltinDemo()} loading={running}>
               <Play className="h-4 w-4" />
-              Capture Demo on X Layer
+              Capture Reference Scenario on X Layer
             </Button>
           </Card>
 
@@ -1304,26 +1341,26 @@ function NewCapsuleWizardInner() {
         </div>
       )}
 
-      {/* TAB 3: IMPORT CAPSULE JSON */}
+      {/* TAB 4: IMPORT CAPSULE (.rcap / JSON) */}
       {tab === "import" && (
-        <div className="mt-6 space-y-5">
-          <Card className="p-5">
-            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="mt-8 space-y-6">
+          <Card className="p-6">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div>
                 <h2 className="text-sm font-semibold text-[#F5F1E8]">
-                  Import Replay Capsule v1 JSON
+                  Import Replay Capsule v1 (.rcap / JSON)
                 </h2>
-                <p className="mt-0.5 text-xs text-[#A5A195]">
+                <p className="mt-1 text-xs leading-5 text-[#A5A195]">
                   Schema validation and canonical SHA-256 fingerprint checking
                   run before importing.
                 </p>
               </div>
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#38342B] bg-transparent px-3 py-2 text-xs font-medium text-[#E2E2EE] hover:border-[#F2A900]">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#38342B] bg-transparent px-3.5 py-2 text-xs font-medium text-[#E2E2EE] hover:border-[#F2A900]">
                 <Upload className="h-3.5 w-3.5" />
-                Upload .capsule.json
+                Upload .rcap / .json
                 <input
                   type="file"
-                  accept=".json,application/json"
+                  accept=".rcap,.json,application/json"
                   onChange={(e) => void handleFileUpload(e)}
                   className="hidden"
                 />

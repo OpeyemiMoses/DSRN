@@ -87,6 +87,8 @@ export class GenericStateAdapter
   readonly adapterVersion = "0.1.0";
   readonly scenario: ScenarioDescriptor;
   readonly assertionRules: StateAssertionRule[];
+  readonly redactedFields: string[];
+  readonly unavailableFields: string[];
 
   readonly referenceModel: ReferenceModelDescriptor = {
     kind: "tapeout-circuit",
@@ -99,9 +101,13 @@ export class GenericStateAdapter
   constructor(
     descriptor?: Partial<ScenarioDescriptor> & {
       assertionRules?: StateAssertionRule[];
+      redactedFields?: string[];
+      unavailableFields?: string[];
     },
   ) {
     this.assertionRules = normalizeAssertionRules(descriptor?.assertionRules);
+    this.redactedFields = descriptor?.redactedFields ?? [];
+    this.unavailableFields = descriptor?.unavailableFields ?? [];
     this.scenario = {
       type: descriptor?.type?.trim() || "application-state",
       domain: descriptor?.domain?.trim() || "custom",
@@ -275,14 +281,135 @@ export class GenericStateAdapter
         "events[*].payload",
         "observed.values",
       ],
-      reconstructed_fields: ["expected.values"],
+      reconstructed_fields: ["expected.values (TapeOut CPU[41] #16)"],
+      ...(this.redactedFields.length > 0
+        ? { redacted_fields: [...this.redactedFields] }
+        : {}),
+      ...(this.unavailableFields.length > 0
+        ? { unavailable_fields: [...this.unavailableFields] }
+        : {}),
       assumptions: [
-        "State registers use bounded 8-bit unsigned saturating arithmetic (0..255) evaluated by TapeOut X Layer CPU[41] #6",
+        "State registers use bounded 32-bit unsigned saturating arithmetic (0..2,147,483,647) evaluated by DSRN's TapeOut X Layer CPU[41] #16 (288 NAND)",
         "Events execute sequentially without external I/O, unrecorded clocks, or hidden randomness",
       ],
       allConditionsCapturedForExactReplay: false,
     };
   }
+}
+
+/**
+ * Reference Scenario: `withdrawal.rcap` ("The withdrawal failed")
+ * Demonstrates how DSRN turns a 5-step stateful payment failure into an
+ * executable Replay Capsule with explicit CAPTURED / RECONSTRUCTED / REDACTED / UNAVAILABLE provenance.
+ * (One reference scenario only — DSRN is domain-independent across all stateful software.)
+ */
+export function createWithdrawalReferenceScenario(): {
+  adapter: GenericStateAdapter;
+  initialState: GenericRegisterState;
+  events: NormalizedEvent<GenericEventPayload>[];
+} {
+  const assertionRules: StateAssertionRule[] = [
+    {
+      id: "second-withdrawal-accepted",
+      field: "withdrawalsRejected",
+      op: "eq",
+      value: 0,
+      description:
+        "Valid withdrawal ($50 from $80 confirmed balance) must not be rejected",
+    },
+    {
+      id: "non-negative-balance",
+      field: "balance",
+      op: "gte",
+      value: 0,
+      description: "Account balance must remain >= $0",
+    },
+  ];
+
+  const adapter = new GenericStateAdapter({
+    domain: "payments",
+    name: "withdrawal.rcap — Second Withdrawal Rejection",
+    description:
+      "Reference scenario: starting at $0, a deposit (+$100), first withdrawal (-$30), reward (+$10), and reconciliation ($80 confirmed) succeed, then the second withdrawal (-$50) is wrongly rejected by the app while TapeOut CPU[41] #16 expects $30 accepted.",
+    assertionRules,
+    redactedFields: ["capture.customerId (removed during capture)"],
+    unavailableFields: ["external.gatewayResponse (original fixture missing)"],
+  });
+
+  const initialState: GenericRegisterState = {
+    values: {
+      balance: 0,
+      withdrawalsAccepted: 0,
+      withdrawalsRejected: 0,
+    },
+  };
+
+  const events: NormalizedEvent<GenericEventPayload>[] = [
+    {
+      sequence: 1,
+      event_id: "evt-01-deposit",
+      type: "account.deposit",
+      payload: {
+        mutations: [{ field: "balance", delta: 100 }],
+        fault: "none",
+      },
+      provenance: "observed",
+    },
+    {
+      sequence: 2,
+      event_id: "evt-02-first-withdrawal",
+      type: "account.withdrawal",
+      payload: {
+        mutations: [
+          { field: "balance", delta: -30 },
+          { field: "withdrawalsAccepted", delta: 1 },
+        ],
+        fault: "none",
+      },
+      provenance: "observed",
+    },
+    {
+      sequence: 3,
+      event_id: "evt-03-reward",
+      type: "account.reward_distribution",
+      payload: {
+        mutations: [{ field: "balance", delta: 10 }],
+        fault: "none",
+      },
+      provenance: "observed",
+    },
+    {
+      sequence: 4,
+      event_id: "evt-04-reconcile",
+      type: "account.balance_reconciliation",
+      payload: {
+        mutations: [{ field: "balance", delta: 0 }],
+        fault: "none",
+      },
+      provenance: "observed",
+    },
+    {
+      sequence: 5,
+      event_id: "evt-05-second-withdrawal",
+      type: "account.withdrawal",
+      payload: {
+        mutations: [
+          { field: "balance", delta: -50 },
+          { field: "withdrawalsAccepted", delta: 1 },
+        ],
+        // Observed bug: app wrongly rejected the valid -$50 withdrawal, leaving balance=$80 and withdrawalsRejected=1
+        observed_values: {
+          balance: 80,
+          withdrawalsAccepted: 1,
+          withdrawalsRejected: 1,
+        },
+        fault: "none",
+      },
+      provenance: "observed",
+    },
+  ];
+
+  return { adapter, initialState, events };
 }
 
 export interface CustomScenarioPreset {
