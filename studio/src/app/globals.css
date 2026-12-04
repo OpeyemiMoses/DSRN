@@ -40,12 +40,84 @@ pre,
   font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* Subtle precision grid texture for technical hero framing */
+/* Precision circuit grid texture */
 .dsrn-grid-bg {
   background-image:
-    linear-gradient(to right, rgba(139, 92, 246, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(139, 92, 246, 0.06) 1px, transparent 1px);
+    linear-gradient(to right, rgba(139, 92, 246, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(139, 92, 246, 0.055) 1px, transparent 1px);
   background-size: 40px 40px;
+}
+
+/* Living deterministic circuit animations */
+@keyframes circuitSignalFlow {
+  0% {
+    stroke-dashoffset: 480;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes circuitSignalReverse {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: 480;
+  }
+}
+
+@keyframes cubeClockHover {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes gateNodeBeat {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+.circuit-trace-flow {
+  stroke-dasharray: 28 132;
+  animation: circuitSignalFlow 5.5s linear infinite;
+}
+
+.circuit-trace-flow-slow {
+  stroke-dasharray: 36 184;
+  animation: circuitSignalFlow 8.5s linear infinite;
+}
+
+.circuit-trace-flow-rev {
+  stroke-dasharray: 24 136;
+  animation: circuitSignalReverse 6.8s linear infinite;
+}
+
+.circuit-core-float {
+  animation: cubeClockHover 6.5s ease-in-out infinite;
+}
+
+.circuit-node-beat {
+  animation: gateNodeBeat 3.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .circuit-trace-flow,
+  .circuit-trace-flow-slow,
+  .circuit-trace-flow-rev,
+  .circuit-core-float,
+  .circuit-node-beat {
+    animation: none;
+  }
 }
 
 ::selection {

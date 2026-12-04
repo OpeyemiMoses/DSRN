@@ -1,8 +1,8 @@
 import React from "react";
 
 /**
- * TapeOut microchip / IC die vector mark matching the TapeOut visual identity
- * (square silicon die with perimeter pins and inner circuit core).
+ * Official TapeOut brand mark: twin symmetric outlined trapezoids facing each
+ * other across a clean central gap (matching @TapeOutWorld official identity).
  */
 export function TapeOutMark({
   size = 16,
@@ -20,37 +20,17 @@ export function TapeOutMark({
       aria-hidden="true"
       className={className}
     >
-      {/* Top & bottom IC pins */}
       <path
-        d="M8.5 2.5V5.5M12 2.5V5.5M15.5 2.5V5.5M8.5 18.5V21.5M12 18.5V21.5M15.5 18.5V21.5"
+        d="M2.8 4.4L10.6 8.8V15.2L2.8 19.6V4.4Z"
         stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
+        strokeWidth="1.95"
+        strokeLinejoin="miter"
       />
-      {/* Left & right IC pins */}
       <path
-        d="M2.5 8.5H5.5M2.5 12H5.5M2.5 15.5H5.5M18.5 8.5H21.5M18.5 12H21.5M18.5 15.5H21.5"
+        d="M21.2 4.4L13.4 8.8V15.2L21.2 19.6V4.4Z"
         stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-      {/* Package & inner silicon die */}
-      <rect
-        x="5.5"
-        y="5.5"
-        width="13"
-        height="13"
-        rx="2.2"
-        stroke="currentColor"
-        strokeWidth="1.7"
-      />
-      <rect
-        x="9"
-        y="9"
-        width="6"
-        height="6"
-        rx="0.9"
-        fill="#A855F7"
+        strokeWidth="1.95"
+        strokeLinejoin="miter"
       />
     </svg>
   );
@@ -86,7 +66,7 @@ export function XLayerMark({
 
 export function TapeOutBadgeInline({
   className = "",
-  iconSize = 15,
+  iconSize = 16,
 }: {
   className?: string;
   iconSize?: number;

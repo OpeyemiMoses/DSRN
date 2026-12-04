@@ -4,6 +4,7 @@ import "./globals.css";
 import { StudioProvider } from "@/lib/store";
 import { TopNav } from "@/components/TopNav";
 import { Footer } from "@/components/Footer";
+import { LivingCircuitBackdrop } from "@/components/LivingCircuitBackdrop";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -35,11 +36,14 @@ export default function RootLayout({
       lang="en"
       className={`${plusJakarta.variable} ${jetbrainsMono.variable} dark`}
     >
-      <body className="flex min-h-screen flex-col bg-[#0B0B0F] text-[#F4F4F8]">
+      <body className="relative flex min-h-screen flex-col bg-[#0B0B0F] text-[#F4F4F8]">
+        <LivingCircuitBackdrop />
         <StudioProvider>
           <TopNav />
-          <main className="flex-1">{children}</main>
-          <Footer />
+          <main className="relative z-10 flex-1">{children}</main>
+          <div className="relative z-10">
+            <Footer />
+          </div>
         </StudioProvider>
       </body>
     </html>
