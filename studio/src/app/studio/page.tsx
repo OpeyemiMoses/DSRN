@@ -360,9 +360,9 @@ export default function StudioDashboardPage() {
                   </dd>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <dt className="text-[#A5A195]">Factory Seal Status</dt>
-                  <dd className="font-mono text-[#E9A23B]">
-                    {status.network.factoryIsSealed ? "Sealed" : "Not sealed"}
+                  <dt className="text-[#A5A195]">DSRN 32-bit Circuit</dt>
+                  <dd className="font-mono text-[#25B47A]">
+                    CPU[41] #16 (288 NAND)
                   </dd>
                 </div>
               </dl>
