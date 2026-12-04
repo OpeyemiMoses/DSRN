@@ -8,7 +8,12 @@ import {
   unpackBitsHex,
   type Bit,
 } from "@dsrn/tapeout/tap02";
-import { getCachedAdder8Circuit, getXLayerAdapter } from "@/lib/server";
+import {
+  getCachedAdder8Circuit,
+  getCachedAlu4Circuit,
+  getCachedStatefulRefLatchCircuit,
+  getXLayerAdapter,
+} from "@/lib/server";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +32,7 @@ export async function POST(request: Request) {
       cin?: number;
       op?: number;
       stateHex?: `0x${string}`;
+      verifyEvalRevert?: boolean;
     };
 
     const adapter = getXLayerAdapter();
@@ -78,10 +84,7 @@ export async function POST(request: Request) {
       const b = Math.max(0, Math.min(15, Math.trunc(body.b ?? 3)));
       const op = Math.max(0, Math.min(3, Math.trunc(body.op ?? 3)));
 
-      const loaded = await adapter.loadCircuitFromChain(
-        VERIFIED_XLAYER_CIRCUITS.alu4.processor,
-        VERIFIED_XLAYER_CIRCUITS.alu4.circuitId,
-      );
+      const loaded = await getCachedAlu4Circuit(adapter);
       const inputBits: Bit[] = [
         ...uintToBits(a, 4),
         ...uintToBits(b, 4),
@@ -125,10 +128,36 @@ export async function POST(request: Request) {
         body.stateHex && /^0x[0-9a-fA-F]*$/.test(body.stateHex)
           ? body.stateHex
           : "0x00";
-      const loaded = await adapter.loadCircuitFromChain(
-        VERIFIED_XLAYER_CIRCUITS.statefulRefLatch.processor,
-        VERIFIED_XLAYER_CIRCUITS.statefulRefLatch.circuitId,
-      );
+      const loaded = await getCachedStatefulRefLatchCircuit(adapter);
+
+      if (body.verifyEvalRevert) {
+        let reverted = false;
+        let revertReason = "";
+        try {
+          await adapter.evalOnChain(
+            loaded.processor,
+            loaded.circuitId,
+            "0x",
+            loaded.blockNumber,
+          );
+        } catch (err) {
+          reverted = true;
+          revertReason = err instanceof Error ? err.message : String(err);
+        }
+        return NextResponse.json({
+          ok: true,
+          circuit: "statefulRefLatch",
+          chainId: XLAYER_CHAIN_ID,
+          processor: loaded.processor,
+          circuitId: loaded.circuitId.toString(),
+          blockNumber: loaded.blockNumber.toString(),
+          evalRevertCheck: {
+            reverted,
+            hasLatchMessage: revertReason.toLowerCase().includes("has latch"),
+            reason: revertReason.slice(0, 260),
+          },
+        });
+      }
       const onChain = await adapter.stepOnChain(
         loaded.processor,
         loaded.circuitId,

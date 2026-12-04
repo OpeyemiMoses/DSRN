@@ -8,6 +8,7 @@ import {
   compareEnvironments,
   createCapsuleRecorder,
   resolveAdapterForCapsule,
+  withDsrnCapture,
 } from "../src/sdk/index.js";
 import { loadPrimaryAdder8Circuit } from "../src/models/boundedCounterTransition.js";
 import { TapeOutXLayerAdapter } from "../src/tapeout/adapter.js";
@@ -171,5 +172,86 @@ describe("Gate 5 — Universal Capture SDK, Assertions, Cross-Environment Compar
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  }, 45_000);
+
+  it("wraps async application handlers with withDsrnCapture() middleware (always & on-error policies)", async () => {
+    // 1. Always-capture policy catches state drift and emits canonical Replay Capsule v1
+    const res1 = await withDsrnCapture(
+      {
+        domain: "checkout-middleware",
+        name: "Express checkout handler",
+        initialState: { balance: 100 },
+        assertions: [
+          {
+            id: "min-bal",
+            description: "Balance must stay >= 50",
+            field: "balance",
+            op: "gte",
+            value: 50,
+          },
+        ],
+        mode: "local-tap02",
+        capturePolicy: "always",
+      },
+      async ({ recordStep }) => {
+        recordStep({
+          event_id: "mw-1",
+          type: "checkout.debited",
+          mutations: [{ field: "balance", delta: -30 }],
+          observed: { balance: 40 }, // simulated double-debit bug
+        });
+        return { charged: 30 };
+      },
+    );
+
+    expect(res1.captured).toBe(true);
+    expect(res1.result).toEqual({ charged: 30 });
+    expect(res1.hasDivergence).toBe(true);
+    expect(res1.capsule).toBeDefined();
+    expect(verifyCapsule(res1.capsule!).valid).toBe(true);
+
+    // 2. on-error policy skips capture on clean success, captures automatically on thrown exception
+    const resClean = await withDsrnCapture(
+      {
+        domain: "checkout-middleware",
+        name: "Clean handler",
+        initialState: { balance: 100 },
+        mode: "local-tap02",
+        capturePolicy: "on-error",
+      },
+      async ({ recordStep }) => {
+        recordStep({
+          event_id: "mw-ok",
+          type: "wallet.credit",
+          mutations: [{ field: "balance", delta: 10 }],
+        });
+        return "ok";
+      },
+    );
+    expect(resClean.captured).toBe(false);
+    expect(resClean.result).toBe("ok");
+
+    const resThrown = await withDsrnCapture(
+      {
+        domain: "checkout-middleware",
+        name: "Throwing handler",
+        initialState: { balance: 50 },
+        mode: "local-tap02",
+        capturePolicy: "on-error",
+      },
+      async ({ recordStep }) => {
+        recordStep({
+          event_id: "mw-err",
+          type: "wallet.overdraft",
+          mutations: [{ field: "balance", delta: -20 }],
+          observed: { balance: 10 },
+        });
+        throw new Error("Simulated checkout invariant crash");
+      },
+    );
+    expect(resThrown.captured).toBe(true);
+    expect(resThrown.error).toBeInstanceOf(Error);
+    expect(resThrown.hasDivergence).toBe(true);
+    expect(resThrown.capsule?.scenario.domain).toBe("checkout-middleware");
   }, 45_000);
 });

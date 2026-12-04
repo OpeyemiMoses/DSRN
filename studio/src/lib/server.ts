@@ -5,6 +5,7 @@ import {
   TapeOutXLayerAdapter,
   type LoadedOnChainCircuit,
 } from "@dsrn/tapeout/adapter";
+import { VERIFIED_XLAYER_CIRCUITS } from "@dsrn/tapeout/constants";
 import { loadPrimaryAdder8Circuit } from "@dsrn/models/boundedCounterTransition";
 
 export interface RegistryConfigInfo {
@@ -16,10 +17,14 @@ export interface RegistryConfigInfo {
   source: "env" | "fixture" | "none";
 }
 
-let cachedAdder8: {
+type CachedCircuitEntry = {
   loaded: LoadedOnChainCircuit;
   fetchedAtMs: number;
-} | null = null;
+};
+
+let cachedAdder8: CachedCircuitEntry | null = null;
+let cachedAlu4: CachedCircuitEntry | null = null;
+let cachedStatefulRefLatch: CachedCircuitEntry | null = null;
 
 const CIRCUIT_CACHE_TTL_MS = 60_000;
 
@@ -41,6 +46,46 @@ export async function getCachedAdder8Circuit(
   }
   const loaded = await loadPrimaryAdder8Circuit(adapter);
   cachedAdder8 = { loaded, fetchedAtMs: now };
+  return loaded;
+}
+
+export async function getCachedAlu4Circuit(
+  adapter: TapeOutXLayerAdapter,
+  forceRefresh = false,
+): Promise<LoadedOnChainCircuit> {
+  const now = Date.now();
+  if (
+    !forceRefresh &&
+    cachedAlu4 &&
+    now - cachedAlu4.fetchedAtMs < CIRCUIT_CACHE_TTL_MS
+  ) {
+    return cachedAlu4.loaded;
+  }
+  const loaded = await adapter.loadCircuitFromChain(
+    VERIFIED_XLAYER_CIRCUITS.alu4.processor,
+    VERIFIED_XLAYER_CIRCUITS.alu4.circuitId,
+  );
+  cachedAlu4 = { loaded, fetchedAtMs: now };
+  return loaded;
+}
+
+export async function getCachedStatefulRefLatchCircuit(
+  adapter: TapeOutXLayerAdapter,
+  forceRefresh = false,
+): Promise<LoadedOnChainCircuit> {
+  const now = Date.now();
+  if (
+    !forceRefresh &&
+    cachedStatefulRefLatch &&
+    now - cachedStatefulRefLatch.fetchedAtMs < CIRCUIT_CACHE_TTL_MS
+  ) {
+    return cachedStatefulRefLatch.loaded;
+  }
+  const loaded = await adapter.loadCircuitFromChain(
+    VERIFIED_XLAYER_CIRCUITS.statefulRefLatch.processor,
+    VERIFIED_XLAYER_CIRCUITS.statefulRefLatch.circuitId,
+  );
+  cachedStatefulRefLatch = { loaded, fetchedAtMs: now };
   return loaded;
 }
 

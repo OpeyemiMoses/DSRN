@@ -370,6 +370,13 @@ export async function compareEnvironments(params: {
   };
 }
 
+export {
+  withDsrnCapture,
+  type DsrnCaptureContext,
+  type DsrnCaptureResult,
+  type DsrnCaptureWrapperOptions,
+} from "./middleware.js";
+
 export type {
   GameEventPayload,
   LedgerCheckoutState,

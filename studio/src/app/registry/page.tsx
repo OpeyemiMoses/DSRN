@@ -5,12 +5,15 @@ import Link from "next/link";
 import {
   Database,
   ExternalLink,
+  GitBranch,
+  List,
   RefreshCw,
   Search,
   Send,
   ShieldCheck,
   Wallet,
 } from "lucide-react";
+import { OnChainRegistryLineageTree } from "@/components/CapsuleLineageTree";
 import { XLayerMark } from "@/components/PartnerLogos";
 import {
   Badge,
@@ -46,6 +49,7 @@ export default function RegistryExplorerPage() {
     effectiveRegistryAddress,
   );
   const [records, setRecords] = useState<OnChainRecordView[]>([]);
+  const [viewMode, setViewMode] = useState<"list" | "lineage">("list");
   const [query, setQuery] = useState("");
 
   useEffect(() => {
@@ -245,6 +249,33 @@ DEPLOYER_PRIVATE_KEY=0x... npm run e2e:xlayer`}
                 </Link>
               )}
 
+              <div className="inline-flex rounded-lg border border-[#302D25] bg-[#12120F] p-0.5 font-mono text-xs">
+                <button
+                  type="button"
+                  onClick={() => setViewMode("list")}
+                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 transition-colors cursor-pointer ${
+                    viewMode === "list"
+                      ? "bg-[#1B1A16] text-[#FFBD45]"
+                      : "text-[#A5A195] hover:text-white"
+                  }`}
+                >
+                  <List className="h-3.5 w-3.5" />
+                  List
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode("lineage")}
+                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 transition-colors cursor-pointer ${
+                    viewMode === "lineage"
+                      ? "bg-[#1B1A16] text-[#FFBD45]"
+                      : "text-[#A5A195] hover:text-white"
+                  }`}
+                >
+                  <GitBranch className="h-3.5 w-3.5" />
+                  Lineage
+                </button>
+              </div>
+
               <div className="relative w-full sm:w-64">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#787366]" />
                 <input
@@ -258,6 +289,9 @@ DEPLOYER_PRIVATE_KEY=0x... npm run e2e:xlayer`}
             </div>
           </div>
 
+          {viewMode === "lineage" ? (
+            <OnChainRegistryLineageTree records={filtered} />
+          ) : (
           <div className="space-y-3">
             {filtered.map((rec) => (
               <Card key={rec.capsuleIdBytes32} className="p-4">
@@ -306,6 +340,7 @@ DEPLOYER_PRIVATE_KEY=0x... npm run e2e:xlayer`}
               </Card>
             ))}
           </div>
+          )}
         </div>
       ) : null}
     </div>

@@ -37,6 +37,7 @@ import { LedgerVisualizer } from "@/components/LedgerVisualizer";
 import { GenericStateVisualizer } from "@/components/GenericStateVisualizer";
 import { Interactive3DCircuit } from "@/components/Interactive3DCircuit";
 import { TapeOutCircuitLab } from "@/components/TapeOutCircuitLab";
+import { WhatIfDebugger } from "@/components/WhatIfDebugger";
 import {
   ForensicSummaryStrip,
   TeamShareBar,
@@ -54,7 +55,13 @@ import type { MultiplayerGameState } from "@dsrn/demos/multiplayerGame";
 import type { LedgerCheckoutState } from "@dsrn/demos/ledgerCheckout";
 import type { GenericRegisterState } from "@dsrn/core/genericAdapter";
 
-type ReplayTab = "trace" | "comparison" | "regression" | "proofs" | "provenance";
+type ReplayTab =
+  | "trace"
+  | "whatif"
+  | "comparison"
+  | "regression"
+  | "proofs"
+  | "provenance";
 type DomainId = "game-state" | "ledger-checkout";
 
 interface CrossEnvReportView {
@@ -970,6 +977,14 @@ function ReplayStudioInner() {
                   <Button
                     size="sm"
                     variant="secondary"
+                    onClick={() => setTab("whatif")}
+                  >
+                    <SlidersHorizontal className="h-3.5 w-3.5 text-[#F2A900]" />
+                    What-If Debugger
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="secondary"
                     onClick={handleExportCapsule}
                   >
                     <Download className="h-3.5 w-3.5" />
@@ -1101,6 +1116,10 @@ function ReplayStudioInner() {
                 count: replay.snapshots.length,
               },
               {
+                id: "whatif",
+                label: "What-If Time-Travel",
+              },
+              {
                 id: "comparison",
                 label: "Diffs & Assertions",
                 count:
@@ -1119,6 +1138,31 @@ function ReplayStudioInner() {
               { id: "provenance", label: "Data Trust & Assumptions" },
             ]}
           />
+
+          {/* TAB 1B: Interactive What-If Time-Travel Debugger */}
+          {tab === "whatif" && (
+            <WhatIfDebugger
+              capsule={capsule}
+              replay={replay}
+              mode={mode}
+              onSaveAndLoadFix={(outcome) => {
+                saveCapsule({
+                  capsule: outcome.capsule,
+                  capsuleIdBytes32: outcome.capsuleIdBytes32,
+                  replay: outcome.replay,
+                  source: "captured",
+                  savedAt: new Date().toISOString(),
+                });
+                setCapsule(outcome.capsule);
+                setCapsuleIdBytes32(outcome.capsuleIdBytes32);
+                setReplay(outcome.replay);
+                setSelectedSeq(
+                  outcome.replay.divergence.firstDivergentSequence ?? 1,
+                );
+                setTab("trace");
+              }}
+            />
+          )}
 
           {/* TAB 1: Visual Simulation + Interactive Event Scrubber + Side-by-Side State */}
           {tab === "trace" && activeSnapshot && (

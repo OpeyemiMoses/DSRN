@@ -2,7 +2,8 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { Box, Download, Plus, Search, Trash2 } from "lucide-react";
+import { Box, Download, GitBranch, List, Plus, Search, Trash2 } from "lucide-react";
+import { SessionCapsuleLineageTree } from "@/components/CapsuleLineageTree";
 import { TapeOutMark } from "@/components/PartnerLogos";
 import { DsrnMascot } from "@/components/DsrnMascot";
 import {
@@ -21,6 +22,7 @@ type FilterTab = "all" | "diverged" | "matched" | "published";
 export default function CapsulesListPage() {
   const { capsules, removeCapsule } = useStudio();
   const [filter, setFilter] = useState<FilterTab>("all");
+  const [viewMode, setViewMode] = useState<"list" | "lineage">("list");
   const [query, setQuery] = useState("");
 
   const filtered = useMemo(() => {
@@ -103,15 +105,43 @@ export default function CapsulesListPage() {
           ]}
         />
 
-        <div className="relative w-full sm:w-72">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#787366]" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search ID, hash, or schema..."
-            className="h-9 w-full rounded-lg border border-[#302D25] bg-[#12120F] pl-9 pr-3 text-sm text-[#F5F1E8] placeholder:text-[#787366] focus:border-[#F2A900] focus:outline-none"
-          />
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex rounded-lg border border-[#302D25] bg-[#12120F] p-0.5 font-mono text-xs">
+            <button
+              type="button"
+              onClick={() => setViewMode("list")}
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 transition-colors cursor-pointer ${
+                viewMode === "list"
+                  ? "bg-[#1B1A16] text-[#FFBD45]"
+                  : "text-[#A5A195] hover:text-white"
+              }`}
+            >
+              <List className="h-3.5 w-3.5" />
+              List
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("lineage")}
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 transition-colors cursor-pointer ${
+                viewMode === "lineage"
+                  ? "bg-[#1B1A16] text-[#FFBD45]"
+                  : "text-[#A5A195] hover:text-white"
+              }`}
+            >
+              <GitBranch className="h-3.5 w-3.5" />
+              Lineage Tree
+            </button>
+          </div>
+          <div className="relative w-full sm:w-64">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#787366]" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search ID, hash, or schema..."
+              className="h-9 w-full rounded-lg border border-[#302D25] bg-[#12120F] pl-9 pr-3 text-sm text-[#F5F1E8] placeholder:text-[#787366] focus:border-[#F2A900] focus:outline-none"
+            />
+          </div>
         </div>
       </div>
 
@@ -148,6 +178,8 @@ export default function CapsulesListPage() {
               )
             }
           />
+        ) : viewMode === "lineage" ? (
+          <SessionCapsuleLineageTree capsules={filtered} />
         ) : (
           <div className="space-y-3">
             {filtered.map((entry) => {

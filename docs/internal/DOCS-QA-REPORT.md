@@ -15,7 +15,11 @@
 | Universal `GenericStateAdapter` (`dsrn.custom-state.v1`) | **Available** | `src/core/genericAdapter.ts` | `tests/gate2.replay.test.ts` & `tests/gate5.universal-sdk.test.ts` |
 | Declarative State Assertions Engine | **Available** | `src/core/assertions.ts` | `tests/gate5.universal-sdk.test.ts` |
 | Replay Capsule v1 (Canonical JSON + SHA-256) | **Available** | `src/capsule/canonical.ts`, `schema.ts`, `capsule.ts` | `tests/gate3.capsule.test.ts` (3/3) |
-| 5-Line Capture SDK & Level-3 Cross-Env Compare | **Available** | `src/sdk/index.ts` | `tests/gate5.universal-sdk.test.ts` (2/2) |
+| 5-Line Capture SDK, `withDsrnCapture` Middleware & Level-3 Compare | **Available** | `src/sdk/index.ts`, `src/sdk/middleware.ts` | `tests/gate5.universal-sdk.test.ts` (3/3 live) |
+| Interactive What-If Time-Travel Debugger | **Available** | `studio/src/components/WhatIfDebugger.tsx` | Integrated in `/replay` (`whatif` tab), mints linked child capsules |
+| Live App Bug-Capture Sandbox & Stack Setup Generator | **Available** | `studio/src/components/LiveBugSandbox.tsx`, `StackSetupGenerator.tsx` | Wired live to `POST /api/ingest` in `/studio` |
+| Multi-Circuit TapeOut Lab (3 Mainnet Circuits) | **Available** | `studio/src/components/TapeOutCircuitLab.tsx`, `/api/tapeout/eval` | Live `CPU[41] #6`, `CPU[41] #9` ALU, `CPU[2] #10` LATCH+REF + `eval()` revert check |
+| Visual Capsule & Onchain Registry Lineage Tree | **Available** | `studio/src/components/CapsuleLineageTree.tsx` | Integrated in `/capsules` & `/registry` |
 | Regression CLI (`verify`/`inspect`/`replay`/`regress`) | **Available** | `src/cli/dsrn.ts` (`npm run dsrn`) | `tests/gate5.universal-sdk.test.ts` |
 | X Layer `DsrnRegistry` Smart Contract | **Available (Live Mainnet)** | `contracts/src/DsrnRegistry.sol` (`0xbCfc88c7...Fc20`) | Foundry 6/6 + `fixtures/xlayer-e2e-proof.json` (Block `#77602759`) |
 | Language-Agnostic `POST /api/ingest` | **Available** | `studio/src/app/api/ingest/route.ts` | Live verified (`block #77616892`, 1,741-char `replayUrl`) |

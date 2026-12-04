@@ -1,11 +1,37 @@
 "use client";
 
 import React, { useState } from "react";
-import { CheckCircle2, Play, RotateCcw } from "lucide-react";
+import { useRouter } from "next/navigation";
+import {
+  Activity,
+  Box,
+  CheckCircle2,
+  Play,
+  RotateCcw,
+  ShieldAlert,
+} from "lucide-react";
 import { Badge, Button, Card, ErrorBanner, Tabs } from "@/components/ui";
 import { TapeOutMark, XLayerMark } from "@/components/PartnerLogos";
+import { useStudio } from "@/lib/store";
+import type { ReplayCapsuleV1 } from "@dsrn/capsule/schema";
 
 type CircuitTab = "adder8" | "alu4" | "statefulRefLatch";
+
+interface BeatSample {
+  beat: number;
+  prevStateHex: string;
+  newStateHex: string;
+  newStateBits: number[];
+  outputBits: number[];
+  blockNumber: string;
+}
+
+const ALU_OPCODES = [
+  { id: 0, label: "AND", symbol: "&" },
+  { id: 1, label: "OR", symbol: "|" },
+  { id: 2, label: "XOR", symbol: "^" },
+  { id: 3, label: "ADD", symbol: "+" },
+] as const;
 
 function BitWireRow({
   label,
@@ -40,7 +66,7 @@ function BitWireRow({
               v === 1
                 ? highlightColor === "emerald"
                   ? "border-[#25B47A]/60 bg-[#25B47A]/20 text-[#A7F3D0]"
-                  : "border-[#F2A900]/70 bg-[#F2A900]/20 text-[#EDE9FE]"
+                  : "border-[#F2A900]/70 bg-[#F2A900]/20 text-[#FFBD45]"
                 : "border-[#302D25] bg-[#0A0A09] text-[#787366]"
             }`}
           >
@@ -54,6 +80,8 @@ function BitWireRow({
 }
 
 export function TapeOutCircuitLab() {
+  const router = useRouter();
+  const { saveCapsule } = useStudio();
   const [circuit, setCircuit] = useState<CircuitTab>("adder8");
 
   // Adder8 inputs
@@ -68,9 +96,17 @@ export function TapeOutCircuitLab() {
 
   // Stateful REF+LATCH state
   const [latchStateHex, setLatchStateHex] = useState<`0x${string}`>("0x00");
-  const [beatCount, setBeatCount] = useState(0);
+  const [beatHistory, setBeatHistory] = useState<BeatSample[]>([]);
+  const [revertProof, setRevertProof] = useState<{
+    reverted: boolean;
+    hasLatchMessage: boolean;
+    reason: string;
+    blockNumber: string;
+  } | null>(null);
+  const [provingRevert, setProvingRevert] = useState(false);
 
   const [loading, setLoading] = useState(false);
+  const [capturing, setCapturing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<Record<string, unknown> | null>(null);
 
@@ -78,12 +114,13 @@ export function TapeOutCircuitLab() {
     setLoading(true);
     setError(null);
     try {
+      const prevHex = overrideStateHex ?? latchStateHex;
       const payload =
         circuit === "adder8"
           ? { circuit, a: a8, b: b8, cin }
           : circuit === "alu4"
             ? { circuit, a: a4, b: b4, op: aluOp }
-            : { circuit, stateHex: overrideStateHex ?? latchStateHex };
+            : { circuit, stateHex: prevHex };
 
       const res = await fetch("/api/tapeout/eval", {
         method: "POST",
@@ -96,13 +133,101 @@ export function TapeOutCircuitLab() {
       }
       setResult(data);
       if (circuit === "statefulRefLatch" && data.outputs?.onChainNewStateHex) {
-        setLatchStateHex(data.outputs.onChainNewStateHex);
-        setBeatCount((c) => c + 1);
+        const nextHex = data.outputs.onChainNewStateHex as `0x${string}`;
+        setLatchStateHex(nextHex);
+        setBeatHistory((prev) => [
+          ...prev.slice(-7),
+          {
+            beat: prev.length + 1,
+            prevStateHex: prevHex,
+            newStateHex: nextHex,
+            newStateBits: (data.outputs.newStateBits as number[]) ?? [],
+            outputBits: (data.outputs.outputBits as number[]) ?? [],
+            blockNumber: String(data.blockNumber ?? ""),
+          },
+        ]);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);
+    }
+  };
+
+  const runEvalRevertGuardCheck = async () => {
+    setProvingRevert(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/tapeout/eval", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          circuit: "statefulRefLatch",
+          verifyEvalRevert: true,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok || !data.evalRevertCheck) {
+        throw new Error(data.error || "Revert guard check failed");
+      }
+      setRevertProof({
+        ...data.evalRevertCheck,
+        blockNumber: String(data.blockNumber ?? ""),
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setProvingRevert(false);
+    }
+  };
+
+  const captureAdderAsCapsule = async () => {
+    setCapturing(true);
+    setError(null);
+    try {
+      const effectiveDelta = cin === 1 ? -(256 - b8) : b8;
+      const expectedAfter = Math.max(0, Math.min(255, a8 + effectiveDelta));
+      const res = await fetch("/api/ingest", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          domain: "tapeout-circuit-lab",
+          name: `CPU[41] #6 vector (${a8} ${effectiveDelta >= 0 ? "+" : "−"} ${Math.abs(effectiveDelta)})`,
+          description:
+            "Captured directly from the Multi-Circuit TapeOut Lab against X Layer mainnet CPU[41] #6.",
+          initialState: { registerA: a8 },
+          events: [
+            {
+              event_id: "lab-eval-1",
+              type: "tapeout.adder8.eval",
+              mutations: [{ field: "registerA", delta: effectiveDelta }],
+              observed: { registerA: expectedAfter },
+            },
+          ],
+        }),
+      });
+      const data = (await res.json()) as {
+        ok: boolean;
+        error?: string;
+        capsule?: ReplayCapsuleV1;
+        capsuleIdBytes32?: `0x${string}`;
+      };
+      if (!res.ok || !data.ok || !data.capsule || !data.capsuleIdBytes32) {
+        throw new Error(data.error || "Failed to capture lab capsule");
+      }
+      saveCapsule({
+        capsule: data.capsule,
+        capsuleIdBytes32: data.capsuleIdBytes32,
+        source: "captured",
+        savedAt: new Date().toISOString(),
+      });
+      router.push(
+        `/replay?capsule=${encodeURIComponent(data.capsule.capsule_id)}`,
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setCapturing(false);
     }
   };
 
@@ -112,24 +237,28 @@ export function TapeOutCircuitLab() {
   const toggleBit = (val: number, bitIdx: number) => val ^ (1 << bitIdx);
 
   const outputs = (result?.outputs ?? null) as Record<string, unknown> | null;
+  const activeAluOp = ALU_OPCODES[aluOp] ?? ALU_OPCODES[3];
 
   return (
     <Card className="p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <TapeOutMark size={16} className="text-[#FFBD45]" />
             <h3 className="text-sm font-semibold text-[#F5F1E8]">
-              Interactive Live TapeOut Circuit Lab
+              Multi-Circuit Live TapeOut Lab
             </h3>
             <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#25B47A]">
               <XLayerMark size={11} className="text-[#F5F1E8]" />
-              X Layer 196
+              X Layer 196 · 3 Verified Circuits
             </span>
           </div>
           <p className="mt-1 text-xs text-[#A5A195]">
-            Toggle individual input bit wires and execute live calls directly
-            against TapeOut circuits on X Layer mainnet.
+            Toggle individual bit wires across all three live X Layer mainnet
+            TapeOut circuits (combinational Adder, 4-bit ALU, and stateful
+            LATCH+REF via{" "}
+            <code className="font-mono text-[#FFBD45]">step()</code>) and verify
+            bit-for-bit against local TAP-02.
           </p>
         </div>
       </div>
@@ -164,7 +293,9 @@ export function TapeOutCircuitLab() {
                     max={255}
                     value={a8}
                     onChange={(e) =>
-                      setA8(Math.max(0, Math.min(255, Number(e.target.value) || 0)))
+                      setA8(
+                        Math.max(0, Math.min(255, Number(e.target.value) || 0)),
+                      )
                     }
                     className="mt-1 h-9 w-full rounded-lg border border-[#302D25] bg-[#0A0A09] px-3 font-mono text-sm text-[#F5F1E8]"
                   />
@@ -179,7 +310,9 @@ export function TapeOutCircuitLab() {
                     max={255}
                     value={b8}
                     onChange={(e) =>
-                      setB8(Math.max(0, Math.min(255, Number(e.target.value) || 0)))
+                      setB8(
+                        Math.max(0, Math.min(255, Number(e.target.value) || 0)),
+                      )
                     }
                     className="mt-1 h-9 w-full rounded-lg border border-[#302D25] bg-[#0A0A09] px-3 font-mono text-sm text-[#F5F1E8]"
                   />
@@ -218,13 +351,21 @@ export function TapeOutCircuitLab() {
                   size="sm"
                   variant="secondary"
                   onClick={() => {
-                    // Two's complement example: 55 - 12 = 55 + (~12 & 0xff) + 1
                     setA8(55);
                     setB8(~12 & 0xff);
                     setCin(1);
                   }}
                 >
-                  Load 55 − 12 (Two&apos;s Complement)
+                  55 − 12 (Two&apos;s Comp)
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => void captureAdderAsCapsule()}
+                  loading={capturing}
+                >
+                  <Box className="h-3.5 w-3.5 text-[#F2A900]" />
+                  Capture Capsule
                 </Button>
               </div>
             </div>
@@ -284,7 +425,7 @@ export function TapeOutCircuitLab() {
         {circuit === "alu4" && (
           <div className="grid gap-5 lg:grid-cols-2">
             <div className="space-y-4">
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-mono text-[11px] text-[#A5A195]">
                     A (0–15)
@@ -295,7 +436,9 @@ export function TapeOutCircuitLab() {
                     max={15}
                     value={a4}
                     onChange={(e) =>
-                      setA4(Math.max(0, Math.min(15, Number(e.target.value) || 0)))
+                      setA4(
+                        Math.max(0, Math.min(15, Number(e.target.value) || 0)),
+                      )
                     }
                     className="mt-1 h-9 w-full rounded-lg border border-[#302D25] bg-[#0A0A09] px-3 font-mono text-sm text-[#F5F1E8]"
                   />
@@ -310,67 +453,109 @@ export function TapeOutCircuitLab() {
                     max={15}
                     value={b4}
                     onChange={(e) =>
-                      setB4(Math.max(0, Math.min(15, Number(e.target.value) || 0)))
+                      setB4(
+                        Math.max(0, Math.min(15, Number(e.target.value) || 0)),
+                      )
                     }
                     className="mt-1 h-9 w-full rounded-lg border border-[#302D25] bg-[#0A0A09] px-3 font-mono text-sm text-[#F5F1E8]"
                   />
                 </div>
-                <div>
-                  <label className="block font-mono text-[11px] text-[#A5A195]">
-                    Operation
-                  </label>
-                  <select
-                    value={aluOp}
-                    onChange={(e) => setAluOp(Number(e.target.value))}
-                    className="mt-1 h-9 w-full rounded-lg border border-[#302D25] bg-[#0A0A09] px-2.5 font-mono text-xs text-[#FFBD45]"
-                  >
-                    <option value={0}>0: AND</option>
-                    <option value={1}>1: OR</option>
-                    <option value={2}>2: XOR</option>
-                    <option value={3}>3: ADD</option>
-                  </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="font-mono text-[11px] text-[#A5A195]">
+                  ALU Opcode (2 select wires)
+                </div>
+                <div className="grid grid-cols-4 gap-2">
+                  {ALU_OPCODES.map((op) => {
+                    const active = aluOp === op.id;
+                    return (
+                      <button
+                        key={op.id}
+                        type="button"
+                        onClick={() => setAluOp(op.id)}
+                        className={`rounded-lg border px-2.5 py-2 font-mono text-xs font-semibold transition-colors cursor-pointer ${
+                          active
+                            ? "border-[#F2A900] bg-[#F2A900]/18 text-[#FFBD45]"
+                            : "border-[#302D25] bg-[#0A0A09] text-[#A5A195] hover:border-[#464135] hover:text-white"
+                        }`}
+                      >
+                        {op.id}: {op.label}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
               <BitWireRow
-                label={`A bits (${a4})`}
+                label={`A bits (${a4} · 0b${a4.toString(2).padStart(4, "0")})`}
                 bits={toBits(a4, 4)}
                 onToggle={(i) => setA4((v) => toggleBit(v, i))}
               />
               <BitWireRow
-                label={`B bits (${b4})`}
+                label={`B bits (${b4} · 0b${b4.toString(2).padStart(4, "0")})`}
                 bits={toBits(b4, 4)}
                 onToggle={(i) => setB4((v) => toggleBit(v, i))}
               />
 
               <Button onClick={() => void runLiveEval()} loading={loading}>
                 <Play className="h-4 w-4" />
-                Evaluate ALU Live on X Layer
+                Evaluate {a4} {activeAluOp.label} {b4} on X Layer
               </Button>
             </div>
 
             <div className="rounded-xl border border-[#2A2720] bg-[#0A0A09] p-4">
               <div className="text-xs font-semibold text-[#F5F1E8]">
-                4-bit ALU Output (137 NAND gates)
+                CPU[41] #9 · 4-bit ALU Output (137 NAND gates)
               </div>
               {outputs && result?.circuit === "alu4" ? (
                 <div className="mt-4 space-y-4">
+                  <div className="rounded-lg border border-[#302D25] bg-[#12120F] px-3 py-2 font-mono text-xs text-[#FFBD45]">
+                    {a4} {activeAluOp.symbol} {b4} ={" "}
+                    <span className="font-bold text-[#FFFFFF]">
+                      {String(outputs.result4)}
+                    </span>{" "}
+                    (carry={String(outputs.carryBit)}, total=
+                    {String(outputs.total)})
+                  </div>
                   <BitWireRow
-                    label={`Result = ${String(outputs.result4)} (carry = ${String(outputs.carryBit)})`}
+                    label={`Output Wires (result[3:0] + carry)`}
                     bits={outputs.outputBits as number[]}
                     highlightColor="emerald"
                   />
+                  <div className="grid grid-cols-2 gap-2 font-mono text-xs">
+                    <div className="rounded-lg border border-[#2A2720] bg-[#12120F] p-2.5">
+                      <div className="text-[10px] text-[#787366]">
+                        ONCHAIN X LAYER
+                      </div>
+                      <div className="mt-0.5 text-[#6EE7B7]">
+                        {String(outputs.onChainOutputHex)}
+                      </div>
+                    </div>
+                    <div className="rounded-lg border border-[#2A2720] bg-[#12120F] p-2.5">
+                      <div className="text-[10px] text-[#787366]">
+                        LOCAL TAP-02
+                      </div>
+                      <div className="mt-0.5 text-[#E2E2EE]">
+                        {String(outputs.localOutputHex)}
+                      </div>
+                    </div>
+                  </div>
                   <div className="flex items-center justify-between font-mono text-xs">
-                    <span className="text-[#6EE7B7]">
-                      Onchain: {String(outputs.onChainOutputHex)}
+                    <span className="text-[#A5A195]">
+                      Block #{String(result.blockNumber)}
                     </span>
-                    <Badge tone="success">Bit-for-Bit Match</Badge>
+                    <Badge tone="success">
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      Bit-for-Bit Match
+                    </Badge>
                   </div>
                 </div>
               ) : (
                 <p className="mt-4 text-xs text-[#787366]">
                   Run CPU[41] #9 live on X Layer to evaluate bitwise AND, OR,
-                  XOR, or 4-bit ADD.
+                  XOR, or 4-bit ADD and compare onchain bytes against local
+                  TAP-02.
                 </p>
               )}
             </div>
@@ -381,41 +566,89 @@ export function TapeOutCircuitLab() {
           <div className="grid gap-5 lg:grid-cols-2">
             <div className="space-y-4">
               <p className="text-xs leading-5 text-[#A5A195]">
-                <strong>CPU[2] #10</strong> is a live 31-byte{" "}
-                <span className="font-mono text-[#FFBD45]">REF</span> circuit
-                referencing a 2-latch sequential oscillator on X Layer. Click
-                below to advance one hardware clock beat via{" "}
-                <span className="font-mono">step()</span> onchain.
+                <strong className="text-[#F5F1E8]">CPU[2] #10</strong> is a live
+                31-byte <span className="font-mono text-[#FFBD45]">REF</span>{" "}
+                circuit referencing a 2-latch sequential oscillator on X Layer.
+                Each click clocks one real hardware beat via{" "}
+                <span className="font-mono text-[#F5F1E8]">step()</span>{" "}
+                onchain, advancing internal LATCH memory.
               </p>
-              <div className="rounded-lg border border-[#2A2720] bg-[#0A0A09] p-3 font-mono text-xs text-[#D4D4E2]">
-                Current LATCH State: {latchStateHex} · Beats Clocked: {beatCount}
+
+              <div className="rounded-lg border border-[#2A2720] bg-[#0A0A09] p-3 font-mono text-xs text-[#D4D4E2] space-y-1">
+                <div>
+                  Current LATCH State:{" "}
+                  <span className="text-[#FFBD45]">{latchStateHex}</span> ·
+                  Beats Clocked:{" "}
+                  <span className="text-[#FFFFFF]">{beatHistory.length}</span>
+                </div>
+                {typeof result?.refTarget === "string" && (
+                  <div className="text-[11px] text-[#A5A195]">
+                    REF Target: {result.refTarget}
+                  </div>
+                )}
               </div>
+
               <div className="flex flex-wrap gap-2">
                 <Button onClick={() => void runLiveEval()} loading={loading}>
                   <Play className="h-4 w-4" />
-                  Clock Next Beat on X Layer (step)
+                  Clock Next Beat (step)
                 </Button>
                 <Button
                   size="sm"
                   variant="secondary"
+                  onClick={() => void runEvalRevertGuardCheck()}
+                  loading={provingRevert}
+                >
+                  <ShieldAlert className="h-3.5 w-3.5 text-[#E9A23B]" />
+                  Prove eval() Reverts
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
                   onClick={() => {
                     setLatchStateHex("0x00");
-                    setBeatCount(0);
+                    setBeatHistory([]);
+                    setRevertProof(null);
                     setResult(null);
                   }}
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
-                  Reset Latches
+                  Reset
                 </Button>
               </div>
+
+              {revertProof && (
+                <div className="rounded-xl border border-[#25B47A]/40 bg-[#25B47A]/[0.07] p-3 font-mono text-[11px]">
+                  <div className="flex items-center justify-between gap-2 text-[#6EE7B7]">
+                    <span className="font-semibold">
+                      {revertProof.reverted && revertProof.hasLatchMessage
+                        ? "Verified on X Layer: eval() reverted as required"
+                        : "Onchain eval() check completed"}
+                    </span>
+                    <span>Block #{revertProof.blockNumber}</span>
+                  </div>
+                  <p className="mt-1 break-words text-[#C8C3B8]">
+                    {revertProof.reason}
+                  </p>
+                </div>
+              )}
             </div>
 
-            <div className="rounded-xl border border-[#2A2720] bg-[#0A0A09] p-4">
-              <div className="text-xs font-semibold text-[#F5F1E8]">
-                Sequential Beat Output (REF + 2 LATCH bits)
+            <div className="rounded-xl border border-[#2A2720] bg-[#0A0A09] p-4 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-xs font-semibold text-[#F5F1E8]">
+                  Sequential Beat Output (REF + 2 LATCH bits)
+                </div>
+                {beatHistory.length > 0 && (
+                  <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#FFBD45]">
+                    <Activity className="h-3 w-3" />
+                    {beatHistory.length} beats
+                  </span>
+                )}
               </div>
+
               {outputs && result?.circuit === "statefulRefLatch" ? (
-                <div className="mt-4 space-y-3 font-mono text-xs">
+                <div className="space-y-3 font-mono text-xs">
                   <BitWireRow
                     label={`New LATCH State (${String(outputs.onChainNewStateHex)})`}
                     bits={outputs.newStateBits as number[]}
@@ -434,10 +667,36 @@ export function TapeOutCircuitLab() {
                   </div>
                 </div>
               ) : (
-                <p className="mt-4 text-xs text-[#787366]">
-                  Click &ldquo;Clock Next Beat&rdquo; to step the stateful LATCH
-                  circuit live on X Layer mainnet.
+                <p className="text-xs text-[#787366]">
+                  Click &ldquo;Clock Next Beat (step)&rdquo; to step the
+                  stateful LATCH circuit live on X Layer mainnet.
                 </p>
+              )}
+
+              {beatHistory.length > 0 && (
+                <div className="border-t border-[#24221C] pt-3">
+                  <div className="mb-2 font-mono text-[10px] uppercase tracking-wider text-[#8E897C]">
+                    Live Clock Beat Trace
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                    {beatHistory.map((b) => (
+                      <div
+                        key={b.beat}
+                        className="rounded-lg border border-[#2A2720] bg-[#12120F] px-2.5 py-1.5 font-mono text-[11px]"
+                      >
+                        <div className="text-[10px] text-[#8E897C]">
+                          Beat #{b.beat}
+                        </div>
+                        <div className="text-[#FFBD45]">
+                          {b.prevStateHex} → {b.newStateHex}
+                        </div>
+                        <div className="text-[10px] text-[#6EE7B7]">
+                          out={b.outputBits.join("")}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               )}
             </div>
           </div>

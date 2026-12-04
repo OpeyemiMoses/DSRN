@@ -13,14 +13,18 @@ import {
   Upload,
 } from "lucide-react";
 import { DsrnMascot } from "@/components/DsrnMascot";
+import { LiveBugSandbox } from "@/components/LiveBugSandbox";
 import { TapeOutMark, XLayerMark } from "@/components/PartnerLogos";
 import { Reveal } from "@/components/MotionEffects";
+import { StackSetupGenerator } from "@/components/StackSetupGenerator";
+import { TapeOutCircuitLab } from "@/components/TapeOutCircuitLab";
 import {
   Badge,
   Button,
   Card,
   EmptyState,
   ErrorBanner,
+  Tabs,
   UnavailableState,
   truncateHex,
 } from "@/components/ui";
@@ -41,6 +45,9 @@ export default function StudioDashboardPage() {
 
   const [runningQuick, setRunningQuick] = useState(false);
   const [quickError, setQuickError] = useState<string | null>(null);
+  const [workbenchTab, setWorkbenchTab] = useState<
+    "sandbox" | "circuits" | "setup"
+  >("sandbox");
 
   const totalCapsules = capsules.length;
   const divergedCount = capsules.filter(
@@ -415,6 +422,40 @@ export default function StudioDashboardPage() {
           )}
         </div>
       </div>
+      </Reveal>
+
+      {/* Interactive Developer Workbenches: Live Bug Sandbox, Multi-Circuit Lab & Stack Setup */}
+      <Reveal delayMs={200}>
+        <section className="mt-10 border-t border-[#2A2720] pt-8">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <div>
+              <h2 className="text-base font-semibold text-[#F5F1E8]">
+                Interactive Developer Workbenches
+              </h2>
+              <p className="mt-1 text-xs text-[#A5A195]">
+                Trigger a real app state bug live, evaluate all 3 verified X
+                Layer TapeOut circuits, or drop DSRN capture into your stack.
+              </p>
+            </div>
+          </div>
+
+          <Tabs<"sandbox" | "circuits" | "setup">
+            className="mt-4"
+            value={workbenchTab}
+            onChange={setWorkbenchTab}
+            items={[
+              { id: "sandbox", label: "Live App Bug-Capture Sandbox" },
+              { id: "circuits", label: "Multi-Circuit TapeOut Lab (3 Circuits)" },
+              { id: "setup", label: "Drop-In Stack & CI Setup" },
+            ]}
+          />
+
+          <div className="mt-5">
+            {workbenchTab === "sandbox" && <LiveBugSandbox />}
+            {workbenchTab === "circuits" && <TapeOutCircuitLab />}
+            {workbenchTab === "setup" && <StackSetupGenerator />}
+          </div>
+        </section>
       </Reveal>
     </div>
   );
