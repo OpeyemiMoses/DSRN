@@ -1,0 +1,24 @@
+{
+  "verifiedAt": "2026-12-04T08:10:04.425Z",
+  "chainId": 196,
+  "registryAddress": "0xbCfc88c7BcC4564C86e717CBC4297ba19652Fc20",
+  "capsuleId": "dsrn-xlayer-demo-1796371789093",
+  "capsuleIdBytes32": "0xae1733d73b6c63eec43c93acfc17a64c92b3a93f15c3a90276f1f7711927c10e",
+  "manifestHash": "0x9f788c7a2539ff90a33ac2d407327d4d5ce15e9e76009659974490fdabdc3a6f",
+  "publishTxHash": "0x6dd943f9eba31f34a79449b08043df83424db4972272e35d11b984ef1a5925c7",
+  "publishBlockNumber": "77602759",
+  "tapeoutProcessor": "0xeab9f1fba310dbfd80cd2090679c80f155257f88",
+  "tapeoutCircuitId": 6,
+  "tapeoutPinnedBlock": "77602727",
+  "registryVerification": {
+    "verified": true,
+    "checks": {
+      "manifestHashMatches": true,
+      "processorMatches": true,
+      "circuitIdMatches": true,
+      "modelVersionMatches": true,
+      "chainIdMatches": true
+    }
+  },
+  "reReplayDeterministicMatch": true
+}

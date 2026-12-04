@@ -1,0 +1,239 @@
+{
+  "format": "dsrn.replay-capsule",
+  "version": "1.0.0",
+  "capsule_id": "dsrn-xlayer-demo-1796371789093",
+  "parent_capsule_id": null,
+  "created_at": "2026-12-04T08:09:49.093Z",
+  "scenario": {
+    "type": "application-state",
+    "domain": "game-state",
+    "schema": "dsrn.game-state.v1",
+    "name": "Multiplayer Inventory & Position Desync",
+    "description": "Two multiplayer clients start from identical player and inventory state; clientB processes a duplicate inventory.used packet without event-ID deduplication, diverging from clientA and the TapeOut authoritative model."
+  },
+  "initial_state": {
+    "authoritative": {
+      "x": 10,
+      "y": 10,
+      "coins": 20,
+      "potions": 2,
+      "score": 0
+    },
+    "clients": {
+      "clientA": {
+        "x": 10,
+        "y": 10,
+        "coins": 20,
+        "potions": 2,
+        "score": 0
+      },
+      "clientB": {
+        "x": 10,
+        "y": 10,
+        "coins": 20,
+        "potions": 2,
+        "score": 0
+      }
+    }
+  },
+  "events": [
+    {
+      "sequence": 1,
+      "event_id": "event-1",
+      "type": "player.moved",
+      "payload": {
+        "dx": 4,
+        "dy": 2
+      },
+      "provenance": "observed"
+    },
+    {
+      "sequence": 2,
+      "event_id": "event-2",
+      "type": "inventory.picked_up",
+      "payload": {
+        "item": "coins",
+        "qty": 15,
+        "scoreDelta": 30
+      },
+      "provenance": "observed"
+    },
+    {
+      "sequence": 3,
+      "event_id": "event-3",
+      "type": "inventory.picked_up",
+      "payload": {
+        "item": "potions",
+        "qty": 3,
+        "scoreDelta": 15
+      },
+      "provenance": "observed"
+    },
+    {
+      "sequence": 4,
+      "event_id": "event-4",
+      "type": "inventory.used",
+      "payload": {
+        "item": "potions",
+        "qty": 1,
+        "scoreDelta": 10,
+        "duplicateDeliveryOnClientB": true
+      },
+      "provenance": "observed"
+    },
+    {
+      "sequence": 5,
+      "event_id": "event-5",
+      "type": "player.moved",
+      "payload": {
+        "dx": -2,
+        "dy": 5
+      },
+      "provenance": "observed"
+    },
+    {
+      "sequence": 6,
+      "event_id": "event-6",
+      "type": "inventory.spent",
+      "payload": {
+        "item": "coins",
+        "qty": 5,
+        "scoreDelta": 5
+      },
+      "provenance": "observed"
+    }
+  ],
+  "environment": {
+    "adapter": "dsrn-game-adapter",
+    "adapter_version": "0.1.0",
+    "runtime": "node",
+    "runtime_version": "v20.18.0"
+  },
+  "assertions": [
+    {
+      "id": "clientA-matches-reference",
+      "description": "clientA local view must match the TapeOut authoritative reference state",
+      "passed": true,
+      "path": "clients.clientA"
+    },
+    {
+      "id": "clientB-matches-reference",
+      "description": "clientB local view must match the TapeOut authoritative reference state",
+      "passed": false,
+      "path": "clients.clientB",
+      "message": "clientB diverged from TapeOut reference after event-6"
+    },
+    {
+      "id": "clients-in-sync",
+      "description": "clientA and clientB must observe identical player and inventory state",
+      "passed": false,
+      "path": "clients",
+      "message": "clientA and clientB desynchronized at sequence 6 (event-6)"
+    }
+  ],
+  "expected": {
+    "authoritative": {
+      "x": 12,
+      "y": 17,
+      "coins": 30,
+      "potions": 4,
+      "score": 60
+    },
+    "clients": {
+      "clientA": {
+        "x": 12,
+        "y": 17,
+        "coins": 30,
+        "potions": 4,
+        "score": 60
+      },
+      "clientB": {
+        "x": 12,
+        "y": 17,
+        "coins": 30,
+        "potions": 4,
+        "score": 60
+      }
+    }
+  },
+  "observed": {
+    "authoritative": {
+      "x": 12,
+      "y": 17,
+      "coins": 30,
+      "potions": 4,
+      "score": 60
+    },
+    "clients": {
+      "clientA": {
+        "x": 12,
+        "y": 17,
+        "coins": 30,
+        "potions": 4,
+        "score": 60
+      },
+      "clientB": {
+        "x": 12,
+        "y": 17,
+        "coins": 30,
+        "potions": 3,
+        "score": 70
+      }
+    }
+  },
+  "divergence_summary": {
+    "has_divergence": true,
+    "first_divergent_sequence": 4,
+    "first_divergent_event_id": "event-4",
+    "first_divergent_event_type": "inventory.used",
+    "explanation": "First state divergence occurred at event #4 (event-4, type \"inventory.used\"). Differing fields: clients.clientB.potions (expected 4, observed 3); clients.clientB.score (expected 55, observed 65). Cause: clientB processed a duplicate delivery of this event without event-ID deduplication.",
+    "differing_fields": [
+      {
+        "path": "clients.clientB.potions",
+        "expected": 4,
+        "observed": 3
+      },
+      {
+        "path": "clients.clientB.score",
+        "expected": 55,
+        "observed": 65
+      }
+    ]
+  },
+  "reference_model": {
+    "kind": "tapeout-circuit",
+    "chain_id": 196,
+    "processor": "0xeab9f1fba310dbfd80cd2090679c80f155257f88",
+    "circuit_id": 6,
+    "model_version": "1",
+    "block_number": "77602727",
+    "circuit_implementation": "0x977f217887E085D298Cb3819cDAD5A0ee35F29B2"
+  },
+  "reproducibility": {
+    "level": "model-verified",
+    "observed_fields": [
+      "initial_state.clients.clientA",
+      "initial_state.clients.clientB",
+      "events[*].event_id",
+      "events[*].type",
+      "events[*].payload",
+      "observed.clients.clientA",
+      "observed.clients.clientB"
+    ],
+    "reconstructed_fields": [
+      "expected.authoritative",
+      "expected.clients.clientA",
+      "expected.clients.clientB"
+    ],
+    "assumptions": [
+      "Both clients start from identical normalized initial player and inventory state",
+      "Numeric state registers use bounded 8-bit unsigned saturating arithmetic (0..255) evaluated by TapeOut X Layer CPU[41] #6",
+      "Events are replayed sequentially without unrecorded wall-clock timestamps, RNG seeds, or real socket jitter"
+    ]
+  },
+  "integrity": {
+    "hash_algorithm": "sha256",
+    "canonicalization": "dsrn-canonical-json-v1",
+    "manifest_hash": "0x9f788c7a2539ff90a33ac2d407327d4d5ce15e9e76009659974490fdabdc3a6f"
+  }
+}
