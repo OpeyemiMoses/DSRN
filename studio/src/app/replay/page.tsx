@@ -10,7 +10,9 @@ import {
   CheckCircle2,
   Download,
   Gamepad2,
+  GitCompare,
   Play,
+  Plus,
   RefreshCw,
   RotateCcw,
   Server,
@@ -45,8 +47,40 @@ import type { MultiplayerGameState } from "@dsrn/demos/multiplayerGame";
 import type { LedgerCheckoutState } from "@dsrn/demos/ledgerCheckout";
 import type { GenericRegisterState } from "@dsrn/core/genericAdapter";
 
-type ReplayTab = "trace" | "comparison" | "proofs" | "provenance";
+type ReplayTab = "trace" | "comparison" | "regression" | "proofs" | "provenance";
 type DomainId = "game-state" | "ledger-checkout";
+
+interface CrossEnvReportView {
+  originalCapsuleId: string;
+  schema: string;
+  envALabel: string;
+  envBLabel: string;
+  envAReplay: AnyReplayResult;
+  envBReplay: AnyReplayResult;
+  stepComparisons: Array<{
+    sequence: number;
+    eventId: string;
+    eventType: string;
+    envADiverged: boolean;
+    envBDiverged: boolean;
+    envABetweenBDiffs: Array<{
+      path: string;
+      expected: unknown;
+      observed: unknown;
+    }>;
+    envAFailedAssertions: number;
+    envBFailedAssertions: number;
+  }>;
+  finalCrossEnvDiffs: Array<{
+    path: string;
+    expected: unknown;
+    observed: unknown;
+  }>;
+  regressionFixed: boolean;
+  summary: string;
+  childCapsule: ReplayCapsuleV1;
+  childCapsuleIdBytes32: `0x${string}`;
+}
 
 function GenericStateCard({
   title,
@@ -106,7 +140,7 @@ function ReplayStudioInner() {
   const capsuleParam = searchParams.get("capsule");
   const domainParam = searchParams.get("domain");
 
-  const { status, getCapsuleById, saveCapsule } = useStudio();
+  const { status, capsules, getCapsuleById, saveCapsule } = useStudio();
 
   const [domain, setDomain] = useState<DomainId>(
     domainParam === "ledger-checkout" ? "ledger-checkout" : "game-state",
@@ -138,6 +172,58 @@ function ReplayStudioInner() {
     divergenceMatches: boolean;
     mode: string;
   } | null>(null);
+
+  const [comparing, setComparing] = useState(false);
+  const [compareErr, setCompareErr] = useState<string | null>(null);
+  const [compareReport, setCompareReport] = useState<CrossEnvReportView | null>(
+    null,
+  );
+  const [childSaved, setChildSaved] = useState(false);
+
+  const handleRunCrossEnvCompare = async () => {
+    if (!capsule) return;
+    setComparing(true);
+    setCompareErr(null);
+    setChildSaved(false);
+    try {
+      const res = await fetch("/api/compare", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          capsule,
+          mode,
+          envALabel: "Env A · Original Recorded Build",
+          envBLabel: "Env B · Candidate Fix Build",
+        }),
+      });
+      const data = (await res.json()) as {
+        ok: boolean;
+        error?: string;
+        comparison?: CrossEnvReportView;
+      };
+      if (!res.ok || !data.ok || !data.comparison) {
+        throw new Error(data.error || "Cross-environment comparison failed");
+      }
+      setCompareReport(data.comparison);
+      setTab("regression");
+    } catch (err) {
+      setCompareErr(err instanceof Error ? err.message : String(err));
+    } finally {
+      setComparing(false);
+    }
+  };
+
+  const handleSaveChildFixCapsule = () => {
+    if (!compareReport) return;
+    saveCapsule({
+      capsule: compareReport.childCapsule,
+      capsuleIdBytes32: compareReport.childCapsuleIdBytes32,
+      replay: compareReport.envBReplay,
+      source: "captured",
+      savedAt: new Date().toISOString(),
+    });
+    setChildSaved(true);
+  };
 
   const dupKey =
     domain === "ledger-checkout"
@@ -359,55 +445,100 @@ function ReplayStudioInner() {
         ]}
       />
 
-      {/* Domain Switcher — proves universal architecture across two real domains */}
+      {/* Universal Scenario Bar — Custom Scenarios & Saved Capsules first, Reference Demos alongside */}
       <div className="mb-5 flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={() => handleSwitchDomain("game-state")}
-          className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
-            domain === "game-state"
+        <Link
+          href="/capsules/new"
+          className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors ${
+            isCustom
               ? "border-[#8B5CF6] bg-[#8B5CF6]/15 text-[#F4F4F8]"
-              : "border-[#232334] bg-transparent text-[#A1A1B5] hover:border-[#34344D] hover:text-white"
+              : "border-dashed border-[#8B5CF6]/55 bg-transparent text-[#DDD6FE] hover:border-[#8B5CF6] hover:text-white"
           }`}
         >
-          <Gamepad2 className="h-3.5 w-3.5 text-[#A855F7]" />
-          Demo 1: Multiplayer Game Desync
-        </button>
+          <Plus className="h-3.5 w-3.5" />
+          Build Custom Scenario (Any App)
+        </Link>
+
+        {capsules.length > 0 && (
+          <select
+            aria-label="Load saved session capsule"
+            value={capsule?.capsule_id ?? ""}
+            onChange={(e) => {
+              const found = getCapsuleById(e.target.value);
+              if (!found) return;
+              setCapsule(found.capsule);
+              setCapsuleIdBytes32(found.capsuleIdBytes32);
+              setCompareReport(null);
+              setChildSaved(false);
+              if (found.replay) {
+                setReplay(found.replay);
+                setSelectedSeq(
+                  found.replay.divergence.firstDivergentSequence ??
+                    found.replay.snapshots[0]?.sequence ??
+                    1,
+                );
+              }
+            }}
+            className="h-9 rounded-lg border border-[#232334] bg-[#111118] px-2.5 font-mono text-xs text-[#D4D4E2] focus:border-[#8B5CF6] focus:outline-none"
+          >
+            <option value="" disabled>
+              Session Capsules ({capsules.length})
+            </option>
+            {capsules.map((c) => (
+              <option key={c.capsule.capsule_id} value={c.capsule.capsule_id}>
+                {c.capsule.scenario.domain} · {c.capsule.capsule_id.slice(0, 18)}
+              </option>
+            ))}
+          </select>
+        )}
+
+        <span
+          className="hidden h-4 w-px bg-[#232334] sm:inline-block"
+          aria-hidden="true"
+        />
+
+        <span className="font-mono text-[11px] uppercase tracking-wider text-[#6F6F85]">
+          Reference Demos:
+        </span>
 
         <button
           type="button"
-          onClick={() => handleSwitchDomain("ledger-checkout")}
-          className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
+          onClick={() => {
+            setCompareReport(null);
+            handleSwitchDomain("ledger-checkout");
+          }}
+          className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
             domain === "ledger-checkout" && !isCustom
               ? "border-[#8B5CF6] bg-[#8B5CF6]/15 text-[#F4F4F8]"
               : "border-[#232334] bg-transparent text-[#A1A1B5] hover:border-[#34344D] hover:text-white"
           }`}
         >
           <Server className="h-3.5 w-3.5 text-[#A855F7]" />
-          Demo 2: Checkout &amp; Ledger Double-Charge
+          Checkout Ledger
         </button>
 
-        <Link
-          href="/capsules/new"
-          className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors ${
-            isCustom
+        <button
+          type="button"
+          onClick={() => {
+            setCompareReport(null);
+            handleSwitchDomain("game-state");
+          }}
+          className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
+            domain === "game-state" && !isCustom
               ? "border-[#8B5CF6] bg-[#8B5CF6]/15 text-[#F4F4F8]"
-              : "border-dashed border-[#34344D] bg-transparent text-[#C4B5FD] hover:border-[#8B5CF6] hover:text-white"
+              : "border-[#232334] bg-transparent text-[#A1A1B5] hover:border-[#34344D] hover:text-white"
           }`}
         >
-          + Build Your Own Scenario (Any App)
-        </Link>
+          <Gamepad2 className="h-3.5 w-3.5 text-[#A855F7]" />
+          Multiplayer State
+        </button>
       </div>
 
       {/* Top Action Header */}
       <div className="flex flex-col justify-between gap-4 border-b border-[#1E1E2D] pb-6 lg:flex-row lg:items-end">
         <div>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-xs text-[#A1A1B5]">
-            <span className="text-[#C4B5FD]">
-              {domain === "game-state"
-                ? "dsrn.game-state.v1"
-                : "dsrn.ledger-checkout.v1"}
-            </span>
+            <span className="text-[#C4B5FD]">{activeSchema}</span>
             <span className="text-[#44445C]">·</span>
             <span className="inline-flex items-center gap-1.5 text-[#E8E8F2]">
               <TapeOutMark size={14} className="text-[#C4B5FD]" />
@@ -805,8 +936,14 @@ function ReplayStudioInner() {
               },
               {
                 id: "comparison",
-                label: "Differences & Checks",
-                count: replay.divergence.differingFields.length,
+                label: "Diffs & Assertions",
+                count:
+                  replay.divergence.differingFields.length +
+                  replay.divergence.failedAssertions.length,
+              },
+              {
+                id: "regression",
+                label: "Cross-Env & Fix Regression",
               },
               {
                 id: "proofs",
@@ -1101,7 +1238,203 @@ function ReplayStudioInner() {
             </div>
           )}
 
-          {/* TAB 3: Live TapeOut Circuit Proofs + Interactive Circuit Lab */}
+          {/* TAB 3: Level 3 Cross-Environment Comparison & Fix Regression */}
+          {tab === "regression" && (
+            <div className="space-y-5">
+              <Card className="p-5">
+                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <GitCompare className="h-4 w-4 text-[#A855F7]" />
+                      <h2 className="text-sm font-semibold text-[#F4F4F8]">
+                        Cross-Environment Comparison &amp; Regression Fix Proof
+                      </h2>
+                      <Badge tone="violet">Level 3 · Reuse</Badge>
+                    </div>
+                    <p className="mt-1 text-xs text-[#8E8EA3]">
+                      Replays this capsule&apos;s exact ordered events across{" "}
+                      <span className="text-[#E2E2EE]">
+                        Environment A (Original Recorded Build)
+                      </span>{" "}
+                      and{" "}
+                      <span className="text-[#E2E2EE]">
+                        Environment B (Candidate Patched Build)
+                      </span>{" "}
+                      against live X Layer TapeOut, then packages a linked child
+                      Replay Capsule (
+                      <span className="font-mono text-[#C4B5FD]">
+                        parent_capsule_id
+                      </span>
+                      ) proving the regression is resolved.
+                    </p>
+                  </div>
+                  <Button
+                    size="sm"
+                    onClick={() => void handleRunCrossEnvCompare()}
+                    loading={comparing}
+                  >
+                    <GitCompare className="h-3.5 w-3.5" />
+                    Run Before vs. After Fix Check
+                  </Button>
+                </div>
+
+                {compareErr && (
+                  <div className="mt-4">
+                    <ErrorBanner
+                      title="Cross-environment comparison error"
+                      message={compareErr}
+                    />
+                  </div>
+                )}
+
+                {compareReport && (
+                  <div className="mt-5 space-y-5">
+                    <div
+                      className={`rounded-xl border p-4 text-xs ${
+                        compareReport.regressionFixed
+                          ? "border-[#10B981]/40 bg-[#10B981]/[0.07]"
+                          : "border-[#EF4444]/40 bg-[#EF4444]/[0.07]"
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 font-semibold text-[#F4F4F8]">
+                          {compareReport.regressionFixed ? (
+                            <CheckCircle2 className="h-4 w-4 text-[#10B981]" />
+                          ) : (
+                            <XCircle className="h-4 w-4 text-[#EF4444]" />
+                          )}
+                          <span>
+                            {compareReport.regressionFixed
+                              ? "Regression Fix Verified Across Environments"
+                              : "Candidate Build Still Diverges"}
+                          </span>
+                        </div>
+                        <Badge
+                          tone={
+                            compareReport.regressionFixed ? "success" : "error"
+                          }
+                        >
+                          {compareReport.childCapsule.reproducibility.level}
+                        </Badge>
+                      </div>
+                      <p className="mt-2 text-[#D4D4E2]">
+                        {compareReport.summary}
+                      </p>
+                    </div>
+
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left font-mono text-xs">
+                        <thead>
+                          <tr className="border-b border-[#232334] text-[#8E8EA3]">
+                            <th className="pb-2.5 pr-4">Seq</th>
+                            <th className="pb-2.5 pr-4">Event</th>
+                            <th className="pb-2.5 pr-4">Env A (Recorded)</th>
+                            <th className="pb-2.5 pr-4">Env B (Patched)</th>
+                            <th className="pb-2.5">Env A vs Env B Diffs</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#1C1C2B]">
+                          {compareReport.stepComparisons.map((row) => (
+                            <tr key={row.sequence}>
+                              <td className="py-2.5 pr-4 text-[#8E8EA3]">
+                                #{row.sequence}
+                              </td>
+                              <td className="py-2.5 pr-4 text-[#F4F4F8]">
+                                {row.eventId}{" "}
+                                <span className="text-[#6F6F85]">
+                                  ({row.eventType})
+                                </span>
+                              </td>
+                              <td className="py-2.5 pr-4">
+                                <Badge
+                                  tone={row.envADiverged ? "error" : "success"}
+                                >
+                                  {row.envADiverged
+                                    ? `Diverged (${row.envAFailedAssertions} fail)`
+                                    : "Matched"}
+                                </Badge>
+                              </td>
+                              <td className="py-2.5 pr-4">
+                                <Badge
+                                  tone={row.envBDiverged ? "error" : "success"}
+                                >
+                                  {row.envBDiverged
+                                    ? `Diverged (${row.envBFailedAssertions} fail)`
+                                    : "Fixed / Pass"}
+                                </Badge>
+                              </td>
+                              <td className="py-2.5 text-[#C4B5FD]">
+                                {row.envABetweenBDiffs.length === 0
+                                  ? "Identical"
+                                  : row.envABetweenBDiffs
+                                      .map(
+                                        (d) =>
+                                          `${d.path}: ${JSON.stringify(d.expected)} → ${JSON.stringify(d.observed)}`,
+                                      )
+                                      .join("; ")}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {/* Linked Child Regression Capsule Card */}
+                    <div className="rounded-xl border border-[#2A2A3E] bg-[#0B0B0F] p-4">
+                      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                        <div className="min-w-0 font-mono text-xs space-y-1">
+                          <div className="font-sans text-xs font-semibold text-[#F4F4F8]">
+                            Linked Child Regression Capsule (v1)
+                          </div>
+                          <div className="text-[#A1A1B5]">
+                            child_id:{" "}
+                            <span className="text-[#F4F4F8]">
+                              {compareReport.childCapsule.capsule_id}
+                            </span>
+                          </div>
+                          <div className="text-[#A1A1B5]">
+                            parent_capsule_id:{" "}
+                            <span className="text-[#C4B5FD]">
+                              {compareReport.childCapsule.parent_capsule_id}
+                            </span>
+                          </div>
+                          <div className="break-all text-[#A1A1B5]">
+                            manifest_sha256:{" "}
+                            <span className="text-[#6EE7B7]">
+                              {compareReport.childCapsule.integrity.manifest_hash}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap gap-2">
+                          <Button
+                            size="sm"
+                            variant={childSaved ? "secondary" : "primary"}
+                            onClick={handleSaveChildFixCapsule}
+                          >
+                            {childSaved
+                              ? "Saved to Session"
+                              : "Save Linked Fix Capsule"}
+                          </Button>
+                          {childSaved && (
+                            <Link
+                              href={`/verify?capsule=${encodeURIComponent(compareReport.childCapsule.capsule_id)}`}
+                            >
+                              <Button size="sm">
+                                Anchor Fix on X Layer
+                              </Button>
+                            </Link>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </Card>
+            </div>
+          )}
+
+          {/* TAB 4: Live TapeOut Circuit Proofs + Interactive Circuit Lab */}
           {tab === "proofs" && (
             <div className="space-y-6">
               <Card className="p-5">

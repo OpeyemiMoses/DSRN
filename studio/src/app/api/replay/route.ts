@@ -5,9 +5,11 @@ import {
 } from "@dsrn/capsule/index";
 import {
   GenericStateAdapter,
+  normalizeAssertionRules,
   runReplay,
   type GenericEventPayload,
   type GenericRegisterState,
+  type StateAssertionRule,
 } from "@dsrn/core/index";
 import type { NormalizedEvent } from "@dsrn/core/types";
 import {
@@ -40,6 +42,7 @@ export async function POST(request: Request) {
         description?: string;
         initialValues: Record<string, number>;
         events: NormalizedEvent<GenericEventPayload>[];
+        assertionRules?: StateAssertionRule[];
       };
     };
 
@@ -105,10 +108,15 @@ export async function POST(request: Request) {
           provenance: "observed",
         }));
 
+      const assertionRules = normalizeAssertionRules(
+        body.customScenario.assertionRules,
+      );
+
       const adapter = new GenericStateAdapter({
         domain: body.customScenario.domain || "custom",
         name: body.customScenario.name || "Custom Application Scenario",
         description: body.customScenario.description,
+        assertionRules,
       });
 
       const replay = await runReplay(adapter, initialState, normalizedEvents, {

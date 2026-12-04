@@ -104,19 +104,20 @@ export default function StudioDashboardPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <Link href="/capsules/new">
+            <Button>
+              <Plus className="h-4 w-4" />
+              Build Custom Scenario
+            </Button>
+          </Link>
           <Button
+            variant="secondary"
             onClick={() => void handleQuickRun()}
             loading={runningQuick}
           >
             <Play className="h-4 w-4" />
-            Run Live Desync Replay
+            Run Reference Demo
           </Button>
-          <Link href="/capsules/new">
-            <Button variant="secondary">
-              <Plus className="h-4 w-4" />
-              New / Import Capsule
-            </Button>
-          </Link>
         </div>
       </div>
 
@@ -196,19 +197,26 @@ export default function StudioDashboardPage() {
             <EmptyState
               icon={<Box className="h-5 w-5" />}
               title="No capsules captured in this session yet"
-              description="Click below to run our built-in multiplayer bug demo against a real TapeOut circuit on X Layer, or import an existing Replay Capsule file."
+              description="Define any custom application scenario with your own state fields and assertions, import an existing .capsule.json file, or launch a built-in reference demo against X Layer TapeOut."
               action={
                 <div className="flex flex-wrap justify-center gap-2.5">
+                  <Link href="/capsules/new">
+                    <Button size="sm">
+                      <Plus className="h-3.5 w-3.5" />
+                      Build Custom Scenario
+                    </Button>
+                  </Link>
                   <Button
                     size="sm"
+                    variant="secondary"
                     onClick={() => void handleQuickRun()}
                     loading={runningQuick}
                   >
                     <Play className="h-3.5 w-3.5" />
-                    Run Built-In Bug Demo
+                    Run Reference Demo
                   </Button>
                   <Link href="/capsules/new?tab=import">
-                    <Button size="sm" variant="secondary">
+                    <Button size="sm" variant="ghost">
                       <Upload className="h-3.5 w-3.5" />
                       Import JSON
                     </Button>

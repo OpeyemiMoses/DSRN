@@ -6,9 +6,10 @@ import {
 } from "@dsrn/capsule/index";
 import {
   GenericStateAdapter,
+  normalizeAssertionRules,
   type GenericEventPayload,
   type GenericRegisterState,
-} from "@dsrn/core/genericAdapter";
+} from "@dsrn/core/index";
 import {
   MultiplayerGameAdapter,
   type GameEventPayload,
@@ -69,12 +70,15 @@ export async function POST(request: Request) {
     }
 
     if (schema === "dsrn.custom-state.v1") {
+      const assertionRules = normalizeAssertionRules(
+        cap.scenario.assertion_rules,
+      );
       const report = await verifyAndReplayCapsule(
         body.capsule as ReplayCapsuleV1<
           GenericRegisterState,
           GenericEventPayload
         >,
-        new GenericStateAdapter(cap.scenario),
+        new GenericStateAdapter({ ...cap.scenario, assertionRules }),
         { mode, adapter: xlayer, loadedAdder8 },
       );
       return NextResponse.json({ ok: true, report });

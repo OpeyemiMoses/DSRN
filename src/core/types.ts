@@ -20,6 +20,7 @@ export interface ScenarioDescriptor {
   schema: string;
   name?: string;
   description?: string;
+  assertion_rules?: JsonObject[];
 }
 
 export interface NormalizedEvent<TPayload extends JsonObject = JsonObject> {

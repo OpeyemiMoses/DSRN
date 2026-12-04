@@ -2,6 +2,11 @@ import {
   VERIFIED_XLAYER_CIRCUITS,
   XLAYER_CHAIN_ID,
 } from "../tapeout/constants.js";
+import {
+  evaluateStateAssertionRules,
+  normalizeAssertionRules,
+  type StateAssertionRule,
+} from "./assertions.js";
 import type {
   AssertionResult,
   JsonObject,
@@ -79,6 +84,7 @@ export class GenericStateAdapter
   readonly adapterName = "dsrn-universal-adapter";
   readonly adapterVersion = "0.1.0";
   readonly scenario: ScenarioDescriptor;
+  readonly assertionRules: StateAssertionRule[];
 
   readonly referenceModel: ReferenceModelDescriptor = {
     kind: "tapeout-circuit",
@@ -88,7 +94,12 @@ export class GenericStateAdapter
     model_version: "1",
   };
 
-  constructor(descriptor?: Partial<ScenarioDescriptor>) {
+  constructor(
+    descriptor?: Partial<ScenarioDescriptor> & {
+      assertionRules?: StateAssertionRule[];
+    },
+  ) {
+    this.assertionRules = normalizeAssertionRules(descriptor?.assertionRules);
     this.scenario = {
       type: descriptor?.type?.trim() || "application-state",
       domain: descriptor?.domain?.trim() || "custom",
@@ -97,6 +108,9 @@ export class GenericStateAdapter
       description:
         descriptor?.description?.trim() ||
         "User-defined deterministic state scenario verified against live X Layer TapeOut CPU[41] #6.",
+      ...(this.assertionRules.length > 0
+        ? { assertion_rules: this.assertionRules }
+        : {}),
     };
   }
 
@@ -192,19 +206,27 @@ export class GenericStateAdapter
       (f) => expectedState.values[f] !== observedState.values[f],
     );
 
-    return [
-      {
-        id: "observed-matches-tapeout-reference",
-        description:
-          "Observed application state must match the TapeOut CPU[41] #6 reference transition",
-        passed: mismatched.length === 0,
-        path: "values",
-        message:
-          mismatched.length === 0
-            ? undefined
-            : `Diverged on field(s) [${mismatched.join(", ")}] at event #${event.sequence} (${event.event_id})`,
-      },
-    ];
+    const baseAssertion: AssertionResult = {
+      id: "observed-matches-tapeout-reference",
+      description:
+        "Observed application state must match the TapeOut CPU[41] #6 reference transition",
+      passed: mismatched.length === 0,
+      path: "values",
+      message:
+        mismatched.length === 0
+          ? undefined
+          : `Diverged on field(s) [${mismatched.join(", ")}] at event #${event.sequence} (${event.event_id})`,
+    };
+
+    const customResults = evaluateStateAssertionRules(
+      this.assertionRules,
+      expectedState,
+      observedState,
+      event.sequence,
+      event.event_id,
+    );
+
+    return [baseAssertion, ...customResults];
   }
 
   explainDivergence(
@@ -230,7 +252,16 @@ export class GenericStateAdapter
           ? " Cause: application dropped or skipped this event."
           : "";
 
-    return `First divergence at event #${snapshot.sequence} (${snapshot.event.event_id}, "${snapshot.event.type}"). Differing fields: ${fields}.${hint}`;
+    const failedCustom = snapshot.assertions
+      .filter((a) => !a.passed && a.id !== "observed-matches-tapeout-reference")
+      .map((a) => a.message || a.description)
+      .join(" | ");
+
+    const parts: string[] = [];
+    if (fields) parts.push(`Differing fields: ${fields}.`);
+    if (failedCustom) parts.push(`Failed invariants: ${failedCustom}.`);
+
+    return `First divergence at event #${snapshot.sequence} (${snapshot.event.event_id}, "${snapshot.event.type}"). ${parts.join(" ")}${hint}`;
   }
 
   describeProvenance() {

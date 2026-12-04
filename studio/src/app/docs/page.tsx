@@ -22,21 +22,48 @@ type DocSection =
   | "sdk"
   | "reproducibility";
 
-const SDK_REPLAY_SNIPPET = `import { runReplay } from "./src/core/index.js";
-import { createBuiltinMultiplayerDesyncScenario } from "./src/demos/multiplayerGame.js";
-import { buildCapsuleFromReplay, verifyCapsule } from "./src/capsule/index.js";
+const SDK_REPLAY_SNIPPET = `import { createCapsuleRecorder, compareEnvironments } from "./src/sdk/index.js";
 
-const { adapter, initialState, events } = createBuiltinMultiplayerDesyncScenario();
-
-// Runs live against X Layer TapeOut CPU[41] #6 and cross-checks local TAP-02 bit-for-bit
-const replay = await runReplay(adapter, initialState, events, {
-  mode: "xlayer-live",
+// 1. Capture ANY application domain with custom state assertions
+const rec = createCapsuleRecorder({
+  domain: "billing-engine",
+  name: "Subscription credit ledger",
+  initialState: { credits: 60, invoices: 0 },
+  assertions: [
+    { id: "reserve-floor", field: "credits", op: "gte", value: 25, description: "Credits >= 25" },
+  ],
 });
 
-console.log(replay.divergence.firstDivergentEventId); // "event-4"
+rec.record({
+  event_id: "inv-1",
+  type: "invoice.settled",
+  mutations: [{ field: "credits", delta: -10 }],
+  observed: { credits: 20 }, // actual buggy output from app logs
+});
 
-const capsule = buildCapsuleFromReplay(replay);
-console.log(verifyCapsule(capsule).valid); // true`;
+// 2. Evaluate live against X Layer TapeOut CPU[41] #6 & package Replay Capsule v1
+const { capsule, replay } = await rec.finalize({ mode: "xlayer-live" });
+
+// 3. Level-3 Cross-Environment Regression: Original vs Patched Build -> linked child capsule
+const regression = await compareEnvironments({
+  capsule,
+  envALabel: "billing-v1.0 (buggy)",
+  envBLabel: "billing-v1.1 (patched)",
+});
+console.log(regression.regressionFixed, regression.childCapsule.parent_capsule_id);`;
+
+const CLI_SNIPPET = `# Verify Capsule v1 schema, SHA-256 hash & live X Layer DsrnRegistry proof
+npm run dsrn -- verify  incident.capsule.json
+
+# Inspect provenance (Observed / Reconstructed / Assumed), assertions & lineage
+npm run dsrn -- inspect incident.capsule.json
+
+# Re-replay deterministically against live X Layer TapeOut CPU[41] #6
+npm run dsrn -- replay  incident.capsule.json --live
+
+# CI Regression Gate: compare original vs candidate fix & emit linked child capsule
+npm run dsrn -- regress incident.capsule.json --write-fix fix.capsule.json
+npm run dsrn -- regress fix.capsule.json --expect-clean`;
 
 const CAPSULE_SHAPE_SNIPPET = `{
   "format": "dsrn.replay-capsule",
@@ -144,11 +171,12 @@ export default function DocsPage() {
             <div className="grid gap-3 pt-2 sm:grid-cols-3 text-xs">
               <div className="rounded-lg border border-[#1E1E2D] bg-[#0B0B0F] p-3.5">
                 <div className="font-semibold text-[#F4F4F8]">
-                  Replay Engine & Adapters
+                  Replay Engine, SDK &amp; CLI
                 </div>
                 <p className="mt-1 text-[#8E8EA3]">
-                  Domain-neutral TypeScript engine (`src/core/`) with
-                  `dsrn-game-adapter` as the first demonstration.
+                  Domain-neutral core (`src/core/`), universal Capture SDK
+                  (`src/sdk/`), assertions, Level-3 cross-env regression CLI
+                  (`src/cli/`), and reference demos.
                 </p>
               </div>
               <div className="rounded-lg border border-[#1E1E2D] bg-[#0B0B0F] p-3.5">
@@ -308,23 +336,42 @@ export default function DocsPage() {
         )}
 
         {section === "sdk" && (
-          <Card className="p-6 space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-lg font-semibold text-[#F4F4F8]">
-                TypeScript Replay & Capsule SDK
-              </h2>
-              <CopyButton value={SDK_REPLAY_SNIPPET} label="Copy TS" />
-            </div>
-            <p className="text-sm leading-6 text-[#A1A1B5]">
-              Implemented in TypeScript (Node.js 20+) using `viem` and `vitest`.
-              Implement `ScenarioAdapter&lt;TState, TPayload&gt;` in
-              `src/core/types.ts` to onboard any deterministic domain beyond the
-              multiplayer demo.
-            </p>
-            <pre className="overflow-x-auto rounded-lg border border-[#1E1E2D] bg-[#0B0B0F] p-4 font-mono text-xs text-[#D4D4E2]">
-              {SDK_REPLAY_SNIPPET}
-            </pre>
-          </Card>
+          <div className="space-y-5">
+            <Card className="p-6 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-lg font-semibold text-[#F4F4F8]">
+                  Universal Capture SDK &amp; Cross-Environment Comparison
+                </h2>
+                <CopyButton value={SDK_REPLAY_SNIPPET} label="Copy TS" />
+              </div>
+              <p className="text-sm leading-6 text-[#A1A1B5]">
+                Drop `createCapsuleRecorder` into any TypeScript/Node.js service
+                to record initial state, ordered events, observed outputs, and
+                declarative assertions—or implement `ScenarioAdapter&lt;TState,
+                TPayload&gt;` in `src/core/types.ts` for custom domains.
+              </p>
+              <pre className="overflow-x-auto rounded-lg border border-[#1E1E2D] bg-[#0B0B0F] p-4 font-mono text-xs text-[#D4D4E2]">
+                {SDK_REPLAY_SNIPPET}
+              </pre>
+            </Card>
+
+            <Card className="p-6 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-lg font-semibold text-[#F4F4F8]">
+                  Regression &amp; Verification CLI (`npm run dsrn`)
+                </h2>
+                <CopyButton value={CLI_SNIPPET} label="Copy CLI" />
+              </div>
+              <p className="text-sm leading-6 text-[#A1A1B5]">
+                Turn any `.capsule.json` bug report into a reusable CI/CD
+                regression gate with non-zero exit codes on hash tampering,
+                unexpected divergence, or failed assertions.
+              </p>
+              <pre className="overflow-x-auto rounded-lg border border-[#1E1E2D] bg-[#0B0B0F] p-4 font-mono text-xs text-[#D4D4E2]">
+                {CLI_SNIPPET}
+              </pre>
+            </Card>
+          </div>
         )}
 
         {section === "reproducibility" && (
@@ -350,11 +397,13 @@ export default function DocsPage() {
                   fields and environmental assumptions.
                 </p>
               </div>
-              <div className="rounded-lg border border-[#232334] bg-[#0B0B0F] p-4">
-                <Badge tone="violet">3. cross-environment</Badge>
-                <p className="mt-2 text-[#A1A1B5]">
-                  Compatible implementations execute the same Replay Capsule and
-                  compare normalized outputs for parity.
+              <div className="rounded-lg border border-[#8B5CF6]/35 bg-[#8B5CF6]/[0.06] p-4">
+                <Badge tone="violet">3. cross-environment (Implemented)</Badge>
+                <p className="mt-2 text-[#D4D4E2]">
+                  Replays the same Replay Capsule across two builds (e.g.
+                  original recorded build vs. candidate fix) via `POST
+                  /api/compare` or `dsrn regress`, and emits a linked child
+                  capsule (`parent_capsule_id`).
                 </p>
               </div>
             </div>

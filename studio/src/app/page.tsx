@@ -109,20 +109,20 @@ export default function LandingPage() {
             </LineRevealQuote>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
-              <Link href="/replay">
+              <Link href="/capsules/new">
                 <Button size="lg">
-                  Open Replay Studio
+                  Build Custom Scenario
                   <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>
-              <Link href="/studio">
+              <Link href="/replay">
                 <Button size="lg" variant="secondary">
-                  Dashboard
+                  Open Replay Studio
                 </Button>
               </Link>
               <Link href="/docs">
                 <Button size="lg" variant="ghost">
-                  Read Docs
+                  SDK &amp; Docs
                 </Button>
               </Link>
             </div>
@@ -294,7 +294,7 @@ export default function LandingPage() {
               </div>
               <Link href="/capsules/new">
                 <Button size="sm" variant="secondary">
-                  Try Built-In Scenario
+                  Build Your Own Scenario
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Button>
               </Link>
@@ -321,21 +321,21 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Domain-Neutral Architecture + First Demonstration */}
+      {/* Domain-Neutral Architecture + Universal SDK & Reference Demos */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <Reveal>
           <div className="mb-8">
             <div className="font-mono text-xs uppercase tracking-wider text-[#A855F7]">
-              Built for Every Developer
+              Universal Developer Infrastructure
             </div>
             <h2 className="mt-1 text-2xl font-semibold text-[#F4F4F8]">
-              Works for any software—starting with a live multiplayer game demo
+              Built for any stateful software—not tied to any single domain
             </h2>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-[#A1A1B5]">
-              Multiplayer games are just the first demonstration. DSRN&apos;s
-              replay engine and capsule format are domain-independent—any team
-              can plug in their own app rules using the TypeScript
-              `ScenarioAdapter` interface.
+              Use the blank Scenario Builder, 5-line Capture SDK, or custom
+              assertions for billing ledgers, API rate limiters, IoT controllers,
+              protocol vaults, or games—then run cross-environment regression
+              checks and anchor proofs on X Layer.
             </p>
           </div>
         </Reveal>
@@ -344,22 +344,25 @@ export default function LandingPage() {
           <Reveal delayMs={0}>
             <Card className="h-full border-[#8B5CF6]/45 p-5">
               <div className="flex items-center justify-between">
-                <Gamepad2 className="h-5 w-5 text-[#A855F7]" />
-                <Badge tone="success">Implemented Demo</Badge>
+                <div className="inline-flex items-center gap-1.5">
+                  <TapeOutMark size={17} className="text-[#C4B5FD]" />
+                  <XLayerMark size={14} className="text-[#E2E2EE]" />
+                </div>
+                <Badge tone="violet">Blank Builder</Badge>
               </div>
               <h3 className="mt-4 text-sm font-semibold text-[#F4F4F8]">
-                Multiplayer Game State
+                Any Custom Application
               </h3>
               <p className="mt-1.5 text-xs leading-5 text-[#A1A1B5]">
-                Two players start in sync until Player B receives an item event
-                twice—DSRN catches the exact step where their inventory and
-                score split apart.
+                Start from scratch: define your own state fields, ordered
+                events, observed app outputs, and invariant assertions—verified
+                live on X Layer TapeOut.
               </p>
               <Link
-                href="/replay"
+                href="/capsules/new"
                 className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-[#C4B5FD] hover:text-white"
               >
-                Run in Replay Studio
+                Start Blank Scenario
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </Card>
@@ -368,40 +371,16 @@ export default function LandingPage() {
           <Reveal delayMs={75}>
             <Card className="h-full p-5">
               <div className="flex items-center justify-between">
-                <GitCompare className="h-5 w-5 text-[#A855F7]" />
-                <Badge tone="violet">Custom Builder</Badge>
-              </div>
-              <h3 className="mt-4 text-sm font-semibold text-[#F4F4F8]">
-                API Rate Limiters &amp; IoT
-              </h3>
-              <p className="mt-1.5 text-xs leading-5 text-[#A1A1B5]">
-                Define your own quota, battery, or thermal fields, paste your
-                app&apos;s observed values, and catch dropped or wrong updates
-                live on X Layer.
-              </p>
-              <Link
-                href="/capsules/new?preset=rate-limiter"
-                className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-[#C4B5FD] hover:text-white"
-              >
-                Open Custom Builder
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </Card>
-          </Reveal>
-
-          <Reveal delayMs={150}>
-            <Card className="h-full border-[#8B5CF6]/45 p-5">
-              <div className="flex items-center justify-between">
                 <Server className="h-5 w-5 text-[#A855F7]" />
-                <Badge tone="success">Implemented Demo</Badge>
+                <Badge tone="success">Reference Demo</Badge>
               </div>
               <h3 className="mt-4 text-sm font-semibold text-[#F4F4F8]">
                 Checkout &amp; Ledger Replicas
               </h3>
               <p className="mt-1.5 text-xs leading-5 text-[#A1A1B5]">
                 Two backend checkout services process stock and wallet charges
-                until a retried webhook double-charges Replica B—caught on the
-                exact same TapeOut circuit.
+                until a retried webhook double-charges Replica B—caught and
+                regression-tested live.
               </p>
               <Link
                 href="/replay?domain=ledger-checkout"
@@ -413,33 +392,92 @@ export default function LandingPage() {
             </Card>
           </Reveal>
 
+          <Reveal delayMs={150}>
+            <Card className="h-full p-5">
+              <div className="flex items-center justify-between">
+                <GitCompare className="h-5 w-5 text-[#A855F7]" />
+                <Badge tone="violet">Starter Template</Badge>
+              </div>
+              <h3 className="mt-4 text-sm font-semibold text-[#F4F4F8]">
+                API Rate Limiters, IoT &amp; Vaults
+              </h3>
+              <p className="mt-1.5 text-xs leading-5 text-[#A1A1B5]">
+                Model token buckets, thermal controllers, or protocol margin
+                registers, enforce custom assertions, and verify fixes across
+                environments.
+              </p>
+              <Link
+                href="/capsules/new?preset=rate-limiter"
+                className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-[#C4B5FD] hover:text-white"
+              >
+                Open Template
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </Card>
+          </Reveal>
+
           <Reveal delayMs={225}>
             <Card className="h-full p-5">
               <div className="flex items-center justify-between">
-                <div className="inline-flex items-center gap-1.5">
-                  <TapeOutMark size={17} className="text-[#C4B5FD]" />
-                  <XLayerMark size={14} className="text-[#E2E2EE]" />
-                </div>
-                <Badge tone="violet">Custom Builder</Badge>
+                <Gamepad2 className="h-5 w-5 text-[#A855F7]" />
+                <Badge tone="success">Reference Demo</Badge>
               </div>
               <h3 className="mt-4 text-sm font-semibold text-[#F4F4F8]">
-                Protocol Vaults &amp; Any App
+                Multiplayer Game State
               </h3>
               <p className="mt-1.5 text-xs leading-5 text-[#A1A1B5]">
-                Model collateral, shares, fees, or any custom registers from
-                scratch—verify on TapeOut and publish immutable proofs to X
-                Layer.
+                Two client views start in sync until a duplicate delivery event
+                splits state—DSRN isolates the first divergent step and verifies
+                the patched build.
               </p>
               <Link
-                href="/capsules/new?preset=defi-vault"
+                href="/replay?domain=game-state"
                 className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-[#C4B5FD] hover:text-white"
               >
-                Model a Vault or Custom App
+                Run Game Demo
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </Card>
           </Reveal>
         </div>
+
+        {/* Drop-In Capture SDK & CI Regression CLI */}
+        <Reveal delayMs={90}>
+          <div className="mt-10 grid gap-5 lg:grid-cols-2">
+            <Card className="p-5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="font-mono text-xs text-[#C4B5FD]">
+                  5-LINE CAPTURE SDK (`src/sdk/index.ts`)
+                </div>
+                <Badge tone="violet">TypeScript</Badge>
+              </div>
+              <pre className="mt-3 overflow-x-auto rounded-lg border border-[#1E1E2D] bg-[#0B0B0F] p-3.5 font-mono text-[11px] leading-5 text-[#D4D4E2]">{`const rec = createCapsuleRecorder({
+  domain: "billing-api", name: "Credit reserve",
+  initialState: { credits: 60 },
+  assertions: [{ id: "floor", field: "credits", op: "gte", value: 25 }],
+});
+rec.record({ type: "invoice.charged", mutations: [{ field: "credits", delta: -10 }], observed: { credits: 20 } });
+const { capsule } = await rec.finalize({ mode: "xlayer-live" });`}</pre>
+            </Card>
+
+            <Card className="p-5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="font-mono text-xs text-[#6EE7B7]">
+                  REGRESSION &amp; VERIFICATION CLI (`npm run dsrn`)
+                </div>
+                <Badge tone="success">CI / CD Ready</Badge>
+              </div>
+              <pre className="mt-3 overflow-x-auto rounded-lg border border-[#1E1E2D] bg-[#0B0B0F] p-3.5 font-mono text-[11px] leading-5 text-[#D4D4E2]">{`# Verify SHA-256 fingerprint + X Layer DsrnRegistry record
+npm run dsrn -- verify  incident.capsule.json
+
+# Re-execute against live X Layer TapeOut CPU[41] #6
+npm run dsrn -- replay  incident.capsule.json --live
+
+# Level-3 Cross-Env Regression: Original vs Patched + emit linked fix
+npm run dsrn -- regress incident.capsule.json --write-fix fix.capsule.json`}</pre>
+            </Card>
+          </div>
+        </Reveal>
 
         {/* Technical CTA */}
         <Reveal delayMs={100}>

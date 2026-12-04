@@ -30,8 +30,16 @@ import {
   type GenericEventPayload,
 } from "@dsrn/core/genericAdapter";
 import type { NormalizedEvent } from "@dsrn/core/types";
+import type { AssertionOperator, StateAssertionRule } from "@dsrn/core/assertions";
 
 type WizardTab = "custom" | "demos" | "import";
+
+interface AssertionDraft {
+  field: string;
+  op: AssertionOperator;
+  value: number;
+  description: string;
+}
 
 interface FieldDraft {
   name: string;
@@ -140,6 +148,7 @@ function NewCapsuleWizardInner() {
   const [customDesc, setCustomDesc] = useState(initDraft.description);
   const [fields, setFields] = useState<FieldDraft[]>(initDraft.fields);
   const [events, setEvents] = useState<EventDraft[]>(initDraft.events);
+  const [assertionDrafts, setAssertionDrafts] = useState<AssertionDraft[]>([]);
 
   // Shared capture options
   const [mode, setMode] = useState<"xlayer-live" | "local-tap02">(
@@ -195,6 +204,7 @@ function NewCapsuleWizardInner() {
     setCustomDesc(p.description);
     setFields(p.fields);
     setEvents(p.events);
+    setAssertionDrafts([]);
     setCapturedResult(null);
     setCaptureError(null);
   };
@@ -206,6 +216,7 @@ function NewCapsuleWizardInner() {
     setCustomDesc(blank.description);
     setFields(blank.fields);
     setEvents(blank.events);
+    setAssertionDrafts([]);
     setCapturedResult(null);
     setCaptureError(null);
   };
@@ -250,6 +261,18 @@ function NewCapsuleWizardInner() {
           };
         });
 
+      const assertionRules: StateAssertionRule[] = assertionDrafts
+        .filter((a) => a.field.trim() !== "")
+        .map((a, idx) => ({
+          id: `invariant-${idx + 1}`,
+          field: a.field.trim(),
+          op: a.op,
+          value: Number(a.value) || 0,
+          description:
+            a.description.trim() ||
+            `${a.field.trim()} ${a.op} ${Number(a.value) || 0}`,
+        }));
+
       const res = await fetch("/api/replay", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -264,6 +287,7 @@ function NewCapsuleWizardInner() {
             description: customDesc,
             initialValues,
             events: normalizedEvents,
+            assertionRules,
           },
         }),
       });
@@ -838,6 +862,159 @@ function NewCapsuleWizardInner() {
                       </div>
                     </div>
                   ))}
+                </div>
+
+                {/* Optional State Invariants / Assertions */}
+                <div className="mt-5 border-t border-[#1E1E2D] pt-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <div className="text-xs font-semibold text-[#E2E2EE]">
+                        3. State Assertions / Invariants (Optional)
+                      </div>
+                      <p className="mt-0.5 text-[11px] text-[#8E8EA3]">
+                        Enforce rules after every step (e.g.{" "}
+                        <span className="font-mono text-[#C4B5FD]">
+                          tokens &gt;= 0
+                        </span>{" "}
+                        or{" "}
+                        <span className="font-mono text-[#C4B5FD]">
+                          tempC &lt;= 75
+                        </span>
+                        ). Saved inside the Replay Capsule for regression reuse.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setAssertionDrafts((prev) => [
+                          ...prev,
+                          {
+                            field: fieldNames[0] ?? "",
+                            op: "gte",
+                            value: 0,
+                            description: "",
+                          },
+                        ])
+                      }
+                      className="inline-flex shrink-0 items-center gap-1 text-xs text-[#C4B5FD] hover:text-white cursor-pointer"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      Add Assertion
+                    </button>
+                  </div>
+
+                  {assertionDrafts.length > 0 && (
+                    <div className="mt-3 space-y-2">
+                      {assertionDrafts.map((a, idx) => (
+                        <div
+                          key={idx}
+                          className="grid items-center gap-2 rounded-lg border border-[#1E1E2D] bg-[#0B0B0F] p-2.5 font-mono text-xs sm:grid-cols-12"
+                        >
+                          <select
+                            value={a.field}
+                            onChange={(e) =>
+                              setAssertionDrafts((prev) =>
+                                prev.map((it, i) =>
+                                  i === idx
+                                    ? { ...it, field: e.target.value }
+                                    : it,
+                                ),
+                              )
+                            }
+                            className="h-8 rounded border border-[#232334] bg-[#111118] px-2 text-xs text-[#F4F4F8] sm:col-span-3"
+                          >
+                            {fieldNames.length === 0 ? (
+                              <option value="">Add a field...</option>
+                            ) : (
+                              <>
+                                {!a.field && (
+                                  <option value="">Select field...</option>
+                                )}
+                                {fieldNames.map((fn) => (
+                                  <option key={fn} value={fn}>
+                                    {fn}
+                                  </option>
+                                ))}
+                              </>
+                            )}
+                          </select>
+
+                          <select
+                            value={a.op}
+                            onChange={(e) =>
+                              setAssertionDrafts((prev) =>
+                                prev.map((it, i) =>
+                                  i === idx
+                                    ? {
+                                        ...it,
+                                        op: e.target.value as AssertionOperator,
+                                      }
+                                    : it,
+                                ),
+                              )
+                            }
+                            className="h-8 rounded border border-[#232334] bg-[#111118] px-2 text-xs text-[#C4B5FD] sm:col-span-2"
+                          >
+                            <option value="gte">&gt;=</option>
+                            <option value="lte">&lt;=</option>
+                            <option value="eq">==</option>
+                            <option value="neq">!=</option>
+                            <option value="gt">&gt;</option>
+                            <option value="lt">&lt;</option>
+                          </select>
+
+                          <input
+                            type="number"
+                            min={0}
+                            max={255}
+                            value={a.value}
+                            onChange={(e) =>
+                              setAssertionDrafts((prev) =>
+                                prev.map((it, i) =>
+                                  i === idx
+                                    ? {
+                                        ...it,
+                                        value: Number(e.target.value) || 0,
+                                      }
+                                    : it,
+                                ),
+                              )
+                            }
+                            className="h-8 rounded border border-[#232334] bg-[#111118] px-2 text-xs text-[#F4F4F8] sm:col-span-2"
+                          />
+
+                          <input
+                            type="text"
+                            value={a.description}
+                            onChange={(e) =>
+                              setAssertionDrafts((prev) =>
+                                prev.map((it, i) =>
+                                  i === idx
+                                    ? { ...it, description: e.target.value }
+                                    : it,
+                                ),
+                              )
+                            }
+                            placeholder="Description (optional)"
+                            className="h-8 rounded border border-[#232334] bg-[#111118] px-2 font-sans text-xs text-[#D4D4E2] placeholder:text-[#5A5A70] sm:col-span-4"
+                          />
+
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setAssertionDrafts((prev) =>
+                                prev.filter((_, i) => i !== idx),
+                              )
+                            }
+                            aria-label="Remove assertion"
+                            className="justify-self-end p-1 text-[#8E8EA3] hover:text-[#EF4444] cursor-pointer sm:col-span-1"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 <div className="mt-5">
