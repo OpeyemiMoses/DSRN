@@ -19,6 +19,7 @@ import { useStudio } from "@/lib/store";
 
 const NAV_ITEMS = [
   { href: "/studio", label: "Studio" },
+  { href: "/workbench", label: "Workbench" },
   { href: "/capsules", label: "Capsules" },
   { href: "/replay", label: "Replay" },
   { href: "/verify", label: "Verify" },

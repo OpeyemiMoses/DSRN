@@ -13,18 +13,14 @@ import {
   Upload,
 } from "lucide-react";
 import { DsrnMascot } from "@/components/DsrnMascot";
-import { LiveBugSandbox } from "@/components/LiveBugSandbox";
 import { TapeOutMark, XLayerMark } from "@/components/PartnerLogos";
 import { Reveal } from "@/components/MotionEffects";
-import { StackSetupGenerator } from "@/components/StackSetupGenerator";
-import { TapeOutCircuitLab } from "@/components/TapeOutCircuitLab";
 import {
   Badge,
   Button,
   Card,
   EmptyState,
   ErrorBanner,
-  Tabs,
   UnavailableState,
   truncateHex,
 } from "@/components/ui";
@@ -45,9 +41,6 @@ export default function StudioDashboardPage() {
 
   const [runningQuick, setRunningQuick] = useState(false);
   const [quickError, setQuickError] = useState<string | null>(null);
-  const [workbenchTab, setWorkbenchTab] = useState<
-    "sandbox" | "circuits" | "setup"
-  >("sandbox");
 
   const totalCapsules = capsules.length;
   const divergedCount = capsules.filter(
@@ -424,38 +417,39 @@ export default function StudioDashboardPage() {
       </div>
       </Reveal>
 
-      {/* Interactive Developer Workbenches: Live Bug Sandbox, Multi-Circuit Lab & Stack Setup */}
+      {/* Compact link strip to dedicated /workbench page */}
       <Reveal delayMs={200}>
-        <section className="mt-10 border-t border-[#2A2720] pt-8">
-          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+        <div className="mt-8 rounded-xl border border-[#302D25] bg-[#12120F]/80 p-4 sm:p-5">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
-              <h2 className="text-base font-semibold text-[#F5F1E8]">
-                Interactive Developer Workbenches
+              <h2 className="text-sm font-semibold text-[#F5F1E8]">
+                Developer Workbenches
               </h2>
               <p className="mt-1 text-xs text-[#A5A195]">
-                Trigger a real app state bug live, evaluate all 3 verified X
-                Layer TapeOut circuits, or drop DSRN capture into your stack.
+                Open the Live App Bug-Capture Sandbox, 4-Circuit X Layer TapeOut
+                Lab, and Drop-In Stack &amp; CI Setup on their dedicated page.
               </p>
             </div>
+            <div className="flex shrink-0 flex-wrap gap-2">
+              <Link href="/workbench">
+                <Button size="sm" variant="secondary">
+                  Open Workbenches
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Button>
+              </Link>
+              <Link href="/workbench?tab=circuits">
+                <Button size="sm" variant="ghost">
+                  Circuit Lab
+                </Button>
+              </Link>
+              <Link href="/workbench?tab=setup">
+                <Button size="sm" variant="ghost">
+                  Stack Setup
+                </Button>
+              </Link>
+            </div>
           </div>
-
-          <Tabs<"sandbox" | "circuits" | "setup">
-            className="mt-4"
-            value={workbenchTab}
-            onChange={setWorkbenchTab}
-            items={[
-              { id: "sandbox", label: "Live App Bug-Capture Sandbox" },
-              { id: "circuits", label: "Multi-Circuit TapeOut Lab (4 Circuits)" },
-              { id: "setup", label: "Drop-In Stack & CI Setup" },
-            ]}
-          />
-
-          <div className="mt-5">
-            {workbenchTab === "sandbox" && <LiveBugSandbox />}
-            {workbenchTab === "circuits" && <TapeOutCircuitLab />}
-            {workbenchTab === "setup" && <StackSetupGenerator />}
-          </div>
-        </section>
+        </div>
       </Reveal>
     </div>
   );

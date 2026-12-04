@@ -69,6 +69,14 @@ const STATIC_ACTIONS: PaletteItem[] = [
     icon: <Database className="h-4 w-4 text-[#FFBD45]" />,
   },
   {
+    id: "workbench",
+    group: "Actions",
+    label: "Open Developer Workbenches",
+    hint: "Live Bug Sandbox · 4-Circuit Lab · Stack Setup",
+    href: "/workbench",
+    icon: <Cpu className="h-4 w-4 text-[#F2A900]" />,
+  },
+  {
     id: "circuit-3d",
     group: "Actions",
     label: "Inspect 3D TapeOut Circuit Bench",
