@@ -21,6 +21,7 @@ import {
   Tabs,
   truncateHex,
 } from "@/components/ui";
+import { DsrnMascot } from "@/components/DsrnMascot";
 import { TapeOutMark, XLayerMark } from "@/components/PartnerLogos";
 import { TeamShareBar } from "@/components/TeamShareBar";
 import { parseRawAppLogTrace } from "@/lib/logParser";
@@ -467,14 +468,33 @@ function NewCapsuleWizardInner() {
         ]}
       />
 
-      <h1 className="text-2xl font-bold text-[#F5F1E8] sm:text-3xl">
-        Create or Import a Replay Capsule
-      </h1>
-      <p className="mt-1 text-sm text-[#A5A195]">
-        Build a custom scenario for any application domain (API rate limiters,
-        IoT sensors, vaults, games, ledgers), run a built-in demo, or import an
-        existing `.capsule.json` file.
-      </p>
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-[#F5F1E8] sm:text-3xl">
+            Create or Import a Replay Capsule
+          </h1>
+          <p className="mt-1 text-sm text-[#A5A195]">
+            Build a custom scenario for any application domain, paste raw JSON
+            or NDJSON app logs, run a built-in demo, or import an existing
+            `.capsule.json` file.
+          </p>
+        </div>
+        <DsrnMascot
+          mood={
+            running || traceRunning || verifyingImport
+              ? "working"
+              : captureError || traceError || importError
+                ? "concerned"
+                : capturedResult
+                  ? "happy"
+                  : tab === "trace" || tab === "import"
+                    ? "searching"
+                    : "thinking"
+          }
+          size={68}
+          className="hidden shrink-0 sm:inline-flex"
+        />
+      </div>
 
       <Tabs<WizardTab>
         className="mt-6"

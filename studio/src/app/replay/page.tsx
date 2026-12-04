@@ -30,6 +30,7 @@ import {
   Tabs,
   truncateHex,
 } from "@/components/ui";
+import { DsrnMascot } from "@/components/DsrnMascot";
 import { TapeOutMark, XLayerMark } from "@/components/PartnerLogos";
 import { MultiplayerArena } from "@/components/MultiplayerArena";
 import { LedgerVisualizer } from "@/components/LedgerVisualizer";
@@ -898,9 +899,14 @@ function ReplayStudioInner() {
           {/* First Divergence / Match Banner */}
           {replay.divergence.hasDivergence ? (
             <div className="rounded-xl border border-[#E65B48]/45 bg-[#E65B48]/[0.09] p-5">
-              <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                 <div className="flex items-start gap-3">
-                  <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#E65B48]" />
+                  <DsrnMascot
+                    mood="discovering"
+                    size={60}
+                    className="hidden shrink-0 sm:inline-flex"
+                  />
+                  <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#E65B48] sm:hidden" />
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-sm font-semibold text-[#FECACA]">
@@ -952,8 +958,13 @@ function ReplayStudioInner() {
           ) : (
             <div className="rounded-xl border border-[#25B47A]/40 bg-[#25B47A]/[0.08] p-5">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                <div className="flex items-start gap-3">
-                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#25B47A]" />
+                <div className="flex items-center gap-3">
+                  <DsrnMascot
+                    mood="happy"
+                    size={58}
+                    className="hidden shrink-0 sm:inline-flex"
+                  />
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#25B47A] sm:hidden" />
                   <div>
                     <div className="text-sm font-semibold text-[#A7F3D0]">
                       Zero Divergence — Observed State Matches X Layer TapeOut

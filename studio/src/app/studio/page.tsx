@@ -206,7 +206,7 @@ export default function StudioDashboardPage() {
 
           {capsules.length === 0 ? (
             <EmptyState
-              icon={<Box className="h-5 w-5" />}
+              mascot={<DsrnMascot mood="curious" size={88} />}
               title="No capsules captured in this session yet"
               description="Define any custom application scenario with your own state fields and assertions, import an existing .capsule.json file, or launch a built-in reference demo against X Layer TapeOut."
               action={

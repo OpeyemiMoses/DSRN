@@ -305,20 +305,26 @@ export function UnavailableState({
 
 export function EmptyState({
   icon,
+  mascot,
   title,
   description,
   action,
 }: {
-  icon: React.ReactNode;
+  icon?: React.ReactNode;
+  mascot?: React.ReactNode;
   title: string;
   description: string;
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#2C2C42] bg-[#12120F]/90 px-6 py-12 text-center">
-      <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-lg border border-[#38342B] bg-[#1B1A16] text-[#F2A900]">
-        {icon}
-      </div>
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#302D25] bg-[#12120F]/90 px-6 py-12 text-center">
+      {mascot ? (
+        <div className="mb-3">{mascot}</div>
+      ) : icon ? (
+        <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-lg border border-[#38342B] bg-[#1B1A16] text-[#F2A900]">
+          {icon}
+        </div>
+      ) : null}
       <h3 className="text-base font-semibold text-[#F5F1E8]">{title}</h3>
       <p className="mt-1.5 max-w-md text-sm text-[#A5A195]">{description}</p>
       {action && <div className="mt-5">{action}</div>}

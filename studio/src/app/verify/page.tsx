@@ -14,6 +14,7 @@ import {
   Upload,
   Wallet,
 } from "lucide-react";
+import { DsrnMascot } from "@/components/DsrnMascot";
 import { TapeOutMark, XLayerMark } from "@/components/PartnerLogos";
 import {
   Badge,
@@ -307,15 +308,33 @@ function VerifyPageInner() {
         ]}
       />
 
-      <div className="border-b border-[#2A2720] pb-6">
-        <h1 className="text-2xl font-bold text-[#F5F1E8] sm:text-3xl">
-          Verify a Replay Capsule & Publish Proof
-        </h1>
-        <p className="mt-1 text-sm text-[#A5A195]">
-          Confirm a capsule file hasn&apos;t been altered, re-run it live on X
-          Layer TapeOut to verify the exact same outcome, and check or publish
-          its permanent fingerprint on X Layer.
-        </p>
+      <div className="flex items-center justify-between gap-4 border-b border-[#2A2720] pb-6">
+        <div>
+          <h1 className="text-2xl font-bold text-[#F5F1E8] sm:text-3xl">
+            Verify a Replay Capsule &amp; Publish Proof
+          </h1>
+          <p className="mt-1 text-sm text-[#A5A195]">
+            Confirm a capsule file hasn&apos;t been altered, re-run it live on X
+            Layer TapeOut to verify the exact same outcome, and check or publish
+            its permanent fingerprint on X Layer.
+          </p>
+        </div>
+        <DsrnMascot
+          mood={
+            verifying || reReplaying || publishing || checkingChain
+              ? "working"
+              : (v && !v.valid) || Boolean(verifyErr || publishErr || chainErr)
+                ? "concerned"
+                : Boolean(publishTx) ||
+                    Boolean(chainReport?.report?.verified) ||
+                    Boolean(reReplayResult?.deterministicMatch) ||
+                    Boolean(v?.valid)
+                  ? "happy"
+                  : "searching"
+          }
+          size={68}
+          className="hidden shrink-0 sm:inline-flex"
+        />
       </div>
 
       {/* Input Panel */}

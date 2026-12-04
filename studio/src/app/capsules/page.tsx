@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { Box, Download, Plus, Search, Trash2 } from "lucide-react";
 import { TapeOutMark } from "@/components/PartnerLogos";
+import { DsrnMascot } from "@/components/DsrnMascot";
 import {
   Badge,
   Breadcrumbs,
@@ -117,7 +118,7 @@ export default function CapsulesListPage() {
       <div className="mt-6">
         {filtered.length === 0 ? (
           <EmptyState
-            icon={<Box className="h-5 w-5" />}
+            mascot={<DsrnMascot mood="curious" size={88} />}
             title={
               capsules.length === 0
                 ? "No Replay Capsules yet"
