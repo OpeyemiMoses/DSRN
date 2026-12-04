@@ -16,6 +16,12 @@ const nextConfig: NextConfig = {
       ".mjs": [".mts", ".mjs"],
       ".cjs": [".cts", ".cjs"],
     };
+    // Ensure files imported from `../src/*` resolve `viem` and other packages from `studio/node_modules`
+    // when Vercel installs dependencies only in `studio/` (Root Directory = `studio`).
+    config.resolve.modules = [
+      path.resolve(__dirname, "node_modules"),
+      ...(config.resolve.modules ?? ["node_modules"]),
+    ];
     return config;
   },
 };
