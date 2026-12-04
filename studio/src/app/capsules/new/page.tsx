@@ -89,6 +89,32 @@ function presetToDrafts(presetId: string): {
   };
 }
 
+function createBlankDraft(): {
+  domain: string;
+  name: string;
+  description: string;
+  fields: FieldDraft[];
+  events: EventDraft[];
+} {
+  return {
+    domain: "",
+    name: "",
+    description: "",
+    fields: [{ name: "", initial: 0 }],
+    events: [
+      {
+        event_id: "",
+        type: "",
+        field: "",
+        delta: 0,
+        fault: "none",
+        overrideField: "",
+        overrideValue: "",
+      },
+    ],
+  };
+}
+
 function NewCapsuleWizardInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -105,13 +131,15 @@ function NewCapsuleWizardInner() {
   const { capsules, saveCapsule } = useStudio();
   const [tab, setTab] = useState<WizardTab>(initialTab);
 
-  // Universal Custom Scenario Builder state
-  const initPreset = presetToDrafts(presetParam || "rate-limiter");
-  const [customDomain, setCustomDomain] = useState(initPreset.domain);
-  const [customName, setCustomName] = useState(initPreset.name);
-  const [customDesc, setCustomDesc] = useState(initPreset.description);
-  const [fields, setFields] = useState<FieldDraft[]>(initPreset.fields);
-  const [events, setEvents] = useState<EventDraft[]>(initPreset.events);
+  // Universal Custom Scenario Builder — always starts blank unless a preset is explicitly requested
+  const initDraft = presetParam
+    ? presetToDrafts(presetParam)
+    : createBlankDraft();
+  const [customDomain, setCustomDomain] = useState(initDraft.domain);
+  const [customName, setCustomName] = useState(initDraft.name);
+  const [customDesc, setCustomDesc] = useState(initDraft.description);
+  const [fields, setFields] = useState<FieldDraft[]>(initDraft.fields);
+  const [events, setEvents] = useState<EventDraft[]>(initDraft.events);
 
   // Shared capture options
   const [mode, setMode] = useState<"xlayer-live" | "local-tap02">(
@@ -172,33 +200,12 @@ function NewCapsuleWizardInner() {
   };
 
   const loadBlank = () => {
-    setCustomDomain("my-app");
-    setCustomName("My Custom State Scenario");
-    setCustomDesc("Custom application state checked on X Layer TapeOut.");
-    setFields([
-      { name: "balance", initial: 50 },
-      { name: "count", initial: 0 },
-    ]);
-    setEvents([
-      {
-        event_id: "step-1",
-        type: "app.action",
-        field: "balance",
-        delta: -15,
-        fault: "none",
-        overrideField: "",
-        overrideValue: "",
-      },
-      {
-        event_id: "step-2",
-        type: "app.action",
-        field: "balance",
-        delta: 10,
-        fault: "none",
-        overrideField: "balance",
-        overrideValue: "40",
-      },
-    ]);
+    const blank = createBlankDraft();
+    setCustomDomain(blank.domain);
+    setCustomName(blank.name);
+    setCustomDesc(blank.description);
+    setFields(blank.fields);
+    setEvents(blank.events);
     setCapturedResult(null);
     setCaptureError(null);
   };
@@ -214,8 +221,16 @@ function NewCapsuleWizardInner() {
         if (key) initialValues[key] = f.initial;
       }
 
+      const validFieldNames = Object.keys(initialValues);
+      if (validFieldNames.length === 0) {
+        throw new Error(
+          "Define at least one named state field (for example: balance, tokens, or stock) before running.",
+        );
+      }
+
       const normalizedEvents: NormalizedEvent<GenericEventPayload>[] =
         events.map((e, i) => {
+          const targetField = e.field.trim() || validFieldNames[0]!;
           const observed_values: Record<string, number> = {};
           if (e.overrideField.trim() && e.overrideValue.trim() !== "") {
             observed_values[e.overrideField.trim()] = Number(e.overrideValue);
@@ -225,7 +240,7 @@ function NewCapsuleWizardInner() {
             event_id: e.event_id.trim() || `step-${i + 1}`,
             type: e.type.trim() || "state.updated",
             payload: {
-              mutations: [{ field: e.field, delta: Number(e.delta) || 0 }],
+              mutations: [{ field: targetField, delta: Number(e.delta) || 0 }],
               fault: e.fault,
               ...(Object.keys(observed_values).length > 0
                 ? { observed_values }
@@ -429,7 +444,7 @@ function NewCapsuleWizardInner() {
               onClick={loadBlank}
               className="rounded-lg border border-dashed border-[#34344D] bg-transparent px-3 py-1.5 text-xs text-[#A1A1B5] hover:border-[#8B5CF6] hover:text-white cursor-pointer"
             >
-              + Start Blank
+              Clear / Start Blank
             </button>
           </div>
 
@@ -453,7 +468,8 @@ function NewCapsuleWizardInner() {
                       type="text"
                       value={customDomain}
                       onChange={(e) => setCustomDomain(e.target.value)}
-                      className="mt-1 h-9 w-full rounded-lg border border-[#232334] bg-[#0B0B0F] px-3 font-mono text-xs text-[#F4F4F8] focus:border-[#8B5CF6] focus:outline-none"
+                      placeholder="e.g. payments-api"
+                      className="mt-1 h-9 w-full rounded-lg border border-[#232334] bg-[#0B0B0F] px-3 font-mono text-xs text-[#F4F4F8] placeholder:text-[#5A5A70] focus:border-[#8B5CF6] focus:outline-none"
                     />
                   </div>
                   <div>
@@ -464,7 +480,8 @@ function NewCapsuleWizardInner() {
                       type="text"
                       value={customName}
                       onChange={(e) => setCustomName(e.target.value)}
-                      className="mt-1 h-9 w-full rounded-lg border border-[#232334] bg-[#0B0B0F] px-3 text-xs text-[#F4F4F8] focus:border-[#8B5CF6] focus:outline-none"
+                      placeholder="e.g. Checkout Balance Drift"
+                      className="mt-1 h-9 w-full rounded-lg border border-[#232334] bg-[#0B0B0F] px-3 text-xs text-[#F4F4F8] placeholder:text-[#5A5A70] focus:border-[#8B5CF6] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -479,7 +496,7 @@ function NewCapsuleWizardInner() {
                       onClick={() =>
                         setFields((prev) => [
                           ...prev,
-                          { name: `field${prev.length + 1}`, initial: 0 },
+                          { name: "", initial: 0 },
                         ])
                       }
                       className="inline-flex items-center gap-1 text-xs text-[#C4B5FD] hover:text-white cursor-pointer"
@@ -632,10 +649,10 @@ function NewCapsuleWizardInner() {
                       setEvents((prev) => [
                         ...prev,
                         {
-                          event_id: `step-${prev.length + 1}`,
-                          type: "app.event",
-                          field: fieldNames[0] ?? "balance",
-                          delta: 5,
+                          event_id: "",
+                          type: "",
+                          field: fieldNames[0] ?? "",
+                          delta: 0,
                           fault: "none",
                           overrideField: "",
                           overrideValue: "",
@@ -669,7 +686,8 @@ function NewCapsuleWizardInner() {
                                 ),
                               )
                             }
-                            className="h-7 w-24 rounded border border-[#232334] bg-[#111118] px-2 text-xs text-[#F4F4F8]"
+                            placeholder={`step-${idx + 1}`}
+                            className="h-7 w-24 rounded border border-[#232334] bg-[#111118] px-2 text-xs text-[#F4F4F8] placeholder:text-[#5A5A70]"
                           />
                           <input
                             type="text"
@@ -683,7 +701,8 @@ function NewCapsuleWizardInner() {
                                 ),
                               )
                             }
-                            className="h-7 w-44 rounded border border-[#232334] bg-[#111118] px-2 text-xs text-[#C4B5FD]"
+                            placeholder="e.g. balance.updated"
+                            className="h-7 w-44 rounded border border-[#232334] bg-[#111118] px-2 text-xs text-[#C4B5FD] placeholder:text-[#5A5A70]"
                           />
                         </div>
                         <button
@@ -719,11 +738,20 @@ function NewCapsuleWizardInner() {
                             }
                             className="mt-1 h-8 w-full rounded border border-[#232334] bg-[#111118] px-2 text-xs text-[#F4F4F8]"
                           >
-                            {fieldNames.map((fn) => (
-                              <option key={fn} value={fn}>
-                                {fn}
-                              </option>
-                            ))}
+                            {fieldNames.length === 0 ? (
+                              <option value="">Add a field first...</option>
+                            ) : (
+                              <>
+                                {!evt.field && (
+                                  <option value="">Select field...</option>
+                                )}
+                                {fieldNames.map((fn) => (
+                                  <option key={fn} value={fn}>
+                                    {fn}
+                                  </option>
+                                ))}
+                              </>
+                            )}
                           </select>
                         </div>
 

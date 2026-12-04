@@ -33,7 +33,7 @@ export function TopNav() {
   const isLanding = pathname === "/";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#1D1D2B] bg-[#0B0B0F]/88 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-[#1D1D2B] bg-[#0B0B0F]/92 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
         {/* Left: DSRN Brand Logo */}
         <div className="shrink-0">

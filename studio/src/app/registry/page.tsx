@@ -7,7 +7,9 @@ import {
   ExternalLink,
   RefreshCw,
   Search,
+  Send,
   ShieldCheck,
+  Wallet,
 } from "lucide-react";
 import { XLayerMark } from "@/components/PartnerLogos";
 import {
@@ -25,7 +27,14 @@ import { useStudio } from "@/lib/store";
 import type { OnChainRecordView } from "@/lib/studioTypes";
 
 export default function RegistryExplorerPage() {
-  const { effectiveRegistryAddress, setRegistryOverride } = useStudio();
+  const {
+    effectiveRegistryAddress,
+    setRegistryOverride,
+    walletAddress,
+    walletChainId,
+    connectWallet,
+    switchToXLayer,
+  } = useStudio();
 
   const [addressInput, setAddressInput] = useState(
     effectiveRegistryAddress ?? "",
@@ -211,15 +220,41 @@ DEPLOYER_PRIVATE_KEY=0x... npm run e2e:xlayer`}
               )}
             </div>
 
-            <div className="relative w-full sm:w-72">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6F6F85]" />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Filter by hash, ID, publisher..."
-                className="h-9 w-full rounded-lg border border-[#232334] bg-[#111118] pl-9 pr-3 text-xs text-[#F4F4F8] placeholder:text-[#6F6F85] focus:border-[#8B5CF6] focus:outline-none"
-              />
+            <div className="flex flex-wrap items-center gap-2">
+              {!walletAddress ? (
+                <Button
+                  size="sm"
+                  onClick={() => void connectWallet()}
+                >
+                  <Wallet className="h-3.5 w-3.5" />
+                  Connect Wallet to Anchor
+                </Button>
+              ) : walletChainId !== 196 ? (
+                <Button
+                  size="sm"
+                  onClick={() => void switchToXLayer()}
+                >
+                  Switch to X Layer (196)
+                </Button>
+              ) : (
+                <Link href="/verify">
+                  <Button size="sm">
+                    <Send className="h-3.5 w-3.5" />
+                    Anchor New Capsule
+                  </Button>
+                </Link>
+              )}
+
+              <div className="relative w-full sm:w-64">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6F6F85]" />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Filter by hash, ID, publisher..."
+                  className="h-9 w-full rounded-lg border border-[#232334] bg-[#111118] pl-9 pr-3 text-xs text-[#F4F4F8] placeholder:text-[#6F6F85] focus:border-[#8B5CF6] focus:outline-none"
+                />
+              </div>
             </div>
           </div>
 

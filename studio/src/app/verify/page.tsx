@@ -226,6 +226,18 @@ function VerifyPageInner() {
   };
 
   const handlePublishToXLayer = async () => {
+    if (!walletAddress) {
+      setPublishErr(
+        "Connect an EVM wallet (OKX Wallet or MetaMask) before signing an X Layer anchoring transaction.",
+      );
+      return;
+    }
+    if (walletChainId !== 196) {
+      setPublishErr(
+        "Switch your connected wallet to X Layer Mainnet (Chain ID 196) before anchoring this capsule.",
+      );
+      return;
+    }
     if (
       !effectiveRegistryAddress ||
       !verifyRes?.capsule ||
@@ -562,6 +574,58 @@ function VerifyPageInner() {
                     </div>
                   </div>
 
+                  {/* Strict Wallet Gate for X Layer Anchoring Transactions */}
+                  <div
+                    className={`rounded-lg border p-3.5 text-xs ${
+                      walletAddress && walletChainId === 196
+                        ? "border-[#10B981]/30 bg-[#10B981]/[0.05] text-[#D1FAE5]"
+                        : "border-[#8B5CF6]/35 bg-[#8B5CF6]/[0.07] text-[#E9D5FF]"
+                    }`}
+                  >
+                    {!walletAddress ? (
+                      <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                        <div>
+                          <div className="font-semibold text-[#F4F4F8]">
+                            Wallet required to anchor on X Layer
+                          </div>
+                          <p className="mt-0.5 text-[#C4C4D4]">
+                            Anchoring a capsule commitment calls{" "}
+                            <span className="font-mono text-[#DDD6FE]">
+                              DsrnRegistry.publishCapsule
+                            </span>{" "}
+                            and requires signing an X Layer (196) transaction
+                            with OKX Wallet or MetaMask.
+                          </p>
+                        </div>
+                      </div>
+                    ) : walletChainId !== 196 ? (
+                      <div>
+                        <div className="font-semibold text-[#F4F4F8]">
+                          Wrong network (Chain ID {walletChainId ?? "unknown"})
+                        </div>
+                        <p className="mt-0.5 text-[#C4C4D4]">
+                          Connected as{" "}
+                          <span className="font-mono text-[#DDD6FE]">
+                            {truncateHex(walletAddress, 8, 6)}
+                          </span>
+                          . Switch to X Layer Mainnet (Chain ID 196) to sign and
+                          anchor.
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span>
+                          Ready to anchor from{" "}
+                          <span className="font-mono font-semibold text-white">
+                            {truncateHex(walletAddress, 8, 6)}
+                          </span>{" "}
+                          on X Layer Mainnet (196)
+                        </span>
+                        <Badge tone="success">Wallet Ready</Badge>
+                      </div>
+                    )}
+                  </div>
+
                   {walletError && (
                     <ErrorBanner title="Wallet error" message={walletError} />
                   )}
@@ -579,16 +643,14 @@ function VerifyPageInner() {
                     {!walletAddress ? (
                       <Button
                         size="sm"
-                        variant="secondary"
                         onClick={() => void connectWallet()}
                       >
                         <Wallet className="h-3.5 w-3.5" />
-                        Connect Wallet to Publish
+                        Connect Wallet to Anchor on X Layer
                       </Button>
                     ) : walletChainId !== 196 ? (
                       <Button
                         size="sm"
-                        variant="secondary"
                         onClick={() => void switchToXLayer()}
                       >
                         Switch Wallet to X Layer (196)
@@ -601,7 +663,7 @@ function VerifyPageInner() {
                         disabled={!v.valid}
                       >
                         <Send className="h-3.5 w-3.5" />
-                        Publish Commitment to X Layer
+                        Anchor Commitment on X Layer (Sign Tx)
                       </Button>
                     )}
 
@@ -612,7 +674,7 @@ function VerifyPageInner() {
                       loading={checkingChain}
                     >
                       <ShieldCheck className="h-3.5 w-3.5" />
-                      Read & Verify Onchain Record
+                      Check Onchain Record
                     </Button>
                   </div>
 

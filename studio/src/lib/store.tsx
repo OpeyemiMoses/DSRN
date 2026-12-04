@@ -86,7 +86,8 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    setWalletAvailable(hasInjectedWallet());
+    const available = hasInjectedWallet();
+    setWalletAvailable(available);
     try {
       const raw = localStorage.getItem(STORAGE_CAPSULES_KEY);
       if (raw) {
@@ -100,6 +101,48 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     }
     setHydrated(true);
     void refreshStatus();
+
+    if (!available || !window.ethereum) return;
+    const eth = window.ethereum;
+
+    // Silently restore an already-connected wallet without prompting
+    void (async () => {
+      try {
+        const accounts = (await eth.request({
+          method: "eth_accounts",
+        })) as string[];
+        if (accounts && accounts.length > 0 && accounts[0]) {
+          const chainHex = (await eth.request({
+            method: "eth_chainId",
+          })) as string;
+          setWalletAddress(accounts[0] as Address);
+          setWalletChainId(Number.parseInt(chainHex, 16));
+        }
+      } catch {
+        // ignore silent restore errors
+      }
+    })();
+
+    const onAccountsChanged = (accs: unknown) => {
+      const list = Array.isArray(accs) ? (accs as string[]) : [];
+      if (list.length === 0 || !list[0]) {
+        setWalletAddress(null);
+      } else {
+        setWalletAddress(list[0] as Address);
+      }
+    };
+    const onChainChanged = (chainHex: unknown) => {
+      if (typeof chainHex === "string") {
+        setWalletChainId(Number.parseInt(chainHex, 16));
+      }
+    };
+
+    eth.on?.("accountsChanged", onAccountsChanged);
+    eth.on?.("chainChanged", onChainChanged);
+    return () => {
+      eth.removeListener?.("accountsChanged", onAccountsChanged);
+      eth.removeListener?.("chainChanged", onChainChanged);
+    };
   }, [refreshStatus]);
 
   useEffect(() => {
@@ -177,6 +220,16 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       const res = await connectBrowserWallet();
       setWalletAddress(res.address);
       setWalletChainId(res.chainId);
+      if (res.chainId !== 196) {
+        try {
+          await ensureXLayerChain();
+          const refreshed = await connectBrowserWallet();
+          setWalletAddress(refreshed.address);
+          setWalletChainId(refreshed.chainId);
+        } catch {
+          // Keep connected state so user sees Switch to X Layer (196) prompt
+        }
+      }
     } catch (err) {
       setWalletError(err instanceof Error ? err.message : String(err));
     }

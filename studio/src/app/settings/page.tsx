@@ -72,7 +72,7 @@ export default function SettingsPage() {
             <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[#F4F4F8]">
               <XLayerMark size={14} className="text-[#F4F4F8]" />
               <TapeOutMark size={15} className="text-[#C4B5FD]" />
-              X Layer Mainnet & TapeOut Contracts (Read-Only)
+              X Layer Mainnet &amp; TapeOut Contracts
             </h2>
             <Button
               size="sm"
@@ -175,9 +175,9 @@ export default function SettingsPage() {
             Browser Wallet (Signing X Layer Publications)
           </h2>
           <p className="mt-1 text-xs text-[#8E8EA3]">
-            Read-only TapeOut circuit evaluation and offchain Capsule v1
-            verification require no wallet. Connect OKX Wallet or MetaMask on
-            Chain ID 196 to call `DsrnRegistry.publishCapsule`.
+            Running TapeOut circuit evaluations and checking Capsule v1 files
+            requires no transaction. Connect OKX Wallet or MetaMask on Chain ID
+            196 to sign transactions and anchor capsule proofs on X Layer.
           </p>
 
           {walletError && (

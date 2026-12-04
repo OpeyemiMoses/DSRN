@@ -128,8 +128,8 @@ export function TapeOutCircuitLab() {
             </span>
           </div>
           <p className="mt-1 text-xs text-[#8E8EA3]">
-            Toggle individual input bit wires and execute real read-only calls
-            directly against live TapeOut circuits on X Layer mainnet.
+            Toggle individual input bit wires and execute live calls directly
+            against TapeOut circuits on X Layer mainnet.
           </p>
         </div>
       </div>
