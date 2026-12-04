@@ -87,6 +87,54 @@ pre,
   }
 }
 
+/* Typewriter cursor, purple-line slide-out quote, and page transition */
+@keyframes cursorBlink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes lineGrowY {
+  0% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes emergeFromLine {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes pageEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .circuit-trace-flow {
   stroke-dasharray: 28 132;
   animation: circuitSignalFlow 5.5s linear infinite;
@@ -110,13 +158,37 @@ pre,
   animation: gateNodeBeat 3.4s ease-in-out infinite;
 }
 
+.dsrn-cursor-blink {
+  animation: cursorBlink 0.9s steps(1, end) infinite;
+}
+
+.dsrn-line-grow {
+  animation: lineGrowY 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.dsrn-emerge-from-line {
+  transform: translateX(-100%);
+  opacity: 0;
+  animation: emergeFromLine 0.78s cubic-bezier(0.16, 1, 0.3, 1) 0.28s forwards;
+}
+
+.dsrn-page-enter {
+  animation: pageEnter 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .circuit-trace-flow,
   .circuit-trace-flow-slow,
   .circuit-trace-flow-rev,
   .circuit-core-float,
-  .circuit-node-beat {
+  .circuit-node-beat,
+  .dsrn-cursor-blink,
+  .dsrn-line-grow,
+  .dsrn-emerge-from-line,
+  .dsrn-page-enter {
     animation: none;
+    transform: none;
+    opacity: 1;
   }
 }
 

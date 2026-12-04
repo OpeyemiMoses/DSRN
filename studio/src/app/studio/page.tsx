@@ -13,6 +13,7 @@ import {
   Upload,
 } from "lucide-react";
 import { TapeOutMark, XLayerMark } from "@/components/PartnerLogos";
+import { Reveal } from "@/components/MotionEffects";
 import {
   Badge,
   Button,
@@ -134,6 +135,7 @@ export default function StudioDashboardPage() {
       )}
 
       {/* Real Session Metrics — clean borderless divider bar (no clunky mini-modals) */}
+      <Reveal delayMs={60}>
       <div className="mt-6 grid divide-y divide-[#1E1E2D] border-b border-[#1E1E2D] pb-6 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         <div className="py-3 sm:py-0 sm:pr-6">
           <div className="text-xs font-medium text-[#8E8EA3]">
@@ -171,8 +173,10 @@ export default function StudioDashboardPage() {
           </p>
         </div>
       </div>
+      </Reveal>
 
       {/* Main Split: Session Capsules + Live X Layer Infrastructure */}
+      <Reveal delayMs={140}>
       <div className="mt-8 grid gap-6 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-7">
           <div className="flex items-center justify-between">
@@ -392,6 +396,7 @@ export default function StudioDashboardPage() {
           )}
         </div>
       </div>
+      </Reveal>
     </div>
   );
 }

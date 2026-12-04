@@ -5,6 +5,7 @@ import { StudioProvider } from "@/lib/store";
 import { TopNav } from "@/components/TopNav";
 import { Footer } from "@/components/Footer";
 import { LivingCircuitBackdrop } from "@/components/LivingCircuitBackdrop";
+import { PageTransition } from "@/components/MotionEffects";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -40,7 +41,9 @@ export default function RootLayout({
         <LivingCircuitBackdrop />
         <StudioProvider>
           <TopNav />
-          <main className="relative z-10 flex-1">{children}</main>
+          <main className="relative z-10 flex-1">
+            <PageTransition>{children}</PageTransition>
+          </main>
           <div className="relative z-10">
             <Footer />
           </div>

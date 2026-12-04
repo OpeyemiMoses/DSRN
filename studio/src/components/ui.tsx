@@ -14,6 +14,11 @@ import {
 type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 type ButtonSize = "sm" | "md" | "lg";
 
+/**
+ * Primary buttons start crisp white with dark obsidian ink and sweep
+ * left-to-right into electric violet (#8B5CF6) on hover.
+ * Secondary and ghost buttons use transparent backgrounds (no heavy fill boxes).
+ */
 export function Button({
   variant = "primary",
   size = "md",
@@ -28,17 +33,17 @@ export function Button({
   loading?: boolean;
 }) {
   const base =
-    "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6] disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer";
+    "group relative inline-flex shrink-0 items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-lg font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6] disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer";
 
   const variants: Record<ButtonVariant, string> = {
     primary:
-      "bg-[#8B5CF6] text-white hover:bg-[#7C3AED] active:bg-[#6D28D9] border border-[#A78BFA]/30",
+      "bg-[#F4F4F8] text-[#0B0B0F] border border-[#F4F4F8] hover:border-[#8B5CF6] hover:text-white",
     secondary:
-      "bg-[#161620] text-[#F4F4F8] border border-[#2A2A3E] hover:bg-[#1E1E2C] hover:border-[#3E3E5C]",
+      "bg-transparent text-[#E4E4F0] border border-[#2D2D44] hover:border-[#8B5CF6]/70 hover:text-white",
     ghost:
-      "bg-transparent text-[#A1A1B5] hover:bg-[#161620] hover:text-[#F4F4F8]",
+      "bg-transparent text-[#A1A1B5] border border-transparent hover:text-[#F4F4F8]",
     danger:
-      "bg-[#EF4444]/15 text-[#FCA5A5] border border-[#EF4444]/40 hover:bg-[#EF4444]/25",
+      "bg-transparent text-[#FCA5A5] border border-[#EF4444]/45 hover:bg-[#EF4444]/15 hover:text-white",
   };
 
   const sizes: Record<ButtonSize, string> = {
@@ -53,8 +58,16 @@ export function Button({
       className={`${base} ${variants[variant]} ${sizes[size]} ${className}`}
       {...props}
     >
-      {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-      {children}
+      {variant === "primary" && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 origin-left scale-x-0 bg-[#8B5CF6] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100 group-disabled:scale-x-0"
+        />
+      )}
+      <span className="relative z-10 inline-flex items-center gap-2">
+        {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+        {children}
+      </span>
     </button>
   );
 }
@@ -107,7 +120,7 @@ export function Card({
 }) {
   return (
     <div
-      className={`rounded-xl border border-[#232334] bg-[#111118] ${className}`}
+      className={`rounded-xl border border-[#232334] bg-[#111118]/92 backdrop-blur-[2px] transition-colors duration-200 hover:border-[#32324B] ${className}`}
     >
       {children}
     </div>
@@ -175,7 +188,10 @@ export function Breadcrumbs({
   items: ReadonlyArray<{ label: string; href?: string }>;
 }) {
   return (
-    <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-xs text-[#8E8EA3]">
+    <nav
+      aria-label="Breadcrumb"
+      className="mb-4 flex items-center gap-1.5 text-xs text-[#8E8EA3]"
+    >
       {items.map((item, idx) => (
         <React.Fragment key={`${item.label}-${idx}`}>
           {idx > 0 && <ChevronRight className="h-3.5 w-3.5 text-[#52526B]" />}
@@ -220,7 +236,7 @@ export function CopyButton({
     <button
       type="button"
       onClick={handleCopy}
-      className={`inline-flex items-center gap-1.5 rounded-md border border-[#2A2A3E] bg-[#161620] px-2.5 py-1 text-xs text-[#C4C4D4] transition-colors hover:border-[#3E3E5C] hover:text-white cursor-pointer ${className}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-[#2A2A3E] bg-transparent px-2.5 py-1 text-xs text-[#C4C4D4] transition-colors hover:border-[#8B5CF6]/60 hover:text-white cursor-pointer ${className}`}
     >
       {copied ? (
         <>
@@ -230,7 +246,7 @@ export function CopyButton({
       ) : (
         <>
           <Copy className="h-3.5 w-3.5" />
-          <span>{label}</span>
+          {label && <span>{label}</span>}
         </>
       )}
     </button>
@@ -297,7 +313,7 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#2C2C42] bg-[#111118] px-6 py-12 text-center">
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#2C2C42] bg-[#111118]/90 px-6 py-12 text-center">
       <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-lg border border-[#2A2A3E] bg-[#161620] text-[#8B5CF6]">
         {icon}
       </div>
