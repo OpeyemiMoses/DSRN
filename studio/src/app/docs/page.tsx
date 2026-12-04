@@ -100,9 +100,9 @@ export default function DocsPage() {
           How DSRN Works
         </h1>
         <p className="mt-1 text-sm text-[#A1A1B5]">
-          Plain-English product overview paired with the full technical
-          specification, verified X Layer addresses, smart contract interface,
-          and TypeScript SDK.
+          Product overview paired with the full technical specification,
+          verified X Layer addresses, smart contract interface, and TypeScript
+          SDK.
         </p>
       </div>
 
@@ -125,7 +125,7 @@ export default function DocsPage() {
         {section === "overview" && (
           <Card className="p-6 space-y-4">
             <h2 className="text-lg font-semibold text-[#F4F4F8]">
-              Why DSRN Exists (In Plain English)
+              Why DSRN Exists
             </h2>
             <p className="text-sm leading-7 text-[#C4C4D4]">
               <strong>
