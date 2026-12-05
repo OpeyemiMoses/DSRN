@@ -39,7 +39,7 @@ export function Button({
     primary:
       "bg-[#F5F1E8] text-[#0A0A09] border border-[#F5F1E8] hover:border-[#F2A900] active:border-[#B87500]",
     secondary:
-      "bg-transparent text-[#F5F1E8] border border-[#302D25] hover:border-[#F2A900]/80 hover:bg-[#1B1A16]/70 hover:text-[#FFFFFF]",
+      "bg-[#1B1A16] text-[#F5F1E8] border-0 hover:bg-[#26241E] hover:text-[#FFFFFF] active:bg-[#2E2B24]",
     ghost:
       "bg-transparent text-[#A5A195] border border-transparent hover:text-[#FFFFFF]",
     danger:
@@ -238,7 +238,7 @@ export function CopyButton({
     <button
       type="button"
       onClick={handleCopy}
-      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-[#38342B] bg-transparent px-2.5 py-1 text-xs text-[#B8C4CF] transition-colors hover:border-[#F2A900]/70 hover:text-white cursor-pointer ${className}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#1B1A16] px-2.5 py-1 text-xs text-[#B8C4CF] transition-colors hover:bg-[#26241E] hover:text-white cursor-pointer ${className}`}
     >
       {copied ? (
         <>
