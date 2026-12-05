@@ -344,7 +344,7 @@ export function LiveBugSandbox() {
               >
                 <span>+ Top Up Wallet</span>
                 <span className="font-mono text-[#6EE7B7]">+$250</span>
-                <span aria-hidden="true" className="pointer-events-none absolute bottom-1 left-3 right-3 h-[1.5px] origin-right scale-x-0 bg-[#F2A900] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100" />
+                <span aria-hidden="true" className="pointer-events-none absolute bottom-1 left-3 right-3 h-[1.5px] origin-left scale-x-0 bg-[#F2A900] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100" />
               </button>
 
               <button
@@ -367,7 +367,7 @@ export function LiveBugSandbox() {
                 <span className="font-mono text-[#FFBD45]">
                   −$350 {bugEnabled ? "(races ×2)" : ""}
                 </span>
-                <span aria-hidden="true" className="pointer-events-none absolute bottom-1 left-3 right-3 h-[1.5px] origin-right scale-x-0 bg-[#F2A900] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100" />
+                <span aria-hidden="true" className="pointer-events-none absolute bottom-1 left-3 right-3 h-[1.5px] origin-left scale-x-0 bg-[#F2A900] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100" />
               </button>
 
               <button
@@ -389,7 +389,7 @@ export function LiveBugSandbox() {
                 <span className="font-mono text-[#FCA5A5]">
                   −$300 {bugEnabled ? "(races ×2)" : ""}
                 </span>
-                <span aria-hidden="true" className="pointer-events-none absolute bottom-1 left-3 right-3 h-[1.5px] origin-right scale-x-0 bg-[#F2A900] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100" />
+                <span aria-hidden="true" className="pointer-events-none absolute bottom-1 left-3 right-3 h-[1.5px] origin-left scale-x-0 bg-[#F2A900] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100" />
               </button>
 
               <button
@@ -409,7 +409,7 @@ export function LiveBugSandbox() {
               >
                 <span>Issue Refund</span>
                 <span className="font-mono text-[#93C5FD]">+$150</span>
-                <span aria-hidden="true" className="pointer-events-none absolute bottom-1 left-3 right-3 h-[1.5px] origin-right scale-x-0 bg-[#F2A900] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100" />
+                <span aria-hidden="true" className="pointer-events-none absolute bottom-1 left-3 right-3 h-[1.5px] origin-left scale-x-0 bg-[#F2A900] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100" />
               </button>
             </div>
           </div>

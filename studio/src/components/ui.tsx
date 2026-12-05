@@ -70,7 +70,7 @@ export function Button({
         {variant === "secondary" && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-1 left-0 right-0 h-[1.5px] origin-right scale-x-0 bg-[#F2A900] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100 group-disabled:scale-x-0"
+            className="pointer-events-none absolute -bottom-1 left-0 right-0 h-[1.5px] origin-left scale-x-0 bg-[#F2A900] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100 group-disabled:scale-x-0"
           />
         )}
       </span>
@@ -260,7 +260,7 @@ export function CopyButton({
         )}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-1 left-0 right-0 h-[1.5px] origin-right scale-x-0 bg-[#F2A900] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100"
+          className="pointer-events-none absolute -bottom-1 left-0 right-0 h-[1.5px] origin-left scale-x-0 bg-[#F2A900] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100"
         />
       </span>
     </button>
