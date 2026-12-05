@@ -173,7 +173,7 @@ export function TopNav() {
                     window.dispatchEvent(new Event("dsrn:open-command-palette"))
                   }
                   title="Quick Command Palette (⌘K)"
-                  className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-[#1B1A16] px-2.5 font-mono text-[11px] text-[#A5A195] transition-colors hover:bg-[#26241E] hover:text-[#FFFFFF] cursor-pointer"
+                  className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-transparent px-2.5 font-mono text-[11px] text-[#A5A195] transition-colors hover:text-[#FFFFFF] cursor-pointer"
                 >
                   <span>⌘K</span>
                 </button>
@@ -198,7 +198,7 @@ export function TopNav() {
                       onClick={disconnectWallet}
                       title="Disconnect wallet"
                       aria-label="Disconnect wallet"
-                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1B1A16] text-[#A5A195] transition-colors hover:bg-[#E65B48]/15 hover:text-[#E65B48] cursor-pointer"
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-transparent text-[#A5A195] transition-colors hover:text-[#E65B48] cursor-pointer"
                     >
                       <LogOut className="h-3.5 w-3.5" />
                     </button>
@@ -237,7 +237,7 @@ export function TopNav() {
             aria-expanded={mobileOpen}
             aria-controls="dsrn-mobile-sidenav"
             onClick={() => setMobileOpen((v) => !v)}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1B1A16] text-[#F5F1E8] transition-colors hover:bg-[#26241E] lg:hidden cursor-pointer"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-transparent text-[#F5F1E8] transition-colors hover:text-[#FFFFFF] lg:hidden cursor-pointer"
           >
             {mobileOpen ? (
               <X className="h-4 w-4" />
@@ -282,7 +282,7 @@ export function TopNav() {
               type="button"
               onClick={() => setMobileOpen(false)}
               aria-label="Close navigation drawer"
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-[#1B1A16] text-[#A5A195] transition-colors hover:bg-[#26241E] hover:text-[#FFFFFF] cursor-pointer"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-transparent text-[#A5A195] transition-colors hover:text-[#FFFFFF] cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
@@ -311,7 +311,7 @@ export function TopNav() {
                 setMobileOpen(false);
                 window.dispatchEvent(new Event("dsrn:open-command-palette"));
               }}
-              className="mb-4 flex w-full items-center justify-between rounded-xl bg-[#1B1A16] px-3.5 py-2.5 text-xs text-[#A5A195] transition-colors hover:bg-[#26241E] hover:text-[#F5F1E8] cursor-pointer"
+              className="mb-4 flex w-full items-center justify-between rounded-xl bg-transparent px-3.5 py-2.5 text-xs text-[#A5A195] transition-colors hover:text-[#F5F1E8] cursor-pointer"
             >
               <span className="inline-flex items-center gap-2">
                 <Search className="h-3.5 w-3.5 text-[#F2A900]" />

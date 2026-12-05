@@ -684,10 +684,10 @@ function ReplayStudioInner() {
           type="button"
           onClick={() => void handleRunWithdrawalRef()}
           disabled={running}
-          className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 font-mono text-xs font-medium transition-colors cursor-pointer ${
+          className={`inline-flex items-center gap-2 rounded-lg bg-transparent px-3 py-2 font-mono text-xs font-medium transition-colors cursor-pointer ${
             capsule?.capsule_id === "withdrawal-rcap-ref"
-              ? "bg-[#F2A900]/18 text-[#FFBD45]"
-              : "bg-[#1B1A16] text-[#A5A195] hover:bg-[#26241E] hover:text-white"
+              ? "text-[#FFBD45]"
+              : "text-[#A5A195] hover:text-white"
           }`}
         >
           <span>withdrawal.rcap</span>
@@ -699,10 +699,10 @@ function ReplayStudioInner() {
             setCompareReport(null);
             handleSwitchDomain("ledger-checkout");
           }}
-          className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
+          className={`inline-flex items-center gap-2 rounded-lg bg-transparent px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
             domain === "ledger-checkout" && !isCustom
-              ? "bg-[#F2A900]/18 text-[#F5F1E8]"
-              : "bg-[#1B1A16] text-[#A5A195] hover:bg-[#26241E] hover:text-white"
+              ? "text-[#FFBD45]"
+              : "text-[#A5A195] hover:text-white"
           }`}
         >
           <Server className="h-3.5 w-3.5 text-[#F2A900]" />
@@ -715,10 +715,10 @@ function ReplayStudioInner() {
             setCompareReport(null);
             handleSwitchDomain("game-state");
           }}
-          className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
+          className={`inline-flex items-center gap-2 rounded-lg bg-transparent px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
             domain === "game-state" && !isCustom
-              ? "bg-[#F2A900]/18 text-[#F5F1E8]"
-              : "bg-[#1B1A16] text-[#A5A195] hover:bg-[#26241E] hover:text-white"
+              ? "text-[#FFBD45]"
+              : "text-[#A5A195] hover:text-white"
           }`}
         >
           <Gamepad2 className="h-3.5 w-3.5 text-[#F2A900]" />

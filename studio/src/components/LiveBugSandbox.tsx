@@ -340,7 +340,7 @@ export function LiveBugSandbox() {
                     false,
                   )
                 }
-                className="flex items-center justify-between rounded-lg bg-[#1B1A16] px-3 py-2.5 text-left text-xs font-medium text-[#F5F1E8] transition-colors hover:bg-[#26241E] cursor-pointer"
+                className="flex items-center justify-between rounded-lg bg-transparent px-3 py-2.5 text-left text-xs font-medium text-[#D6D2C7] transition-colors hover:text-[#FFFFFF] cursor-pointer"
               >
                 <span>+ Top Up Wallet</span>
                 <span className="font-mono text-[#6EE7B7]">+$250</span>
@@ -360,7 +360,7 @@ export function LiveBugSandbox() {
                     true,
                   )
                 }
-                className="flex items-center justify-between rounded-lg bg-[#F2A900]/[0.12] px-3 py-2.5 text-left text-xs font-medium text-[#FFFFFF] transition-colors hover:bg-[#F2A900]/20 cursor-pointer"
+                className="flex items-center justify-between rounded-lg bg-transparent px-3 py-2.5 text-left text-xs font-medium text-[#FFBD45] transition-colors hover:text-[#FFFFFF] cursor-pointer"
               >
                 <span>Charge Checkout</span>
                 <span className="font-mono text-[#FFBD45]">
@@ -381,7 +381,7 @@ export function LiveBugSandbox() {
                     true,
                   )
                 }
-                className="flex items-center justify-between rounded-lg bg-[#1B1A16] px-3 py-2.5 text-left text-xs font-medium text-[#F5F1E8] transition-colors hover:bg-[#26241E] cursor-pointer"
+                className="flex items-center justify-between rounded-lg bg-transparent px-3 py-2.5 text-left text-xs font-medium text-[#D6D2C7] transition-colors hover:text-[#FFFFFF] cursor-pointer"
               >
                 <span>Webhook Retry Debit</span>
                 <span className="font-mono text-[#FCA5A5]">
@@ -402,7 +402,7 @@ export function LiveBugSandbox() {
                     false,
                   )
                 }
-                className="flex items-center justify-between rounded-lg bg-[#1B1A16] px-3 py-2.5 text-left text-xs font-medium text-[#F5F1E8] transition-colors hover:bg-[#26241E] cursor-pointer"
+                className="flex items-center justify-between rounded-lg bg-transparent px-3 py-2.5 text-left text-xs font-medium text-[#D6D2C7] transition-colors hover:text-[#FFFFFF] cursor-pointer"
               >
                 <span>Issue Refund</span>
                 <span className="font-mono text-[#93C5FD]">+$150</span>

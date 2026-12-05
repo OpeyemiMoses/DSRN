@@ -600,7 +600,7 @@ export function WhatIfDebugger({
                         type="button"
                         onClick={() => toggleMute(idx)}
                         title={row.muted ? "Include event" : "Mute / drop event"}
-                        className="inline-flex items-center gap-1 rounded-md bg-[#1B1A16] px-2 py-1 font-mono text-[11px] text-[#A5A195] hover:bg-[#26241E] hover:text-white cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-md bg-transparent px-2 py-1 font-mono text-[11px] text-[#A5A195] transition-colors hover:text-white cursor-pointer"
                       >
                         {row.muted ? (
                           <>
@@ -619,7 +619,7 @@ export function WhatIfDebugger({
                         disabled={idx === 0}
                         onClick={() => moveRow(idx, -1)}
                         aria-label="Move event up"
-                        className="rounded bg-[#1B1A16] p-1 text-[#A5A195] hover:bg-[#26241E] hover:text-white disabled:opacity-30 cursor-pointer"
+                        className="rounded bg-transparent p-1 text-[#A5A195] transition-colors hover:text-white disabled:opacity-30 cursor-pointer"
                       >
                         <ArrowUp className="h-3.5 w-3.5" />
                       </button>
@@ -628,7 +628,7 @@ export function WhatIfDebugger({
                         disabled={idx === rows.length - 1}
                         onClick={() => moveRow(idx, 1)}
                         aria-label="Move event down"
-                        className="rounded bg-[#1B1A16] p-1 text-[#A5A195] hover:bg-[#26241E] hover:text-white disabled:opacity-30 cursor-pointer"
+                        className="rounded bg-transparent p-1 text-[#A5A195] transition-colors hover:text-white disabled:opacity-30 cursor-pointer"
                       >
                         <ArrowDown className="h-3.5 w-3.5" />
                       </button>
