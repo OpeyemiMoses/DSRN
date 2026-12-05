@@ -33,13 +33,13 @@ export function Button({
   loading?: boolean;
 }) {
   const base =
-    "group relative inline-flex shrink-0 items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-lg font-semibold transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2A900] disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer";
+    "group relative inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg font-semibold transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2A900] disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer";
 
   const variants: Record<ButtonVariant, string> = {
     primary:
-      "bg-[#F5F1E8] text-[#0A0A09] border border-[#F5F1E8] hover:border-[#F2A900] active:border-[#B87500]",
+      "overflow-hidden bg-[#F5F1E8] text-[#0A0A09] border border-[#F5F1E8] hover:border-[#F2A900] active:border-[#B87500]",
     secondary:
-      "bg-transparent text-[#D6D2C7] border-0 hover:bg-transparent hover:text-[#FFFFFF] active:text-[#FFBD45]",
+      "bg-transparent text-[#D6D2C7] border-0 hover:-translate-y-0.5 hover:bg-transparent hover:text-[#FFFFFF] active:translate-y-0 active:text-[#FFBD45] disabled:hover:translate-y-0",
     ghost:
       "bg-transparent text-[#A5A195] border border-transparent hover:text-[#FFFFFF]",
     danger:
@@ -67,6 +67,12 @@ export function Button({
       <span className="relative z-10 inline-flex items-center gap-2">
         {loading && <Loader2 className="h-4 w-4 animate-spin" />}
         {children}
+        {variant === "secondary" && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-1 left-0 right-0 h-[1.5px] origin-right scale-x-0 bg-[#F2A900] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100 group-disabled:scale-x-0"
+          />
+        )}
       </span>
     </button>
   );
@@ -238,19 +244,25 @@ export function CopyButton({
     <button
       type="button"
       onClick={handleCopy}
-      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-transparent px-2.5 py-1 text-xs text-[#B8C4CF] transition-colors hover:text-white cursor-pointer ${className}`}
+      className={`group relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-transparent px-2.5 py-1 text-xs text-[#B8C4CF] transition-all duration-200 hover:-translate-y-0.5 hover:text-white active:translate-y-0 cursor-pointer ${className}`}
     >
-      {copied ? (
-        <>
-          <Check className="h-3.5 w-3.5 text-[#25B47A]" />
-          <span>Copied</span>
-        </>
-      ) : (
-        <>
-          <Copy className="h-3.5 w-3.5" />
-          {label && <span>{label}</span>}
-        </>
-      )}
+      <span className="relative inline-flex items-center gap-1.5">
+        {copied ? (
+          <>
+            <Check className="h-3.5 w-3.5 text-[#25B47A]" />
+            <span>Copied</span>
+          </>
+        ) : (
+          <>
+            <Copy className="h-3.5 w-3.5" />
+            {label && <span>{label}</span>}
+          </>
+        )}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-1 left-0 right-0 h-[1.5px] origin-right scale-x-0 bg-[#F2A900] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100"
+        />
+      </span>
     </button>
   );
 }

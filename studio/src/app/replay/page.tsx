@@ -684,13 +684,23 @@ function ReplayStudioInner() {
           type="button"
           onClick={() => void handleRunWithdrawalRef()}
           disabled={running}
-          className={`inline-flex items-center gap-2 rounded-lg bg-transparent px-3 py-2 font-mono text-xs font-medium transition-colors cursor-pointer ${
+          className={`group relative inline-flex items-center gap-2 rounded-lg bg-transparent px-3 py-2 font-mono text-xs font-medium transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer ${
             capsule?.capsule_id === "withdrawal-rcap-ref"
               ? "text-[#FFBD45]"
               : "text-[#A5A195] hover:text-white"
           }`}
         >
-          <span>withdrawal.rcap</span>
+          <span className="relative inline-flex items-center gap-2">
+            <span>withdrawal.rcap</span>
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute -bottom-1 left-0 right-0 h-[1.5px] origin-right bg-[#F2A900] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                capsule?.capsule_id === "withdrawal-rcap-ref"
+                  ? "scale-x-100"
+                  : "scale-x-0 group-hover:scale-x-100"
+              }`}
+            />
+          </span>
         </button>
 
         <button
@@ -699,14 +709,24 @@ function ReplayStudioInner() {
             setCompareReport(null);
             handleSwitchDomain("ledger-checkout");
           }}
-          className={`inline-flex items-center gap-2 rounded-lg bg-transparent px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
+          className={`group relative inline-flex items-center gap-2 rounded-lg bg-transparent px-3 py-2 text-xs font-medium transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer ${
             domain === "ledger-checkout" && !isCustom
               ? "text-[#FFBD45]"
               : "text-[#A5A195] hover:text-white"
           }`}
         >
-          <Server className="h-3.5 w-3.5 text-[#F2A900]" />
-          Checkout Ledger
+          <span className="relative inline-flex items-center gap-2">
+            <Server className="h-3.5 w-3.5 text-[#F2A900]" />
+            Checkout Ledger
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute -bottom-1 left-0 right-0 h-[1.5px] origin-right bg-[#F2A900] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                domain === "ledger-checkout" && !isCustom
+                  ? "scale-x-100"
+                  : "scale-x-0 group-hover:scale-x-100"
+              }`}
+            />
+          </span>
         </button>
 
         <button
@@ -715,14 +735,24 @@ function ReplayStudioInner() {
             setCompareReport(null);
             handleSwitchDomain("game-state");
           }}
-          className={`inline-flex items-center gap-2 rounded-lg bg-transparent px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
+          className={`group relative inline-flex items-center gap-2 rounded-lg bg-transparent px-3 py-2 text-xs font-medium transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer ${
             domain === "game-state" && !isCustom
               ? "text-[#FFBD45]"
               : "text-[#A5A195] hover:text-white"
           }`}
         >
-          <Gamepad2 className="h-3.5 w-3.5 text-[#F2A900]" />
-          Multiplayer State
+          <span className="relative inline-flex items-center gap-2">
+            <Gamepad2 className="h-3.5 w-3.5 text-[#F2A900]" />
+            Multiplayer State
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute -bottom-1 left-0 right-0 h-[1.5px] origin-right bg-[#F2A900] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                domain === "game-state" && !isCustom
+                  ? "scale-x-100"
+                  : "scale-x-0 group-hover:scale-x-100"
+              }`}
+            />
+          </span>
         </button>
       </div>
 

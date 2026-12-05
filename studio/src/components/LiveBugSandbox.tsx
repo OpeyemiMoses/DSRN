@@ -340,10 +340,11 @@ export function LiveBugSandbox() {
                     false,
                   )
                 }
-                className="flex items-center justify-between rounded-lg bg-transparent px-3 py-2.5 text-left text-xs font-medium text-[#D6D2C7] transition-colors hover:text-[#FFFFFF] cursor-pointer"
+                className="group relative flex items-center justify-between rounded-lg bg-transparent px-3 py-2.5 text-left text-xs font-medium text-[#D6D2C7] transition-all duration-200 hover:-translate-y-0.5 hover:text-[#FFFFFF] active:translate-y-0 cursor-pointer"
               >
                 <span>+ Top Up Wallet</span>
                 <span className="font-mono text-[#6EE7B7]">+$250</span>
+                <span aria-hidden="true" className="pointer-events-none absolute bottom-1 left-3 right-3 h-[1.5px] origin-right scale-x-0 bg-[#F2A900] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100" />
               </button>
 
               <button
@@ -360,12 +361,13 @@ export function LiveBugSandbox() {
                     true,
                   )
                 }
-                className="flex items-center justify-between rounded-lg bg-transparent px-3 py-2.5 text-left text-xs font-medium text-[#FFBD45] transition-colors hover:text-[#FFFFFF] cursor-pointer"
+                className="group relative flex items-center justify-between rounded-lg bg-transparent px-3 py-2.5 text-left text-xs font-medium text-[#FFBD45] transition-all duration-200 hover:-translate-y-0.5 hover:text-[#FFFFFF] active:translate-y-0 cursor-pointer"
               >
                 <span>Charge Checkout</span>
                 <span className="font-mono text-[#FFBD45]">
                   −$350 {bugEnabled ? "(races ×2)" : ""}
                 </span>
+                <span aria-hidden="true" className="pointer-events-none absolute bottom-1 left-3 right-3 h-[1.5px] origin-right scale-x-0 bg-[#F2A900] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100" />
               </button>
 
               <button
@@ -381,12 +383,13 @@ export function LiveBugSandbox() {
                     true,
                   )
                 }
-                className="flex items-center justify-between rounded-lg bg-transparent px-3 py-2.5 text-left text-xs font-medium text-[#D6D2C7] transition-colors hover:text-[#FFFFFF] cursor-pointer"
+                className="group relative flex items-center justify-between rounded-lg bg-transparent px-3 py-2.5 text-left text-xs font-medium text-[#D6D2C7] transition-all duration-200 hover:-translate-y-0.5 hover:text-[#FFFFFF] active:translate-y-0 cursor-pointer"
               >
                 <span>Webhook Retry Debit</span>
                 <span className="font-mono text-[#FCA5A5]">
                   −$300 {bugEnabled ? "(races ×2)" : ""}
                 </span>
+                <span aria-hidden="true" className="pointer-events-none absolute bottom-1 left-3 right-3 h-[1.5px] origin-right scale-x-0 bg-[#F2A900] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100" />
               </button>
 
               <button
@@ -402,10 +405,11 @@ export function LiveBugSandbox() {
                     false,
                   )
                 }
-                className="flex items-center justify-between rounded-lg bg-transparent px-3 py-2.5 text-left text-xs font-medium text-[#D6D2C7] transition-colors hover:text-[#FFFFFF] cursor-pointer"
+                className="group relative flex items-center justify-between rounded-lg bg-transparent px-3 py-2.5 text-left text-xs font-medium text-[#D6D2C7] transition-all duration-200 hover:-translate-y-0.5 hover:text-[#FFFFFF] active:translate-y-0 cursor-pointer"
               >
                 <span>Issue Refund</span>
                 <span className="font-mono text-[#93C5FD]">+$150</span>
+                <span aria-hidden="true" className="pointer-events-none absolute bottom-1 left-3 right-3 h-[1.5px] origin-right scale-x-0 bg-[#F2A900] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100" />
               </button>
             </div>
           </div>
