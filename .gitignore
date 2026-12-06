@@ -10,3 +10,4 @@ studio/node_modules/
 studio/.next/
 studio/next-env.d.ts
 *.tsbuildinfo
+demo-video/

@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Launch Live DSRN Studio
+    url: https://dsrn.vercel.app/studio
+    about: Try DSRN live in your browser against X Layer Mainnet (196) with zero setup.
+  - name: Read DSRN Documentation
+    url: https://dsrn.vercel.app/docs
+    about: Browse architecture guides, SDK setup, TapeOut circuit specs, and API docs.
+  - name: Report a Security Vulnerability
+    url: https://github.com/OpeyemiMoses/DSRN/security/advisories/new
+    about: Please disclose security issues privately rather than opening a public issue.

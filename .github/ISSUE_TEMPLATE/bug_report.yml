@@ -1,0 +1,61 @@
+name: Bug Report
+description: Report a bug in DSRN Core, Capture SDK, CLI, Studio, or TapeOut integration
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue! Remember our motto: **a bug report should be something you can execute.** If you can include a DSRN Replay Link or `.rcap` capsule, we can reproduce it deterministically in one click.
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected Area
+      options:
+        - DSRN Studio Web App (dsrn.vercel.app)
+        - Replay Engine & Divergence Detector (src/core)
+        - Replay Capsule Schema, Hashing & Redaction (src/capsule)
+        - TapeOut Adapter & TAP-02 Evaluator (src/tapeout)
+        - Capture SDK & Middleware (src/sdk)
+        - CLI (npm run dsrn)
+        - X Layer Smart Contracts (DsrnRegistry v2)
+        - Documentation (/docs)
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug clearly, including expected vs. observed behavior.
+    validations:
+      required: true
+
+  - type: input
+    id: replay_link
+    attributes:
+      label: Executable DSRN Replay Link (Optional)
+      description: Paste a shareable `/replay#capsule=z...` link if applicable.
+      placeholder: "https://dsrn.vercel.app/replay#capsule=z..."
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open ...
+        2. Click / run ...
+        3. Observe ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: |
+        - OS: macOS / Linux / Windows
+        - Browser / Wallet (if UI): Chrome + OKX Wallet
+        - Node.js version: v20.x
+        - Mode: xlayer-live / local-tap02

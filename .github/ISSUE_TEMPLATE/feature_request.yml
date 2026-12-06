@@ -1,0 +1,40 @@
+name: Feature Request
+description: Suggest a new TapeOut circuit, SDK language adapter, or Studio improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Use Case
+      description: What workflow or debugging pain point would this solve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe the feature, API, circuit, or UI change you have in mind.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Target Area
+      options:
+        - Capture SDK / Language Middleware (Node, Python, Go, Rust)
+        - TapeOut Hardware Circuits (X Layer 196)
+        - DSRN Studio / Replay / Workbench UI
+        - CI Regression CLI (npm run dsrn)
+        - Onchain DsrnRegistry / Proofs
+        - Documentation
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional Context
+      description: Any screenshots, schemas, or examples that help illustrate the idea.
