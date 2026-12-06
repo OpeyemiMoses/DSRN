@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://dsrn.vercel.app"><img src="https://img.shields.io/badge/Live%20App-dsrn.vercel.app-F2A900?style=flat-square" alt="Live App" /></a>
-  <a href="https://youtu.be/-jVELxHTaz4?si=ep067zXP7iOoUuOy"><img src="https://img.shields.io/badge/Demo%20Video-Watch%20on%20YouTube-E65B48?style=flat-square&logo=youtube&logoColor=white" alt="Demo Video" /></a>
+  <a href="https://youtu.be/K-TG_7zeLoI?si=u4BZ2sDTVF40lKz2"><img src="https://img.shields.io/badge/Demo%20Video-Watch%20on%20YouTube-E65B48?style=flat-square&logo=youtube&logoColor=white" alt="Demo Video" /></a>
   <a href="https://www.oklink.com/xlayer/tx/0xedfbe31ed0fffde7ab58c89e278aa71e16d287380dea67b631ddac989f5bf9fe"><img src="https://img.shields.io/badge/TapeOut%20Circuit-CPU%5B41%5D%20%2316%20(32--bit%20288%20NAND)-25B47A?style=flat-square" alt="DSRN TapeOut Circuit #16" /></a>
   <a href="https://www.oklink.com/xlayer/address/0x7E452B675A9BF990E838019A58C0f553F3826ff6"><img src="https://img.shields.io/badge/DsrnRegistry%20v2-X%20Layer%20196-FFBD45?style=flat-square" alt="DsrnRegistry v2" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-A5A195?style=flat-square" alt="MIT License" /></a>
@@ -28,7 +28,7 @@
 | **Development Status** | Live Production Beta (Vercel + X Layer Mainnet `196`) |
 | **Live Application** | [https://dsrn.vercel.app](https://dsrn.vercel.app) |
 | **Live Documentation** | [https://dsrn.vercel.app/docs](https://dsrn.vercel.app/docs) |
-| **Demo Video (3m 27s)** | [https://youtu.be/-jVELxHTaz4](https://youtu.be/-jVELxHTaz4?si=ep067zXP7iOoUuOy) |
+| **Demo Video (3m 00s)** | [https://youtu.be/K-TG_7zeLoI](https://youtu.be/K-TG_7zeLoI?si=u4BZ2sDTVF40lKz2) |
 | **GitHub Repository** | [https://github.com/OpeyemiMoses/DSRN](https://github.com/OpeyemiMoses/DSRN) |
 | **Ecosystem Links** | [X Layer Build X Series (TapeOut Accelerate)](https://web3.okx.com/xlayer/build-x-series) · [TAP-02 Spec](https://github.com/TapeOutProtocol/TAPs/blob/main/TAPs/TAP-02.md) · [TAP-10 Spec](https://github.com/TapeOutProtocol/TAPs/blob/main/TAPs/TAP-10.md) |
 
@@ -53,10 +53,10 @@
 - **Developer Workbenches:** [https://dsrn.vercel.app/workbench](https://dsrn.vercel.app/workbench)
 - **Replay Studio:** [https://dsrn.vercel.app/replay](https://dsrn.vercel.app/replay)
 - **X Layer Proof Registry:** [https://dsrn.vercel.app/registry](https://dsrn.vercel.app/registry)
-- **Demo Video URL:** [https://youtu.be/-jVELxHTaz4?si=ep067zXP7iOoUuOy](https://youtu.be/-jVELxHTaz4?si=ep067zXP7iOoUuOy)
+- **Demo Video URL:** [https://youtu.be/K-TG_7zeLoI?si=u4BZ2sDTVF40lKz2](https://youtu.be/K-TG_7zeLoI?si=u4BZ2sDTVF40lKz2)
 - **Access Instructions:** **No login, database, or wallet is required** to run live X Layer TapeOut replays, trigger sandbox captures, test What-If patches, inspect all 4 TapeOut circuits, or verify capsules. Connecting an EVM wallet (OKX Wallet or MetaMask on Chain ID `196`) is only needed if signing a new onchain anchor transaction.
 
-[![Watch the DSRN Demo Video](https://img.youtube.com/vi/-jVELxHTaz4/maxresdefault.jpg)](https://youtu.be/-jVELxHTaz4?si=ep067zXP7iOoUuOy)
+[![Watch the DSRN Demo Video](https://img.youtube.com/vi/K-TG_7zeLoI/maxresdefault.jpg)](https://youtu.be/K-TG_7zeLoI?si=u4BZ2sDTVF40lKz2)
 
 ### How to Evaluate
 
@@ -565,6 +565,6 @@ This project is licensed under the **MIT License** — Copyright (c) 2026 DSRN C
 
 - **Live Web Application:** [https://dsrn.vercel.app](https://dsrn.vercel.app)
 - **Documentation Portal:** [https://dsrn.vercel.app/docs](https://dsrn.vercel.app/docs)
-- **Demo Video:** [https://youtu.be/-jVELxHTaz4](https://youtu.be/-jVELxHTaz4?si=ep067zXP7iOoUuOy)
+- **Demo Video:** [https://youtu.be/K-TG_7zeLoI](https://youtu.be/K-TG_7zeLoI?si=u4BZ2sDTVF40lKz2)
 - **GitHub Repository & Issues:** [https://github.com/OpeyemiMoses/DSRN](https://github.com/OpeyemiMoses/DSRN)
 - **Maintainer:** [@OpeyemiMoses](https://github.com/OpeyemiMoses)
